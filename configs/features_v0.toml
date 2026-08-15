@@ -1,0 +1,10 @@
+[monthly_features]
+liquidity_window = 20
+volatility_window = 63
+momentum_long_lag = 252
+momentum_skip_lag = 21
+beta_window = 231
+minimum_history = 252
+minimum_price = 5.0
+minimum_median_dollar_volume = 10000000.0
+annualization_sessions = 252

@@ -51,3 +51,12 @@ Este documento registra contribuições relevantes de IA ao projeto. Ele não su
 - **Decisão:** aceita com avisos. Três símbolos com menos de 252 sessões serão inelegíveis, uma anomalia OHLC isolada foi preservada e sessões finais incompletas não poderão formar datas de rebalanceamento.
 - **Valor agregado:** uma falha inicial em `FDXF` e `HONA` revelou que os papéis nasceram apenas em 2026; a janela de extração foi corrigida sem fabricar continuidade com as antigas controladoras.
 - **Limitação:** composição estática atual, survivorship bias, ausência de delistados e possibilidade de revisões posteriores pelo Yahoo impedem tratar a v0 como evidência final sem ressalvas.
+
+### 2026-08-15 — Painel mensal causal v0
+
+- **Tarefa:** transformar o snapshot diário em features e labels mensais prontos para o benchmark Ridge.
+- **Contribuição:** ajuste de abertura por fator verificável, calendário SPY, liquidez, volatilidade, momentum, momentum residual, regras de elegibilidade e alvo executável na abertura seguinte.
+- **Validação:** testes de truncamento, ação corporativa sintética, ordem observação–execução–label, média zero do alvo e independência entre elegibilidade e disponibilidade futura; 25 testes totais aprovados.
+- **Decisão:** aceita e externalizada em `configs/features_v0.toml`. O painel resultou em 84.638 linhas utilizáveis, de 380 a 500 ativos por data.
+- **Valor agregado:** separação explícita entre decisão tomada com dados passados e label conhecido apenas no futuro, reduzindo uma fonte comum de viés de seleção.
+- **Limitação:** beta e momentum usam sessões observadas por ativo; ausências raras podem alterar levemente o horizonte efetivo. O universo estático continua sendo a principal limitação da v0.

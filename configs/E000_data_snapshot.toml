@@ -41,3 +41,28 @@ symbols_missing_in_incomplete_last_session = 24
 decision = "Accepted for exploratory v0 with explicit warnings and eligibility filters."
 full_cross_section_cutoff = "Use only sessions with complete required coverage when forming rebalance dates."
 ohlc_anomaly = "Does not affect v0 features based on adjusted close and volume; raw value remains unchanged."
+
+[benchmark]
+symbol = "SPY"
+first_session = "2010-01-04"
+last_session = "2026-07-31"
+row_count = 4169
+normalized_data_sha256 = "a0d3496526a055fa5eb0ae75044eb6c60aa75eb238917514ebf4bf580aa066fd"
+compressed_file_sha256 = "35d2ba7b041343943fc27c032df503457f5798844f31fae9cd72463094a1fc1e"
+quality_status = "pass"
+
+[monthly_panel]
+dataset = "monthly_model_panel_v0"
+configuration = "configs/features_v0.toml"
+configuration_sha256 = "c8d6150bdbcabdc637d4289d3ef9e874275d25100228027329f44306a0731ef3"
+normalized_data_sha256 = "9223e94993db715160a104e8de4577ee191e965f2eb83c1b8d421ea60e61096c"
+compressed_file_sha256 = "2a105b2afb33807bfbde07ee5f5bb6992fd4209861dcd1c3e8d6116346157414"
+row_count = 99091
+usable_row_count = 84638
+decision_count = 197
+usable_decision_count = 185
+first_usable_decision = "2011-01-31"
+last_usable_decision = "2026-05-29"
+minimum_usable_assets_per_decision = 380
+median_usable_assets_per_decision = 467.0
+maximum_usable_assets_per_decision = 500

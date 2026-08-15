@@ -17,6 +17,10 @@ from beta_than_average.data.yfinance_source import (
     PriceSourceError,
     download_prices,
 )
+from beta_than_average.features.monthly import (
+    build_monthly_panel_file,
+    load_monthly_feature_config,
+)
 
 
 def main() -> int:
@@ -44,6 +48,14 @@ def main() -> int:
     quality_parser.add_argument("--output", type=Path, required=True)
     quality_parser.add_argument("--minimum-sessions", type=int, default=252)
     quality_parser.add_argument("--overwrite", action="store_true")
+
+    panel_parser = subparsers.add_parser("build-monthly-panel")
+    panel_parser.add_argument("--prices", type=Path, required=True)
+    panel_parser.add_argument("--benchmark", type=Path, required=True)
+    panel_parser.add_argument("--universe", type=Path, required=True)
+    panel_parser.add_argument("--config", type=Path, required=True)
+    panel_parser.add_argument("--output", type=Path, required=True)
+    panel_parser.add_argument("--overwrite", action="store_true")
     args = parser.parse_args()
 
     if args.command == "check-contract":
@@ -63,6 +75,15 @@ def main() -> int:
     if args.command == "check-prices":
         return _check_prices(
             args.input, args.output, args.minimum_sessions, args.overwrite
+        )
+    if args.command == "build-monthly-panel":
+        return _build_monthly_panel(
+            args.prices,
+            args.benchmark,
+            args.universe,
+            args.config,
+            args.output,
+            args.overwrite,
         )
     return 1
 
@@ -145,6 +166,35 @@ def _check_prices(
     print(f"eligible symbols: {report['eligible_symbol_count']}")
     print(f"report: {output_path}")
     return 1 if report["status"] == "fail" else 0
+
+
+def _build_monthly_panel(
+    prices: Path,
+    benchmark: Path,
+    universe: Path,
+    config_path: Path,
+    output: Path,
+    overwrite: bool,
+) -> int:
+    try:
+        config = load_monthly_feature_config(config_path)
+        snapshot_path, manifest_path, manifest = build_monthly_panel_file(
+            prices,
+            benchmark,
+            universe,
+            output,
+            config=config,
+            config_source_path=config_path,
+            overwrite=overwrite,
+        )
+    except (OSError, SnapshotExistsError, ValueError) as error:
+        print(f"panel build failed: {error}")
+        return 2
+    print(f"snapshot: {snapshot_path}")
+    print(f"manifest: {manifest_path}")
+    print(f"rows: {manifest['row_count']}")
+    print(f"usable rows: {manifest['usable_row_count']}")
+    return 0
 
 
 if __name__ == "__main__":

@@ -18,7 +18,7 @@ O desenvolvimento será orientado ao relatório: cada etapa deve produzir uma de
 - [x] Scaffold inicial, contrato em rascunho e validações temporais implementados.
 - [x] Registro do uso de IA iniciado.
 - [x] Mercado, fonte, universo, horizonte e custos definidos para o piloto exploratório.
-- [ ] Infraestrutura de pesquisa implementada.
+- [x] Infraestrutura inicial e painel mensal de modelagem implementados.
 - [ ] Primeiro benchmark executado.
 - [ ] Hipótese de previsibilidade condicional testada.
 - [ ] Relatório final redigido com resultados reproduzíveis.
@@ -83,11 +83,11 @@ Objetivo: construir uma base point-in-time testável.
 - [x] Criar estrutura mínima de `src/`, `tests/`, `configs/`, `data/` e `reports/`.
 - [x] Configurar ambiente e dependências reproduzíveis.
 - [x] Implementar ingestão sem versionar dados brutos.
-- [ ] Ajustar preços e retornos para eventos corporativos conforme a fonte.
-- [ ] Construir universo histórico sem survivorship bias.
-- [ ] Implementar calendário de rebalanceamento mensal.
-- [ ] Implementar features v0 apenas com dados observáveis.
-- [ ] Implementar alvo futuro sem incluí-lo na matriz de features.
+- [x] Ajustar preços e retornos por fator auditável, preservando os valores brutos.
+- [ ] Substituir o universo estático por histórico sem survivorship bias antes de alegações finais.
+- [x] Implementar calendário de rebalanceamento mensal baseado no SPY.
+- [x] Implementar features v0 apenas com dados observáveis.
+- [x] Implementar alvo futuro sem incluí-lo na matriz de features.
 - [x] Validar chaves ativo-data, duplicatas, cobertura e monotonicidade temporal.
 
 Testes mínimos:
@@ -95,8 +95,9 @@ Testes mínimos:
 - [x] alinhamento entre feature, execução e retorno futuro;
 - [x] rejeição de features disponíveis após o cutoff;
 - [ ] entrada e saída histórica de ativos do universo;
-- [ ] estabilidade dos resultados sob truncamento do fim da amostra;
+- [x] estabilidade das features sob truncamento do fim da amostra;
 - [x] detecção de uma feature sintética deliberadamente vazada.
+- [x] continuidade do preço ajustado em evento corporativo sintético.
 
 Critério de aceite: o dataset de modelagem pode ser reconstruído a partir da configuração, passa nos testes temporais e gera um relatório de qualidade dos dados.
 

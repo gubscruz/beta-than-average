@@ -2,7 +2,7 @@
 
 Pesquisa de uma estratégia quantitativa *cross-sectional long-short* baseada na hipótese de que a previsibilidade dos retornos não é homogênea no mercado. Em vez de aplicar a mesma convicção a todo o universo, a proposta identifica regiões interpretáveis, mede onde o ranking de retornos funciona de forma estável e dimensiona as posições de acordo com essa evidência.
 
-> **Estado atual:** o contrato experimental, a ingestão e as validações temporais estão implementados. Um snapshot local exploratório contém 1.967.967 observações diárias de 503 instrumentos do S&P 500 atual entre 2010 e julho de 2026. Ainda não há features finais, modelos treinados, backtest ou resultados empíricos. Números presentes no estudo são exemplos ilustrativos.
+> **Estado atual:** o contrato, a ingestão e o painel mensal v0 estão implementados. O snapshot diário contém 1.967.967 observações de 503 instrumentos, e o painel causal possui 84.638 linhas utilizáveis entre janeiro de 2011 e maio de 2026. Ainda não há modelo treinado, backtest ou resultado empírico. Números presentes no estudo são exemplos ilustrativos.
 
 ## Hipótese e arquitetura
 
@@ -67,6 +67,21 @@ As decisões do piloto estão em `configs/E000_contract.toml`, e os hashes da ex
 
 O uso do universo atual introduz survivorship bias e o `yfinance` não oferece garantia point-in-time ou histórico confiável de deslistados. A v0 serve para testar o pipeline e gerar evidência exploratória; qualquer conclusão final deverá reconhecer essas limitações ou ser reproduzida com uma fonte superior.
 
+### Features e alvo v0
+
+| Campo | Definição |
+|---|---|
+| Liquidez | `log(1 + mediana de Close × Volume em 20 sessões)` |
+| Volatilidade | Desvio-padrão de retornos ajustados em 63 sessões, anualizado |
+| Momentum | Retorno ajustado entre 252 e 21 sessões anteriores |
+| Momentum residual | Momentum 12–1 menos beta passado × momentum 12–1 do SPY |
+| Observação | Fechamento da última sessão mensal do calendário SPY |
+| Execução | Abertura ajustada da sessão seguinte |
+| Alvo | Retorno total até a abertura do rebalanceamento seguinte, menos média cross-sectional |
+| Elegibilidade | 252 sessões, preço ≥ US$ 5 e dollar volume mediano ≥ US$ 10 milhões |
+
+Os parâmetros exatos estão em `configs/features_v0.toml`. Elegibilidade é calculada apenas com informação disponível na decisão; disponibilidade posterior do label é registrada separadamente.
+
 ## Comparações obrigatórias
 
 O modelo completo só será considerado útil se superar alternativas mais simples após custos:
@@ -124,9 +139,9 @@ O relatório também precisa:
 
 ## Próximos passos
 
-1. Implementar ajustes, calendário mensal, features v0 e alvo sem vazamento.
-2. Revisar e congelar `E000_contract`.
-3. Construir o benchmark Ridge com decis e pesos iguais.
+1. Revisar e congelar `E000_contract`.
+2. Construir o benchmark Ridge em walk-forward.
+3. Formar decis long-short com pesos iguais e custos.
 4. Adicionar árvore rasa, IC/ICIR e shrinkage em camadas separadas.
 5. Implementar custos e o backtest walk-forward antes do otimizador.
 6. Adicionar risco, restrições e otimização, sempre comparando com pesos iguais.
@@ -171,6 +186,7 @@ uv run python -m beta_than_average check-contract configs/E000_contract.toml
 uv run python -m beta_than_average snapshot-sp500 --output data/raw/universes/sp500_YYYY-MM-DD.csv --as-of YYYY-MM-DD
 uv run python -m beta_than_average download-prices --universe data/raw/universes/sp500_YYYY-MM-DD.csv --output data/raw/yfinance/prices.csv.gz --start 2010-01-01 --end YYYY-MM-DD
 uv run python -m beta_than_average check-prices --input data/raw/yfinance/prices.csv.gz --output reports/data_quality/prices.json
+uv run python -m beta_than_average build-monthly-panel --prices data/raw/yfinance/prices.csv.gz --benchmark data/raw/yfinance/spy.csv.gz --universe data/raw/universes/sp500_YYYY-MM-DD.csv --config configs/features_v0.toml --output data/processed/monthly_model_panel_v0.csv.gz
 ```
 
 O último comando deve listar decisões pendentes enquanto `E000_contract` estiver em rascunho. Um contrato marcado como `frozen` é rejeitado se contiver qualquer campo `TBD`.

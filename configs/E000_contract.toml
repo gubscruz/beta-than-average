@@ -1,6 +1,6 @@
 [experiment]
 id = "E000_contract"
-status = "draft"
+status = "frozen"
 created_on = "2026-08-15"
 purpose = "Freeze the empirical protocol before interpreting any backtest."
 
@@ -60,7 +60,7 @@ turnover_limit = "no hard limit in equal-weight baseline; turnover reported and 
 
 [governance]
 result_registry = "reports/experiments"
-code_revision = "TBD"
+code_revision = "d9ff8c06fae6a73e1b5a3738314d91960f69516a"
 data_fingerprint = "universe:95e8ce50ddd2a0ab37f224aba566a12814b4a4d2c1adaa5f977da06b6635c68e; prices:8135b275a81faa9c27f8f321a4dea9d960edec19620d86d70a5a7fa4a9a46f31; benchmark:a0d3496526a055fa5eb0ae75044eb6c60aa75eb238917514ebf4bf580aa066fd; features:c8d6150bdbcabdc637d4289d3ef9e874275d25100228027329f44306a0731ef3"
 frozen_by = "project maintainer after data-quality review"
-frozen_on = "TBD"
+frozen_on = "2026-08-15"

@@ -66,7 +66,7 @@ Objetivo: remover ambiguidades antes de observar performance.
 - [x] Definir política para dados ausentes, anomalias e defasagens.
 - [x] Definir custos, tratamento inicial de borrow e restrições disponíveis.
 - [x] Criar o rascunho da configuração `E000_contract` com pendências explícitas.
-- [ ] Resolver as pendências e congelar `E000_contract` antes de interpretar resultados.
+- [x] Resolver as pendências e congelar `E000_contract` antes de interpretar resultados.
 
 Entregáveis:
 

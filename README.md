@@ -63,7 +63,7 @@ sujeita a limites de exposição bruta, concentração, liquidez, turnover e neu
 | Universo piloto | Snapshot estático dos constituintes atuais do S&P 500 |
 | Alvo piloto | Retorno total futuro de um mês, neutralizado pela média cross-sectional |
 
-As decisões do piloto estão em `configs/E000_contract.toml`, e os hashes da extração aceita estão em `configs/E000_data_snapshot.toml`. O contrato permanece em rascunho até registrar a revisão do código e congelar formalmente o protocolo; nenhum resultado poderá ser interpretado antes disso.
+As decisões do piloto estão em `configs/E000_contract.toml`, e os hashes da extração aceita estão em `configs/E000_data_snapshot.toml`. O protocolo foi congelado na revisão `d9ff8c0`, antes da execução do primeiro modelo.
 
 O uso do universo atual introduz survivorship bias e o `yfinance` não oferece garantia point-in-time ou histórico confiável de deslistados. A v0 serve para testar o pipeline e gerar evidência exploratória; qualquer conclusão final deverá reconhecer essas limitações ou ser reproduzida com uma fonte superior.
 
@@ -139,9 +139,9 @@ O relatório também precisa:
 
 ## Próximos passos
 
-1. Revisar e congelar `E000_contract`.
-2. Construir o benchmark Ridge em walk-forward.
-3. Formar decis long-short com pesos iguais e custos.
+1. Construir o benchmark Ridge em walk-forward.
+2. Formar decis long-short com pesos iguais e custos.
+3. Medir IC e estabilidade fora da amostra.
 4. Adicionar árvore rasa, IC/ICIR e shrinkage em camadas separadas.
 5. Implementar custos e o backtest walk-forward antes do otimizador.
 6. Adicionar risco, restrições e otimização, sempre comparando com pesos iguais.

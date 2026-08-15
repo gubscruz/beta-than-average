@@ -1,6 +1,6 @@
 [experiment]
 id = "E100_ridge_global"
-status = "draft"
+status = "frozen"
 parent = "E000_contract"
 purpose = "Test whether a single global Ridge produces out-of-sample cross-sectional signal."
 
@@ -42,5 +42,5 @@ turnover_convention = "sum absolute target-weight changes; first portfolio is tr
 cost_application = "turnover times one-way bps deducted from the same holding-period return"
 
 [governance]
-code_revision = "TBD"
-frozen_on = "TBD"
+code_revision = "933ae210f39c2f44ac7a960442dd9e90cfa0dced"
+frozen_on = "2026-08-15"

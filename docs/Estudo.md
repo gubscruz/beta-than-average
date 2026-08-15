@@ -1,5 +1,7 @@
 # Mosaico de Predizibilidade Condicional
 
+> **Status:** este documento é uma especificação de pesquisa, não o relatório final. As escolhas ainda não testadas são propostas, e todos os números das tabelas são exemplos ilustrativos, não resultados empíricos. O conteúdo da entrega será sintetizado em `docs/Relatório Final.md` somente após a execução dos experimentos.
+
 ## 1. Tese central
 
 A previsibilidade dos retornos não é homogênea em todo o mercado. Certos grupos de ações podem ser mais previsíveis devido a menor liquidez, menor atenção, surpresa de lucro, dificuldade de processamento de informação ou condições específicas de mercado.
@@ -522,7 +524,7 @@ Não será necessário usar todos como teste principal. Uma combinação equilib
 
 ## 17. Principais gráficos
 
-O relatório poderia incluir:
+O catálogo abaixo reúne gráficos candidatos. O relatório final deve selecionar apenas os poucos visuais que melhor sustentem a tese e caibam com legibilidade no limite de cinco páginas; não se recomenda incluir todos.
 
 1. Diagrama da árvore com as folhas.
 2. IC médio e ICIR ajustado por folha.

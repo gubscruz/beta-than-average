@@ -95,6 +95,7 @@ A primeira evidência empírica deve incluir:
 
 | Arquivo | Papel |
 |---|---|
+| [`PLAN.md`](PLAN.md) | Plano de implementação, experimentos e produção do relatório |
 | [`docs/Estudo.md`](docs/Estudo.md) | Especificação conceitual detalhada, fórmulas, riscos e plano de validação |
 | [`docs/Diretrizes Relatório FInal.md`](docs/Diretrizes%20Relatório%20FInal.md) | Transcrição das regras oficiais do relatório final |
 | [`docs/Relatório Final.md`](docs/Relatório%20Final.md) | Fonte do relatório final em Markdown; atualmente vazia |
@@ -151,3 +152,13 @@ Os diretórios abaixo representam a arquitetura pretendida e devem ser criados c
 ## Reprodutibilidade
 
 Cada experimento deverá registrar versões de dados, universo, calendário, horizonte do alvo, defasagens, períodos de treino/validação/teste, features, transformações, hiperparâmetros, custos, restrições, seed, variantes comparadas e métricas. Até que essa trilha exista e o backtest seja executado, qualquer afirmação de desempenho deve ser tratada como hipótese.
+
+## Commits
+
+O projeto usa Conventional Commits exclusivamente no formato:
+
+```text
+<type>: <short description>
+```
+
+Não utilizar escopo no cabeçalho do commit.

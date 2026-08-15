@@ -5,6 +5,8 @@
 - The repository currently contains only research documentation: no code, data, backtest or empirical results.
 - `docs/Estudo.md` is the strategy specification; `docs/Diretrizes Relatório FInal.md` is authoritative for report rules; `docs/Relatório Final.md` is the report draft.
 - Numbers in the study are illustrative. Distinguish proposed, implemented and empirically validated claims.
+- Update the relevant documentation when work changes strategy decisions, experiment status, results or report content.
+- Use Conventional Commits with exactly `<type>: <short description>`; do not add a scope.
 
 ## Strategy invariants
 

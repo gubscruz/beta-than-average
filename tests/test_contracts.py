@@ -5,15 +5,14 @@ import pytest
 from beta_than_average.contracts import ContractError, ExperimentContract
 
 
-def test_draft_contract_reports_unresolved_decisions() -> None:
+def test_versioned_contract_is_frozen_and_resolved() -> None:
     contract = ExperimentContract.load("configs/E000_contract.toml")
 
     assert contract.experiment_id == "E000_contract"
-    assert contract.status == "draft"
+    assert contract.status == "frozen"
     assert contract.data["scope"]["market"] == "United States listed equities"
     assert contract.data["scope"]["data_source"].startswith("yfinance")
-    assert "governance.code_revision" in contract.unresolved_paths()
-    assert "governance.frozen_on" in contract.unresolved_paths()
+    assert contract.unresolved_paths() == ()
 
 
 def test_frozen_contract_rejects_unresolved_fields(tmp_path: Path) -> None:

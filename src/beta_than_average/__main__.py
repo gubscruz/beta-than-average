@@ -17,6 +17,7 @@ from beta_than_average.data.yfinance_source import (
     PriceSourceError,
     download_prices,
 )
+from beta_than_average.experiments.e100 import run_e100_file
 from beta_than_average.features.monthly import (
     build_monthly_panel_file,
     load_monthly_feature_config,
@@ -56,6 +57,12 @@ def main() -> int:
     panel_parser.add_argument("--config", type=Path, required=True)
     panel_parser.add_argument("--output", type=Path, required=True)
     panel_parser.add_argument("--overwrite", action="store_true")
+
+    e100_parser = subparsers.add_parser("run-e100")
+    e100_parser.add_argument("--panel", type=Path, required=True)
+    e100_parser.add_argument("--config", type=Path, required=True)
+    e100_parser.add_argument("--output-dir", type=Path, required=True)
+    e100_parser.add_argument("--overwrite", action="store_true")
     args = parser.parse_args()
 
     if args.command == "check-contract":
@@ -85,6 +92,8 @@ def main() -> int:
             args.output,
             args.overwrite,
         )
+    if args.command == "run-e100":
+        return _run_e100(args.panel, args.config, args.output_dir, args.overwrite)
     return 1
 
 
@@ -194,6 +203,20 @@ def _build_monthly_panel(
     print(f"manifest: {manifest_path}")
     print(f"rows: {manifest['row_count']}")
     print(f"usable rows: {manifest['usable_row_count']}")
+    return 0
+
+
+def _run_e100(panel: Path, config: Path, output_dir: Path, overwrite: bool) -> int:
+    try:
+        summary = run_e100_file(panel, config, output_dir, overwrite=overwrite)
+    except (OSError, SnapshotExistsError, ValueError) as error:
+        print(f"E100 failed: {error}")
+        return 2
+    print(f"status: {summary['status']}")
+    print(f"folds: {summary['fold_count']}")
+    print(f"test months: {summary['test_ic']['months']}")
+    print(f"mean test IC: {summary['test_ic']['mean_ic']:.6f}")
+    print(f"summary: {output_dir / 'summary.json'}")
     return 0
 
 

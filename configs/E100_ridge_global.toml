@@ -1,0 +1,46 @@
+[experiment]
+id = "E100_ridge_global"
+status = "draft"
+parent = "E000_contract"
+purpose = "Test whether a single global Ridge produces out-of-sample cross-sectional signal."
+
+[model]
+features = [
+    "log_median_dollar_volume_20d",
+    "volatility_63d",
+    "momentum_12_1",
+    "residual_momentum_12_1",
+]
+target = "target_return_1m_cs_demeaned"
+realized_return = "forward_total_return_1m"
+alpha_grid = [0.01, 0.1, 1.0, 10.0, 100.0, 1000.0]
+fit_intercept = true
+alpha_selection = "maximum validation mean monthly Spearman IC; lower alpha breaks exact ties"
+
+[preprocessing]
+cross_sectional_zscore = true
+cross_sectional_clip = 5.0
+pooled_standard_scaler = true
+
+[walk_forward]
+training_periods = 60
+validation_periods = 24
+test_periods = 12
+step_periods = 12
+embargo_periods = 1
+expanding = true
+minimum_assets_per_ic = 30
+
+[portfolio]
+tail_fraction = 0.10
+gross_exposure = 1.0
+cost_bps = [5.0, 10.0, 25.0]
+central_cost_bps = 10.0
+tail_count_rule = "floor of eligible assets times tail_fraction, minimum one"
+score_tie_break = "symbol ascending after score ascending"
+turnover_convention = "sum absolute target-weight changes; first portfolio is traded from cash"
+cost_application = "turnover times one-way bps deducted from the same holding-period return"
+
+[governance]
+code_revision = "TBD"
+frozen_on = "TBD"

@@ -1,6 +1,6 @@
 # Mosaico de Predizibilidade Condicional
 
-> **Status:** este documento é uma especificação de pesquisa, não o relatório final. As escolhas ainda não testadas são propostas, e todos os números das tabelas são exemplos ilustrativos, não resultados empíricos. O conteúdo da entrega será sintetizado em `docs/Relatório Final.md` somente após a execução dos experimentos.
+> **Status:** este documento é a especificação conceitual, não o relatório final. Tabelas numéricas deste arquivo continuam ilustrativas; resultados empíricos reproduzidos são registrados nas configurações `*_result_snapshot.toml` e sintetizados em `docs/Relatório Final.md`. O E100 já foi executado, mas árvore, confiança por folha, risco e otimização ainda são propostas não testadas.
 
 ## 1. Tese central
 

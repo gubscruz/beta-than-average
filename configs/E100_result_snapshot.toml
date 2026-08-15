@@ -1,0 +1,72 @@
+[experiment]
+id = "E100_ridge_global"
+status = "completed_exploratory"
+executed_on = "2026-08-15"
+implementation_revision = "933ae210f39c2f44ac7a960442dd9e90cfa0dced"
+execution_revision = "eb694ef1a6449ea1cac3953e018dd5fad623619d"
+configuration_sha256 = "9bf15a12e5056930e3131b5e8544b90f00f2919cc6f4e4ce8c1be486a7027919"
+input_panel_file_sha256 = "2a105b2afb33807bfbde07ee5f5bb6992fd4209861dcd1c3e8d6116346157414"
+
+[coverage]
+fold_count = 8
+test_months = 96
+test_prediction_rows = 46479
+first_test_decision = "2018-03-29"
+last_test_decision = "2026-02-27"
+
+[test_ic_descriptive]
+mean_ic = 0.034986670710442376
+monthly_standard_deviation = 0.16829930200492849
+annualized_icir = 0.720130036622416
+positive_month_rate = 0.59375
+fold_mean_ic = [0.010982, 0.014619, 0.115439, -0.016766, 0.016090, 0.044775, -0.006727, 0.101480]
+
+[gross_portfolio_descriptive]
+annualized_arithmetic_return = 0.11712811500254158
+annualized_volatility = 0.10063581095997041
+sharpe_zero_rate = 1.1638810666426809
+cumulative_return = 1.4434377617355034
+maximum_drawdown = -0.12155077531330882
+hit_rate = 0.5729166666666666
+mean_monthly_turnover = 0.4734311734156352
+
+[net_portfolio_10bps_descriptive]
+annualized_arithmetic_return = 0.11144694092155397
+annualized_volatility = 0.10065890102064459
+sharpe_zero_rate = 1.107174226933958
+cumulative_return = 1.335743364487751
+maximum_drawdown = -0.1253851081479459
+hit_rate = 0.5729166666666666
+mean_monthly_turnover = 0.4734311734156352
+
+[cost_sensitivity]
+net_sharpe_5bps = 1.1355282053701354
+net_sharpe_10bps = 1.107174226933958
+net_sharpe_25bps = 1.0221113243982352
+net_annualized_arithmetic_return_5bps = 0.11428752796204777
+net_annualized_arithmetic_return_10bps = 0.11144694092155397
+net_annualized_arithmetic_return_25bps = 0.10292517980007253
+
+[audit]
+prediction_duplicate_count = 0
+nonfinite_score_count = 0
+ic_recomputation_max_absolute_error = 9.8879238130678e-17
+cost_identity_max_absolute_error = 8.760353553682876e-17
+predictions_data_sha256 = "355ae2503a1284423d5c0b9e466bb5200bce978558be649cf32c75190820e046"
+folds_data_sha256 = "67703034331d124863e521053e9457ce0769c59913aa3a30327203f2c5306444"
+monthly_ic_data_sha256 = "a7e2e91d7a44a7d2fcac3ca4e35bf60a12bb645c000eb33fde03369304397f4f"
+portfolio_data_sha256 = "d4ca36e49ee4e5572bc75c96ddb02443522d3628963b800c40a3de006acb052d"
+
+[decision]
+gate = "advance_with_caution"
+rationale = "Positive untouched-test descriptive signal warrants predefined ablations and region tests, but not a final performance claim."
+next_experiment = "E110_ridge_ablation"
+
+[limitations]
+items = [
+    "Static current S&P 500 membership creates survivorship bias.",
+    "yfinance is an exploratory source without a point-in-time service guarantee.",
+    "E100 reports descriptive metrics only; HAC inference, block bootstrap, permutation and multiple-testing correction remain pending.",
+    "Two of eight annual test folds have negative mean IC, so temporal stability is not established.",
+    "Borrow cost and short availability are absent from E100.",
+]

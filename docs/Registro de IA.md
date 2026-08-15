@@ -60,3 +60,12 @@ Este documento registra contribuições relevantes de IA ao projeto. Ele não su
 - **Decisão:** aceita e externalizada em `configs/features_v0.toml`. O painel resultou em 84.638 linhas utilizáveis, de 380 a 500 ativos por data.
 - **Valor agregado:** separação explícita entre decisão tomada com dados passados e label conhecido apenas no futuro, reduzindo uma fonte comum de viés de seleção.
 - **Limitação:** beta e momentum usam sessões observadas por ativo; ausências raras podem alterar levemente o horizonte efetivo. O universo estático continua sendo a principal limitação da v0.
+
+### 2026-08-15 — Benchmark Ridge E100
+
+- **Tarefa:** implementar e executar o primeiro teste fora da amostra sem alterar o protocolo após observar resultados.
+- **Contribuição:** Ridge com seleção de alpha na validação, oito folds walk-forward, IC mensal separado do backtest, decis de pesos iguais, turnover, custos e manifestos com hashes.
+- **Validação:** configuração congelada após a revisão de implementação `933ae21`; 31 testes e lint aprovados; 46.479 previsões sem duplicatas ou scores não finitos; IC e custos recomputados com erro máximo inferior a $10^{-16}$.
+- **Decisão:** avançar com cautela para ablações. O IC médio intocado foi 0,035 e o Sharpe líquido descritivo a 10 bps foi 1,11, mas duas de oito janelas tiveram IC médio negativo.
+- **Valor agregado:** automatização preservou os papéis temporais e gerou uma trilha reexecutável entre painel, configuração, previsões e métricas.
+- **Limitação:** a IA inicialmente deixou ausente o arquivo concreto de carteira embora seu módulo o importasse; lint e inspeção detectaram a lacuna antes da execução. O resultado permanece sujeito a survivorship bias, ausência de borrow e inferência estatística ainda pendente.

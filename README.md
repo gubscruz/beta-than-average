@@ -2,7 +2,7 @@
 
 Pesquisa de uma estratégia quantitativa *cross-sectional long-short* baseada na hipótese de que a previsibilidade dos retornos não é homogênea no mercado. Em vez de aplicar a mesma convicção a todo o universo, a proposta identifica regiões interpretáveis, mede onde o ranking de retornos funciona de forma estável e dimensiona as posições de acordo com essa evidência.
 
-> **Estado atual:** o contrato, a ingestão e o painel mensal v0 estão implementados. O snapshot diário contém 1.967.967 observações de 503 instrumentos, e o painel causal possui 84.638 linhas utilizáveis entre janeiro de 2011 e maio de 2026. Ainda não há modelo treinado, backtest ou resultado empírico. Números presentes no estudo são exemplos ilustrativos.
+> **Estado atual:** o benchmark Ridge E100 foi executado sobre o painel causal de 84.638 linhas. Em 96 meses de teste intocado (março de 2018 a fevereiro de 2026), produziu IC médio de 0,035 e Sharpe descritivo líquido de 1,11 a 10 bps. O resultado justifica continuar as ablações, mas ainda é exploratório: usa constituintes atuais retroativamente, não inclui inferência robusta, borrow ou disponibilidade histórica de shorts.
 
 ## Hipótese e arquitetura
 
@@ -63,7 +63,7 @@ sujeita a limites de exposição bruta, concentração, liquidez, turnover e neu
 | Universo piloto | Snapshot estático dos constituintes atuais do S&P 500 |
 | Alvo piloto | Retorno total futuro de um mês, neutralizado pela média cross-sectional |
 
-As decisões do piloto estão em `configs/E000_contract.toml`, e os hashes da extração aceita estão em `configs/E000_data_snapshot.toml`. O protocolo foi congelado na revisão `d9ff8c0`, antes da execução do primeiro modelo.
+As decisões do piloto estão em `configs/E000_contract.toml`, e os hashes da extração aceita estão em `configs/E000_data_snapshot.toml`. O protocolo foi congelado na revisão `d9ff8c0`, antes da execução do primeiro modelo. A configuração E100 e seu registro imutável de resultados estão em `configs/E100_ridge_global.toml` e `configs/E100_result_snapshot.toml`.
 
 O uso do universo atual introduz survivorship bias e o `yfinance` não oferece garantia point-in-time ou histórico confiável de deslistados. A v0 serve para testar o pipeline e gerar evidência exploratória; qualquer conclusão final deverá reconhecer essas limitações ou ser reproduzida com uma fonte superior.
 
@@ -119,8 +119,9 @@ A primeira evidência empírica deve incluir:
 | [`PLAN.md`](PLAN.md) | Plano de implementação, experimentos e produção do relatório |
 | [`docs/Estudo.md`](docs/Estudo.md) | Especificação conceitual detalhada, fórmulas, riscos e plano de validação |
 | [`docs/Diretrizes Relatório FInal.md`](docs/Diretrizes%20Relatório%20FInal.md) | Transcrição das regras oficiais do relatório final |
-| [`docs/Relatório Final.md`](docs/Relatório%20Final.md) | Fonte do relatório final em Markdown; atualmente vazia |
+| [`docs/Relatório Final.md`](docs/Relatório%20Final.md) | Rascunho progressivo do conteúdo do relatório final |
 | [`docs/Registro de IA.md`](docs/Registro%20de%20IA.md) | Registro auditável do uso de IA durante pesquisa, implementação e redação |
+| [`configs/E100_result_snapshot.toml`](configs/E100_result_snapshot.toml) | Métricas, limitações, revisões e hashes do primeiro benchmark |
 | [`AGENTS.md`](AGENTS.md) | Regras de trabalho e qualidade para colaboradores e agentes |
 | [`CLAUDE.md`](CLAUDE.md) | Symlink para `AGENTS.md`; edite sempre `AGENTS.md`, nunca o link |
 
@@ -139,14 +140,12 @@ O relatório também precisa:
 
 ## Próximos passos
 
-1. Construir o benchmark Ridge em walk-forward.
-2. Formar decis long-short com pesos iguais e custos.
-3. Medir IC e estabilidade fora da amostra.
+1. Congelar e executar ablações das quatro features e benchmarks de sinais individuais.
+2. Aplicar a inferência temporal prevista ao IC e testar estabilidade por subperíodo.
+3. Avançar para regiões econômicas fixas somente se o sinal sobreviver aos diagnósticos.
 4. Adicionar árvore rasa, IC/ICIR e shrinkage em camadas separadas.
-5. Implementar custos e o backtest walk-forward antes do otimizador.
-6. Adicionar risco, restrições e otimização, sempre comparando com pesos iguais.
-7. Executar ablações e testes de robustez; registrar resultados positivos e negativos.
-8. Produzir o relatório final apenas com resultados reproduzíveis.
+5. Refinar custos, borrow, risco e restrições antes de avaliar a otimização.
+6. Executar a validação final e o review adversarial obrigatório com subagentes de contexto limpo.
 
 ## Estrutura prevista
 
@@ -187,9 +186,10 @@ uv run python -m beta_than_average snapshot-sp500 --output data/raw/universes/sp
 uv run python -m beta_than_average download-prices --universe data/raw/universes/sp500_YYYY-MM-DD.csv --output data/raw/yfinance/prices.csv.gz --start 2010-01-01 --end YYYY-MM-DD
 uv run python -m beta_than_average check-prices --input data/raw/yfinance/prices.csv.gz --output reports/data_quality/prices.json
 uv run python -m beta_than_average build-monthly-panel --prices data/raw/yfinance/prices.csv.gz --benchmark data/raw/yfinance/spy.csv.gz --universe data/raw/universes/sp500_YYYY-MM-DD.csv --config configs/features_v0.toml --output data/processed/monthly_model_panel_v0.csv.gz
+uv run python -m beta_than_average run-e100 --panel data/processed/monthly_model_panel_v0.csv.gz --config configs/E100_ridge_global.toml --output-dir reports/experiments/E100_ridge_global
 ```
 
-O último comando deve listar decisões pendentes enquanto `E000_contract` estiver em rascunho. Um contrato marcado como `frozen` é rejeitado se contiver qualquer campo `TBD`.
+O comando `check-contract` lista decisões pendentes enquanto um contrato estiver em rascunho. Um contrato marcado como `frozen` é rejeitado se contiver qualquer campo `TBD`; o executor E100 também rejeita uma configuração ainda não congelada.
 
 ## Commits
 

@@ -19,7 +19,7 @@ O desenvolvimento será orientado ao relatório: cada etapa deve produzir uma de
 - [x] Registro do uso de IA iniciado.
 - [x] Mercado, fonte, universo, horizonte e custos definidos para o piloto exploratório.
 - [x] Infraestrutura inicial e painel mensal de modelagem implementados.
-- [ ] Primeiro benchmark executado.
+- [x] Primeiro benchmark executado.
 - [ ] Hipótese de previsibilidade condicional testada.
 - [ ] Relatório final redigido com resultados reproduzíveis.
 
@@ -105,16 +105,18 @@ Critério de aceite: o dataset de modelagem pode ser reconstruído a partir da c
 
 Objetivo: verificar se existe sinal antes de procurar regiões de previsibilidade.
 
-- [ ] Implementar preprocessamento ajustado somente dentro de cada janela.
-- [ ] Treinar Ridge em walk-forward.
-- [ ] Padronizar scores transversalmente em cada data.
-- [ ] Calcular IC de Spearman por período no universo inteiro.
-- [ ] Formar long D10 e short D1 com pesos iguais.
-- [ ] Calcular retorno bruto, retorno líquido e turnover.
+- [x] Implementar preprocessamento ajustado somente dentro de cada janela.
+- [x] Treinar Ridge em walk-forward.
+- [x] Padronizar scores transversalmente em cada data.
+- [x] Calcular IC de Spearman por período no universo inteiro.
+- [x] Formar long D10 e short D1 com pesos iguais.
+- [x] Calcular retorno bruto, retorno líquido e turnover.
 - [ ] Comparar com sinais individuais simples, quando aplicável.
 - [ ] Executar ablação das features v0.
 
 Experimento principal: `E100_ridge_global`.
+
+Estado do portão: **avançar com cautela**. O teste intocado apresentou sinal descritivo positivo, mas duas das oito janelas anuais tiveram IC médio negativo. As ablações e a inferência temporal continuam obrigatórias antes de atribuir estabilidade ao sinal ou iniciar seleção flexível de regiões.
 
 Artefatos para o relatório:
 
@@ -376,9 +378,9 @@ Fonte de evidência: registro consolidado, testes negativos, `E550_adversarial_r
 
 ## 9. Fluxo de redação do relatório
 
-- [ ] Criar primeiro o esqueleto conceitual, sem números ilustrativos apresentados como resultados.
-- [ ] Inserir cada resultado somente após o experimento ser reproduzido.
-- [ ] Manter uma tabela de proveniência ligando cada afirmação ao experimento correspondente.
+- [x] Criar primeiro o esqueleto conceitual, sem números ilustrativos apresentados como resultados.
+- [x] Inserir cada resultado somente após o experimento ser reproduzido.
+- [x] Manter uma tabela de proveniência ligando cada afirmação ao experimento correspondente.
 - [ ] Selecionar gráficos pela capacidade de responder às perguntas centrais, não pela aparência.
 - [ ] Priorizar resultados líquidos e comparações incrementais.
 - [ ] Dedicar espaço explícito a limitações e resultados negativos relevantes.
@@ -421,4 +423,4 @@ O projeto estará pronto para o relatório quando:
 
 ## 12. Próxima ação
 
-Concluir a **Fase 0**. A primeira atividade operacional é escolher mercado e fonte de dados; em seguida, congelar universo, calendário, alvo, features v0, custos e janelas em `E000_contract`. Nenhum backtest deve ser interpretado antes desse contrato.
+Concluir a **Fase 2** com um protocolo congelado de ablação (`E110_ridge_ablation`): quatro modelos leave-one-feature-out e quatro sinais individuais, todos nas mesmas janelas e sob os mesmos custos do E100. Em seguida, executar os diagnósticos temporais já previstos, sem usar o teste para escolher variantes, antes de iniciar `E200_fixed_regions`.

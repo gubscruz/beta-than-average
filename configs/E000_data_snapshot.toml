@@ -1,0 +1,43 @@
+[universe]
+dataset = "current_sp500_constituents"
+snapshot_date = "2026-08-15"
+source_url = "https://en.wikipedia.org/wiki/List_of_S%26P_500_companies"
+row_count = 503
+normalized_data_sha256 = "95e8ce50ddd2a0ab37f224aba566a12814b4a4d2c1adaa5f977da06b6635c68e"
+source_sha256 = "fe70ea338811031460765fe89ecde0d506e940013124e6f6589480c2554b07e4"
+limitation = "Static current membership creates survivorship bias."
+
+[prices]
+dataset = "yfinance_daily_prices"
+yfinance_version = "1.6.0"
+start_inclusive = "2010-01-01"
+end_exclusive = "2026-08-01"
+first_session = "2010-01-04"
+last_session = "2026-07-31"
+symbol_count = 503
+row_count = 1967967
+normalized_data_sha256 = "8135b275a81faa9c27f8f321a4dea9d960edec19620d86d70a5a7fa4a9a46f31"
+compressed_file_sha256 = "80049effecbb3cd7cb1ea3105c19b6113a4004d80ede50461e56ed36a92df11a"
+auto_adjust = false
+repair = false
+actions = true
+
+[quality]
+status = "pass_with_warnings"
+hard_failure_count = 0
+duplicate_key_count = 0
+missing_core_value_count = 0
+nonpositive_price_row_count = 0
+negative_volume_row_count = 0
+invalid_ohlc_row_count = 1
+invalid_ohlc_symbol = "HUBB"
+invalid_ohlc_session = "2021-05-05"
+minimum_sessions = 252
+eligible_symbol_count = 500
+symbols_below_minimum_history = ["FDXF", "HONA", "Q"]
+symbols_missing_in_incomplete_last_session = 24
+
+[acceptance]
+decision = "Accepted for exploratory v0 with explicit warnings and eligibility filters."
+full_cross_section_cutoff = "Use only sessions with complete required coverage when forming rebalance dates."
+ohlc_anomaly = "Does not affect v0 features based on adjusted close and volume; raw value remains unchanged."

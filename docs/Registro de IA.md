@@ -42,3 +42,12 @@ Este documento registra contribuições relevantes de IA ao projeto. Ele não su
 - **Decisão:** aceita após correção de um alerta do lint sobre argumento padrão.
 - **Valor agregado:** criação de barreiras executáveis contra protocolo incompleto e erros básicos de alinhamento temporal.
 - **Limitação:** a validação garante consistência dos timestamps fornecidos, mas não certifica a qualidade point-in-time do fornecedor; ainda não há dados ou backtest.
+
+### 2026-08-15 — Ingestão exploratória dos EUA
+
+- **Tarefa:** transformar a escolha de `yfinance` e mercado dos EUA em uma extração auditável.
+- **Contribuição:** implementação de snapshot do S&P 500 atual, ingestão em lotes, normalização de símbolos, hashes determinísticos, manifestos e relatório de qualidade.
+- **Validação:** 1.967.967 linhas para 503 símbolos; zero duplicatas, ausências centrais, preços não positivos ou volumes negativos; 19 testes automatizados e lint aprovados.
+- **Decisão:** aceita com avisos. Três símbolos com menos de 252 sessões serão inelegíveis, uma anomalia OHLC isolada foi preservada e sessões finais incompletas não poderão formar datas de rebalanceamento.
+- **Valor agregado:** uma falha inicial em `FDXF` e `HONA` revelou que os papéis nasceram apenas em 2026; a janela de extração foi corrigida sem fabricar continuidade com as antigas controladoras.
+- **Limitação:** composição estática atual, survivorship bias, ausência de delistados e possibilidade de revisões posteriores pelo Yahoo impedem tratar a v0 como evidência final sem ressalvas.

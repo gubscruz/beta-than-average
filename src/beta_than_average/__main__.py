@@ -3,9 +3,20 @@
 from __future__ import annotations
 
 import argparse
+from datetime import date
 from pathlib import Path
 
+import pandas as pd
+
 from beta_than_average.contracts import ContractError, ExperimentContract
+from beta_than_average.data.quality import assess_price_file
+from beta_than_average.data.snapshots import SnapshotExistsError
+from beta_than_average.data.universe import UniverseSourceError, snapshot_sp500_universe
+from beta_than_average.data.yfinance_source import (
+    PriceDownloadConfig,
+    PriceSourceError,
+    download_prices,
+)
 
 
 def main() -> int:
@@ -13,10 +24,46 @@ def main() -> int:
     subparsers = parser.add_subparsers(dest="command", required=True)
     contract_parser = subparsers.add_parser("check-contract")
     contract_parser.add_argument("path", type=Path)
+
+    universe_parser = subparsers.add_parser("snapshot-sp500")
+    universe_parser.add_argument("--output", type=Path, required=True)
+    universe_parser.add_argument("--as-of", type=date.fromisoformat)
+    universe_parser.add_argument("--overwrite", action="store_true")
+
+    prices_parser = subparsers.add_parser("download-prices")
+    prices_parser.add_argument("--universe", type=Path, required=True)
+    prices_parser.add_argument("--output", type=Path, required=True)
+    prices_parser.add_argument("--start", type=date.fromisoformat, required=True)
+    prices_parser.add_argument("--end", type=date.fromisoformat, required=True)
+    prices_parser.add_argument("--batch-size", type=int, default=50)
+    prices_parser.add_argument("--limit", type=int)
+    prices_parser.add_argument("--overwrite", action="store_true")
+
+    quality_parser = subparsers.add_parser("check-prices")
+    quality_parser.add_argument("--input", type=Path, required=True)
+    quality_parser.add_argument("--output", type=Path, required=True)
+    quality_parser.add_argument("--minimum-sessions", type=int, default=252)
+    quality_parser.add_argument("--overwrite", action="store_true")
     args = parser.parse_args()
 
     if args.command == "check-contract":
         return _check_contract(args.path)
+    if args.command == "snapshot-sp500":
+        return _snapshot_sp500(args.output, args.as_of, args.overwrite)
+    if args.command == "download-prices":
+        return _download_prices(
+            args.universe,
+            args.output,
+            args.start,
+            args.end,
+            args.batch_size,
+            args.limit,
+            args.overwrite,
+        )
+    if args.command == "check-prices":
+        return _check_prices(
+            args.input, args.output, args.minimum_sessions, args.overwrite
+        )
     return 1
 
 
@@ -37,6 +84,67 @@ def _check_contract(path: Path) -> int:
     else:
         print("unresolved: none")
     return 0
+
+
+def _snapshot_sp500(output: Path, as_of: date | None, overwrite: bool) -> int:
+    try:
+        snapshot_path, manifest_path = snapshot_sp500_universe(
+            output, as_of=as_of, overwrite=overwrite
+        )
+    except (OSError, SnapshotExistsError, UniverseSourceError, ValueError) as error:
+        print(f"snapshot failed: {error}")
+        return 2
+    print(f"snapshot: {snapshot_path}")
+    print(f"manifest: {manifest_path}")
+    return 0
+
+
+def _download_prices(
+    universe: Path,
+    output: Path,
+    start: date,
+    end: date,
+    batch_size: int,
+    limit: int | None,
+    overwrite: bool,
+) -> int:
+    try:
+        symbols = pd.read_csv(universe, usecols=["symbol"])["symbol"].dropna().astype(str).tolist()
+        if limit is not None:
+            if limit <= 0:
+                raise ValueError("limit must be positive.")
+            symbols = symbols[:limit]
+        config = PriceDownloadConfig(start=start, end=end, batch_size=batch_size)
+        snapshot_path, manifest_path = download_prices(
+            symbols, output, config, overwrite=overwrite
+        )
+    except (OSError, SnapshotExistsError, PriceSourceError, ValueError) as error:
+        print(f"download failed: {error}")
+        return 2
+    print(f"snapshot: {snapshot_path}")
+    print(f"manifest: {manifest_path}")
+    return 0
+
+
+def _check_prices(
+    input_path: Path, output_path: Path, minimum_sessions: int, overwrite: bool
+) -> int:
+    try:
+        report = assess_price_file(
+            input_path,
+            output_path,
+            minimum_sessions=minimum_sessions,
+            overwrite=overwrite,
+        )
+    except (OSError, SnapshotExistsError, ValueError) as error:
+        print(f"quality check failed: {error}")
+        return 2
+    print(f"status: {report['status']}")
+    print(f"rows: {report['row_count']}")
+    print(f"symbols: {report['symbol_count']}")
+    print(f"eligible symbols: {report['eligible_symbol_count']}")
+    print(f"report: {output_path}")
+    return 1 if report["status"] == "fail" else 0
 
 
 if __name__ == "__main__":

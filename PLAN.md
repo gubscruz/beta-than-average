@@ -17,7 +17,7 @@ O desenvolvimento será orientado ao relatório: cada etapa deve produzir uma de
 - [x] README e invariantes do projeto atualizados.
 - [x] Scaffold inicial, contrato em rascunho e validações temporais implementados.
 - [x] Registro do uso de IA iniciado.
-- [ ] Mercado, dados, universo, horizonte e custos definidos.
+- [x] Mercado, fonte, universo, horizonte e custos definidos para o piloto exploratório.
 - [ ] Infraestrutura de pesquisa implementada.
 - [ ] Primeiro benchmark executado.
 - [ ] Hipótese de previsibilidade condicional testada.
@@ -39,17 +39,17 @@ Estas decisões devem ser documentadas em uma configuração inicial, sem escolh
 
 | Decisão | Proposta inicial | Estado |
 |---|---|---|
-| Mercado | A definir conforme dados disponíveis | Pendente |
-| Fonte dos dados | A definir | Pendente |
-| Universo | Ações com histórico e liquidez mínimos | Pendente |
-| Frequência | Mensal | Proposta |
-| Horizonte do alvo | Retorno residual no mês seguinte | Proposta |
-| Execução | Após a observação das features, com defasagem explícita | Pendente |
-| Features v0 | Tamanho, liquidez, volatilidade e momentum residual | Proposta |
+| Mercado | Ações listadas nos EUA | Piloto definido |
+| Fonte dos dados | `yfinance` 1.6.0 | Piloto definido |
+| Universo | Snapshot estático do S&P 500 atual, com viés de sobrevivência declarado | Piloto definido |
+| Frequência | Mensal | Piloto definido |
+| Horizonte do alvo | Retorno total futuro de um mês menos média cross-sectional | Piloto definido |
+| Execução | Próxima abertura após a observação no fechamento mensal | Piloto definido |
+| Features v0 | Liquidez, volatilidade, momentum e momentum residual | Piloto definido |
 | Features posteriores | SUE, valuation e atenção, apenas se point-in-time | Pendente |
 | Modelo | Ridge único | Definido |
 | Benchmark | Long D10, short D1, pesos iguais | Definido |
-| Custos v0 | Modelo simples por turnover, parametrizado | Pendente |
+| Custos v0 | Sensibilidade de 5, 10 e 25 bps por dólar negociado | Piloto definido |
 | Walk-forward | Treino, validação e teste separados | Definido |
 
 ## 5. Fases de implementação
@@ -58,13 +58,13 @@ Estas decisões devem ser documentadas em uma configuração inicial, sem escolh
 
 Objetivo: remover ambiguidades antes de observar performance.
 
-- [ ] Escolher mercado e fonte de dados.
-- [ ] Definir calendário, universo histórico e regra de liquidez.
-- [ ] Definir timestamps de observação, decisão, execução e realização do alvo.
-- [ ] Definir retorno bruto ou residual e o método de residualização.
-- [ ] Definir janelas iniciais de treino, validação e teste.
-- [ ] Definir política para dados ausentes, outliers e defasagens.
-- [ ] Definir custos, borrow e restrições disponíveis nos dados.
+- [x] Escolher mercado e fonte de dados.
+- [x] Definir calendário, universo estático do piloto e regra de liquidez.
+- [x] Definir timestamps de observação, decisão, execução e realização do alvo.
+- [x] Definir o alvo e sua neutralização cross-sectional.
+- [x] Definir janelas iniciais de treino, validação e teste.
+- [x] Definir política para dados ausentes, anomalias e defasagens.
+- [x] Definir custos, tratamento inicial de borrow e restrições disponíveis.
 - [x] Criar o rascunho da configuração `E000_contract` com pendências explícitas.
 - [ ] Resolver as pendências e congelar `E000_contract` antes de interpretar resultados.
 
@@ -82,13 +82,13 @@ Objetivo: construir uma base point-in-time testável.
 
 - [x] Criar estrutura mínima de `src/`, `tests/`, `configs/`, `data/` e `reports/`.
 - [x] Configurar ambiente e dependências reproduzíveis.
-- [ ] Implementar ingestão sem versionar dados brutos.
+- [x] Implementar ingestão sem versionar dados brutos.
 - [ ] Ajustar preços e retornos para eventos corporativos conforme a fonte.
 - [ ] Construir universo histórico sem survivorship bias.
 - [ ] Implementar calendário de rebalanceamento mensal.
 - [ ] Implementar features v0 apenas com dados observáveis.
 - [ ] Implementar alvo futuro sem incluí-lo na matriz de features.
-- [ ] Validar chaves ativo-data, duplicatas, cobertura e monotonicidade temporal.
+- [x] Validar chaves ativo-data, duplicatas, cobertura e monotonicidade temporal.
 
 Testes mínimos:
 

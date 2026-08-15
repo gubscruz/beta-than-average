@@ -9,6 +9,8 @@ dependencies = [
     "pandas>=2.2",
     "scikit-learn>=1.5",
     "scipy>=1.13",
+    "yfinance>=1.1",
+    "lxml>=5.3",
 ]
 
 [dependency-groups]

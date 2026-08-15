@@ -10,8 +10,10 @@ def test_draft_contract_reports_unresolved_decisions() -> None:
 
     assert contract.experiment_id == "E000_contract"
     assert contract.status == "draft"
-    assert "scope.market" in contract.unresolved_paths()
-    assert "timing.execution_timestamp" in contract.unresolved_paths()
+    assert contract.data["scope"]["market"] == "United States listed equities"
+    assert contract.data["scope"]["data_source"].startswith("yfinance")
+    assert "governance.code_revision" in contract.unresolved_paths()
+    assert "governance.frozen_on" in contract.unresolved_paths()
 
 
 def test_frozen_contract_rejects_unresolved_fields(tmp_path: Path) -> None:

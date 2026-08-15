@@ -2,7 +2,7 @@
 
 Pesquisa de uma estratégia quantitativa *cross-sectional long-short* baseada na hipótese de que a previsibilidade dos retornos não é homogênea no mercado. Em vez de aplicar a mesma convicção a todo o universo, a proposta identifica regiões interpretáveis, mede onde o ranking de retornos funciona de forma estável e dimensiona as posições de acordo com essa evidência.
 
-> **Estado atual:** a implementação foi iniciada pelo contrato experimental, validações point-in-time e gerador de janelas walk-forward. Ainda não há dados, modelos treinados, backtest ou resultados empíricos. Números presentes no estudo são exemplos ilustrativos.
+> **Estado atual:** o contrato experimental, a ingestão e as validações temporais estão implementados. Um snapshot local exploratório contém 1.967.967 observações diárias de 503 instrumentos do S&P 500 atual entre 2010 e julho de 2026. Ainda não há features finais, modelos treinados, backtest ou resultados empíricos. Números presentes no estudo são exemplos ilustrativos.
 
 ## Hipótese e arquitetura
 
@@ -58,8 +58,14 @@ sujeita a limites de exposição bruta, concentração, liquidez, turnover e neu
 | Risco | Covariância com shrinkage; modelo fatorial é uma extensão possível |
 | Rebalanceamento inicial | Mensal, sujeito a validação |
 | Validação | Walk-forward com treino, validação e teste temporalmente separados |
+| Mercado piloto | Ações listadas nos EUA |
+| Dados piloto | `yfinance` 1.6.0, preço/volume e ações corporativas |
+| Universo piloto | Snapshot estático dos constituintes atuais do S&P 500 |
+| Alvo piloto | Retorno total futuro de um mês, neutralizado pela média cross-sectional |
 
-Universo, fonte de dados, horizonte do alvo, defasagens de publicação, janela histórica, custos, limites de carteira e hiperparâmetros ainda precisam ser definidos antes da implementação. Essas escolhas devem ser registradas como configuração do experimento, nunca inferidas retrospectivamente a partir do teste.
+As decisões do piloto estão em `configs/E000_contract.toml`, e os hashes da extração aceita estão em `configs/E000_data_snapshot.toml`. O contrato permanece em rascunho até registrar a revisão do código e congelar formalmente o protocolo; nenhum resultado poderá ser interpretado antes disso.
+
+O uso do universo atual introduz survivorship bias e o `yfinance` não oferece garantia point-in-time ou histórico confiável de deslistados. A v0 serve para testar o pipeline e gerar evidência exploratória; qualquer conclusão final deverá reconhecer essas limitações ou ser reproduzida com uma fonte superior.
 
 ## Comparações obrigatórias
 
@@ -118,8 +124,8 @@ O relatório também precisa:
 
 ## Próximos passos
 
-1. Definir o protocolo de dados point-in-time, o universo e o alvo.
-2. Implementar ingestão, validações de alinhamento e features sem vazamento.
+1. Implementar ajustes, calendário mensal, features v0 e alvo sem vazamento.
+2. Revisar e congelar `E000_contract`.
 3. Construir o benchmark Ridge com decis e pesos iguais.
 4. Adicionar árvore rasa, IC/ICIR e shrinkage em camadas separadas.
 5. Implementar custos e o backtest walk-forward antes do otimizador.
@@ -162,6 +168,9 @@ uv sync --all-groups
 uv run pytest
 uv run ruff check .
 uv run python -m beta_than_average check-contract configs/E000_contract.toml
+uv run python -m beta_than_average snapshot-sp500 --output data/raw/universes/sp500_YYYY-MM-DD.csv --as-of YYYY-MM-DD
+uv run python -m beta_than_average download-prices --universe data/raw/universes/sp500_YYYY-MM-DD.csv --output data/raw/yfinance/prices.csv.gz --start 2010-01-01 --end YYYY-MM-DD
+uv run python -m beta_than_average check-prices --input data/raw/yfinance/prices.csv.gz --output reports/data_quality/prices.json
 ```
 
 O último comando deve listar decisões pendentes enquanto `E000_contract` estiver em rascunho. Um contrato marcado como `frozen` é rejeitado se contiver qualquer campo `TBD`.

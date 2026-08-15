@@ -5,54 +5,62 @@ created_on = "2026-08-15"
 purpose = "Freeze the empirical protocol before interpreting any backtest."
 
 [scope]
-market = "TBD"
-data_source = "TBD"
-data_version = "TBD"
-currency = "TBD"
-timezone = "TBD"
+market = "United States listed equities"
+data_source = "yfinance price-volume pilot; current S&P 500 membership snapshot from Wikipedia"
+data_version = "configs/E000_data_snapshot.toml"
+currency = "USD"
+timezone = "America/New_York"
 
 [universe]
-membership_source = "TBD"
-liquidity_rule = "TBD"
-minimum_history = "TBD"
-delisting_policy = "TBD"
-corporate_action_policy = "TBD"
+membership_source = "static snapshot of current S&P 500 constituents"
+liquidity_rule = "adjusted close >= USD 5 and trailing 20-session median dollar volume >= USD 10 million at decision"
+minimum_history = "252 valid trading sessions before first eligibility"
+delisting_policy = "unavailable in static-current pilot; survivorship bias explicitly accepted and reported"
+corporate_action_policy = "store unadjusted OHLCV and Yahoo actions; derive adjusted series in a separate audited step"
 
 [timing]
 frequency = "monthly"
-observation_timestamp = "TBD"
-decision_timestamp = "TBD"
-execution_timestamp = "TBD"
-label_end_timestamp = "TBD"
-publication_lag_policy = "TBD"
+observation_timestamp = "close of the last US trading session of each month"
+decision_timestamp = "after the observation-session close"
+execution_timestamp = "next US trading session open"
+label_end_timestamp = "open of the following rebalance execution session"
+publication_lag_policy = "v0 uses only price-volume data available by observation close"
+
+[data_quality]
+missing_core_prices = "hard failure"
+duplicate_symbol_session_keys = "hard failure"
+nonpositive_prices_or_negative_volume = "hard failure"
+invalid_ohlc = "retain raw row, report warning, and exclude from any OHLC-dependent feature"
+incomplete_history = "ineligible until 252 valid sessions"
+incomplete_final_session = "exclude sessions without full cross-sectional coverage from rebalance dates"
 
 [signal]
-target = "one_month_forward_residual_return"
-target_status = "proposed"
-features_v0 = ["size", "liquidity", "volatility", "residual_momentum"]
-feature_status = "proposed"
+target = "one_month_forward_total_return_cross_sectionally_demeaned"
+target_status = "pilot decision"
+features_v0 = ["liquidity", "volatility", "momentum", "residual_momentum"]
+feature_status = "pilot decision; no fundamentals or shares-outstanding size"
 model = "ridge"
 score_transform = "cross_sectional_zscore"
 
 [validation]
 method = "walk_forward"
-training_periods = "TBD"
-validation_periods = "TBD"
-test_periods = "TBD"
-embargo_periods = "TBD"
-hyperparameter_policy = "TBD"
+training_periods = 60
+validation_periods = 24
+test_periods = 12
+embargo_periods = 1
+hyperparameter_policy = "predefined Ridge grid selected by validation mean Spearman IC; test remains untouched"
 
 [portfolio]
 baseline = "equal_weight_top_bottom_decile_long_short"
-cost_model = "TBD"
-borrow_model = "TBD"
-gross_exposure = "TBD"
-single_name_limit = "TBD"
-turnover_limit = "TBD"
+cost_model = "one-way cost sensitivity at 5, 10 and 25 bps per dollar traded; 10 bps central"
+borrow_model = "not available in v0; report as limitation and add sensitivity before final claims"
+gross_exposure = 1.0
+single_name_limit = 0.02
+turnover_limit = "no hard limit in equal-weight baseline; turnover reported and costed"
 
 [governance]
-result_registry = "TBD"
+result_registry = "reports/experiments"
 code_revision = "TBD"
-data_fingerprint = "TBD"
-frozen_by = "TBD"
+data_fingerprint = "universe:95e8ce50ddd2a0ab37f224aba566a12814b4a4d2c1adaa5f977da06b6635c68e; prices:8135b275a81faa9c27f8f321a4dea9d960edec19620d86d70a5a7fa4a9a46f31"
+frozen_by = "project maintainer after data-quality review"
 frozen_on = "TBD"

@@ -7,6 +7,7 @@
 - Numbers in the study are illustrative. Distinguish proposed, implemented and empirically validated claims.
 - Update the relevant documentation when work changes strategy decisions, experiment status, results or report content.
 - Use Conventional Commits with exactly `<type>: <short description>`; do not add a scope.
+- Run the mandatory adversarial review with subagents started from clean context, following `PLAN.md`; the primary agent consolidates their read-only findings.
 
 ## Strategy invariants
 

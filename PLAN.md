@@ -227,7 +227,17 @@ Critério de aceite: resultados reproduzidos de ponta a ponta, limitações conh
 
 Objetivo: tentar invalidar a estratégia e a narrativa do relatório antes de considerá-las concluídas.
 
-O review deve ser executado por um revisor que não tenha conduzido a análise principal — humano ou agente em contexto separado — e que receba o protocolo congelado, o registro completo de experimentos, o código, as configurações e os resultados. O revisor não deve ser orientado a confirmar a tese.
+O review deve usar subagentes iniciados com contexto limpo, sem o histórico da conversa ou a narrativa construída durante o desenvolvimento. Cada subagente receberá somente um pacote padronizado contendo o protocolo congelado, o registro completo de experimentos, o código, as configurações, os resultados e o rascunho do relatório. Os prompts devem pedir tentativas de refutação, sem orientar os revisores a confirmar a tese.
+
+O round terá, no mínimo, três revisões independentes e somente leitura:
+
+| Subagente | Foco adversarial |
+|---|---|
+| Metodologia | Causalidade, vazamento, amostras, universo e reprodutibilidade |
+| Estatística | Dependência, poder, múltiplos testes, inferência e robustez |
+| Portfólio e narrativa | Custos, exposições, capacidade e aderência das conclusões às evidências |
+
+O agente principal não deve antecipar suas próprias conclusões nos prompts. Depois das revisões independentes, ele consolida achados duplicados, preserva discordâncias relevantes e coordena correções. Os subagentes não alteram código, resultados ou documentação durante o review.
 
 - [ ] Auditar causalidade, alinhamento temporal, universo, defasagens e possíveis canais de vazamento.
 - [ ] Verificar independência entre treino, calibração da confiança e teste.
@@ -238,6 +248,7 @@ O review deve ser executado por um revisor que não tenha conduzido a análise p
 - [ ] Procurar sensibilidade excessiva a janelas, hiperparâmetros, filtros, seeds e exclusão de observações.
 - [ ] Reproduzir uma amostra dos resultados a partir das configurações, sem depender de estado local oculto.
 - [ ] Confrontar cada afirmação do relatório com o artefato empírico que a sustenta.
+- [ ] Arquivar os prompts, pacotes de contexto e respostas dos subagentes para tornar o review auditável.
 - [ ] Registrar achados como bloqueantes, materiais ou menores, com evidência e ação recomendada.
 - [ ] Responder a todos os achados: corrigir, testar novamente, limitar a conclusão ou justificar a não adoção.
 
@@ -246,6 +257,7 @@ Experimento/revisão principal: `E550_adversarial_review`.
 Entregáveis:
 
 - relatório adversarial com hipótese de falha, teste realizado, evidência e severidade;
+- parecer individual de cada subagente e síntese produzida pelo agente principal;
 - tabela de respostas e resolução dos achados;
 - lista explícita de mudanças no modelo, nos resultados ou na narrativa;
 - nova execução de `E500_final_validation` quando uma correção material afetar o pipeline.
@@ -267,7 +279,7 @@ Critério de aceite: nenhum achado bloqueante aberto; achados materiais corrigid
 | 9 | `E410_risk_controlled` | Controle simples de risco melhora a carteira? |
 | 10 | `E420_optimized` | A otimização agrega valor incremental? |
 | 11 | `E500_final_validation` | O resultado é robusto e reproduzível? |
-| 12 | `E550_adversarial_review` | Um revisor independente consegue invalidar o método, o resultado ou a narrativa? |
+| 12 | `E550_adversarial_review` | Revisores independentes conseguem invalidar o método, o resultado ou a narrativa? |
 
 ## 7. Registro de cada experimento
 

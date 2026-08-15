@@ -100,6 +100,7 @@ A primeira evidência empírica deve incluir:
 | [`docs/Diretrizes Relatório FInal.md`](docs/Diretrizes%20Relatório%20FInal.md) | Transcrição das regras oficiais do relatório final |
 | [`docs/Relatório Final.md`](docs/Relatório%20Final.md) | Fonte do relatório final em Markdown; atualmente vazia |
 | [`AGENTS.md`](AGENTS.md) | Regras de trabalho e qualidade para colaboradores e agentes |
+| [`CLAUDE.md`](CLAUDE.md) | Symlink para `AGENTS.md`; edite sempre `AGENTS.md`, nunca o link |
 
 ## Restrições do relatório final
 

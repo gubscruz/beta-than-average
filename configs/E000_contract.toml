@@ -1,0 +1,58 @@
+[experiment]
+id = "E000_contract"
+status = "draft"
+created_on = "2026-08-15"
+purpose = "Freeze the empirical protocol before interpreting any backtest."
+
+[scope]
+market = "TBD"
+data_source = "TBD"
+data_version = "TBD"
+currency = "TBD"
+timezone = "TBD"
+
+[universe]
+membership_source = "TBD"
+liquidity_rule = "TBD"
+minimum_history = "TBD"
+delisting_policy = "TBD"
+corporate_action_policy = "TBD"
+
+[timing]
+frequency = "monthly"
+observation_timestamp = "TBD"
+decision_timestamp = "TBD"
+execution_timestamp = "TBD"
+label_end_timestamp = "TBD"
+publication_lag_policy = "TBD"
+
+[signal]
+target = "one_month_forward_residual_return"
+target_status = "proposed"
+features_v0 = ["size", "liquidity", "volatility", "residual_momentum"]
+feature_status = "proposed"
+model = "ridge"
+score_transform = "cross_sectional_zscore"
+
+[validation]
+method = "walk_forward"
+training_periods = "TBD"
+validation_periods = "TBD"
+test_periods = "TBD"
+embargo_periods = "TBD"
+hyperparameter_policy = "TBD"
+
+[portfolio]
+baseline = "equal_weight_top_bottom_decile_long_short"
+cost_model = "TBD"
+borrow_model = "TBD"
+gross_exposure = "TBD"
+single_name_limit = "TBD"
+turnover_limit = "TBD"
+
+[governance]
+result_registry = "TBD"
+code_revision = "TBD"
+data_fingerprint = "TBD"
+frozen_by = "TBD"
+frozen_on = "TBD"

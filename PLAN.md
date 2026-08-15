@@ -15,6 +15,8 @@ O desenvolvimento será orientado ao relatório: cada etapa deve produzir uma de
 - [x] Tese e arquitetura conceitual documentadas em `docs/Estudo.md`.
 - [x] Regras da entrega transcritas em `docs/Diretrizes Relatório FInal.md`.
 - [x] README e invariantes do projeto atualizados.
+- [x] Scaffold inicial, contrato em rascunho e validações temporais implementados.
+- [x] Registro do uso de IA iniciado.
 - [ ] Mercado, dados, universo, horizonte e custos definidos.
 - [ ] Infraestrutura de pesquisa implementada.
 - [ ] Primeiro benchmark executado.
@@ -63,7 +65,8 @@ Objetivo: remover ambiguidades antes de observar performance.
 - [ ] Definir janelas iniciais de treino, validação e teste.
 - [ ] Definir política para dados ausentes, outliers e defasagens.
 - [ ] Definir custos, borrow e restrições disponíveis nos dados.
-- [ ] Criar a configuração `E000_contract` com todas as decisões.
+- [x] Criar o rascunho da configuração `E000_contract` com pendências explícitas.
+- [ ] Resolver as pendências e congelar `E000_contract` antes de interpretar resultados.
 
 Entregáveis:
 
@@ -77,8 +80,8 @@ Critério de aceite: para qualquer linha ativo-data, deve ser possível explicar
 
 Objetivo: construir uma base point-in-time testável.
 
-- [ ] Criar estrutura mínima de `src/`, `tests/`, `configs/`, `data/` e `reports/`.
-- [ ] Configurar ambiente e dependências reproduzíveis.
+- [x] Criar estrutura mínima de `src/`, `tests/`, `configs/`, `data/` e `reports/`.
+- [x] Configurar ambiente e dependências reproduzíveis.
 - [ ] Implementar ingestão sem versionar dados brutos.
 - [ ] Ajustar preços e retornos para eventos corporativos conforme a fonte.
 - [ ] Construir universo histórico sem survivorship bias.
@@ -89,11 +92,11 @@ Objetivo: construir uma base point-in-time testável.
 
 Testes mínimos:
 
-- alinhamento entre feature, execução e retorno futuro;
-- ausência de observações posteriores ao cutoff;
-- entrada e saída histórica de ativos do universo;
-- estabilidade dos resultados sob truncamento do fim da amostra;
-- detecção de uma feature sintética deliberadamente vazada.
+- [x] alinhamento entre feature, execução e retorno futuro;
+- [x] rejeição de features disponíveis após o cutoff;
+- [ ] entrada e saída histórica de ativos do universo;
+- [ ] estabilidade dos resultados sob truncamento do fim da amostra;
+- [x] detecção de uma feature sintética deliberadamente vazada.
 
 Critério de aceite: o dataset de modelagem pode ser reconstruído a partir da configuração, passa nos testes temporais e gera um relatório de qualidade dos dados.
 
@@ -385,7 +388,7 @@ Fonte de evidência: registro consolidado, testes negativos, `E550_adversarial_r
 
 ## 10. Registro do uso de IA generativa
 
-O registro deve começar durante a implementação, não no fim. Para cada contribuição relevante, anotar:
+O registro em `docs/Registro de IA.md` deve ser mantido durante a implementação, não reconstruído no fim. Para cada contribuição relevante, anotar:
 
 | Campo | Conteúdo |
 |---|---|

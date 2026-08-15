@@ -1,0 +1,16 @@
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+dist/
+
+# Local and vendor data must not be versioned.
+data/**
+!data/.gitkeep
+
+# Generated experiment artifacts are local by default.
+reports/**
+!reports/.gitkeep

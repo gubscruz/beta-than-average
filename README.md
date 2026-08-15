@@ -2,7 +2,7 @@
 
 Pesquisa de uma estratégia quantitativa *cross-sectional long-short* baseada na hipótese de que a previsibilidade dos retornos não é homogênea no mercado. Em vez de aplicar a mesma convicção a todo o universo, a proposta identifica regiões interpretáveis, mede onde o ranking de retornos funciona de forma estável e dimensiona as posições de acordo com essa evidência.
 
-> **Estado atual:** a estratégia está especificada conceitualmente, mas ainda não foi implementada nem testada. O repositório não contém código, dados ou resultados de backtest. Números presentes no estudo são exemplos ilustrativos, não resultados empíricos.
+> **Estado atual:** a implementação foi iniciada pelo contrato experimental, validações point-in-time e gerador de janelas walk-forward. Ainda não há dados, modelos treinados, backtest ou resultados empíricos. Números presentes no estudo são exemplos ilustrativos.
 
 ## Hipótese e arquitetura
 
@@ -99,6 +99,7 @@ A primeira evidência empírica deve incluir:
 | [`docs/Estudo.md`](docs/Estudo.md) | Especificação conceitual detalhada, fórmulas, riscos e plano de validação |
 | [`docs/Diretrizes Relatório FInal.md`](docs/Diretrizes%20Relatório%20FInal.md) | Transcrição das regras oficiais do relatório final |
 | [`docs/Relatório Final.md`](docs/Relatório%20Final.md) | Fonte do relatório final em Markdown; atualmente vazia |
+| [`docs/Registro de IA.md`](docs/Registro%20de%20IA.md) | Registro auditável do uso de IA durante pesquisa, implementação e redação |
 | [`AGENTS.md`](AGENTS.md) | Regras de trabalho e qualidade para colaboradores e agentes |
 | [`CLAUDE.md`](CLAUDE.md) | Symlink para `AGENTS.md`; edite sempre `AGENTS.md`, nunca o link |
 
@@ -153,6 +154,17 @@ Os diretórios abaixo representam a arquitetura pretendida e devem ser criados c
 ## Reprodutibilidade
 
 Cada experimento deverá registrar versões de dados, universo, calendário, horizonte do alvo, defasagens, períodos de treino/validação/teste, features, transformações, hiperparâmetros, custos, restrições, seed, variantes comparadas e métricas. Até que essa trilha exista e o backtest seja executado, qualquer afirmação de desempenho deve ser tratada como hipótese.
+
+### Ambiente de desenvolvimento
+
+```bash
+uv sync --all-groups
+uv run pytest
+uv run ruff check .
+uv run python -m beta_than_average check-contract configs/E000_contract.toml
+```
+
+O último comando deve listar decisões pendentes enquanto `E000_contract` estiver em rascunho. Um contrato marcado como `frozen` é rejeitado se contiver qualquer campo `TBD`.
 
 ## Commits
 

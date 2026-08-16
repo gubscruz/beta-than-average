@@ -15,9 +15,9 @@ O desenvolvimento será orientado ao relatório: cada etapa deve produzir uma de
 - [x] Tese e arquitetura conceitual documentadas em `docs/Estudo.md`.
 - [x] Regras da entrega transcritas em `docs/Diretrizes Relatório FInal.md`.
 - [x] README e invariantes do projeto atualizados.
-- [ ] Mercado, dados, universo, horizonte e custos definidos.
-- [ ] Infraestrutura de pesquisa implementada.
-- [ ] Primeiro benchmark executado.
+- [x] Mercado, dados, universo, horizonte e custos definidos para o MVP em `E000_contract`.
+- [x] Infraestrutura mínima de pesquisa implementada.
+- [x] Primeiro benchmark executado (`E100_ridge_global`).
 - [ ] Hipótese de previsibilidade condicional testada.
 - [ ] Relatório final redigido com resultados reproduzíveis.
 
@@ -417,4 +417,7 @@ O projeto estará pronto para o relatório quando:
 
 ## 12. Próxima ação
 
-Concluir a **Fase 0**. A primeira atividade operacional é escolher mercado e fonte de dados; em seguida, congelar universo, calendário, alvo, features v0, custos e janelas em `E000_contract`. Nenhum backtest deve ser interpretado antes desse contrato.
+Executar a **Fase 3**, começando por `E200_fixed_regions`. O `E000_contract` e o
+`E100_ridge_global` estão reproduzidos; o baseline líquido tem baixa eficiência de risco,
+portanto a segmentação precisa demonstrar melhora incremental sem alterar custos ou usar
+o teste para selecionar regiões.

@@ -2,7 +2,22 @@
 
 Pesquisa de uma estratégia quantitativa *cross-sectional long-short* baseada na hipótese de que a previsibilidade dos retornos não é homogênea no mercado. Em vez de aplicar a mesma convicção a todo o universo, a proposta identifica regiões interpretáveis, mede onde o ranking de retornos funciona de forma estável e dimensiona as posições de acordo com essa evidência.
 
-> **Estado atual:** a estratégia está especificada conceitualmente, mas ainda não foi implementada nem testada. O repositório não contém código, dados ou resultados de backtest. Números presentes no estudo são exemplos ilustrativos, não resultados empíricos.
+> **Estado atual:** o contrato causal `E000`, a pipeline Yahoo Finance e o benchmark
+> Ridge global `E100` estão implementados. Árvore, confiança por folha, otimização e
+> validação final ainda não foram executadas. Os números do estudo continuam sendo
+> exemplos ilustrativos; resultados do MVP são identificados explicitamente como tal.
+
+## Primeiro baseline reproduzível
+
+O teste walk-forward do `E100_ridge_global`, de abril de 2020 a outubro de 2025,
+produziu IC médio de `0,0245`. O D10–D1 líquido de custos apresentou retorno anualizado
+composto de `0,23%`, volatilidade de `27,82%`, Sharpe de `0,148` e drawdown máximo de
+`−57,78%`.
+
+Esse resultado é um **baseline preliminar, não uma validação da tese**. Ele usa 51 das
+63 ações candidatas e mantém o survivorship/selection bias documentado da lista ex post.
+Seu perfil de risco fraco estabelece uma referência exigente para medir se regiões,
+confiança e controle de risco realmente acrescentam valor.
 
 ## Hipótese e arquitetura
 
@@ -96,6 +111,7 @@ A primeira evidência empírica deve incluir:
 | Arquivo | Papel |
 |---|---|
 | [`PLAN.md`](PLAN.md) | Plano de implementação, experimentos e produção do relatório |
+| [`docs/E000_contract.md`](docs/E000_contract.md) | Contrato executável, relógio causal, features e testes do MVP |
 | [`docs/Estudo.md`](docs/Estudo.md) | Especificação conceitual detalhada, fórmulas, riscos e plano de validação |
 | [`docs/Diretrizes Relatório FInal.md`](docs/Diretrizes%20Relatório%20FInal.md) | Transcrição das regras oficiais do relatório final |
 | [`docs/Relatório Final.md`](docs/Relatório%20Final.md) | Fonte do relatório final em Markdown; atualmente vazia |
@@ -117,14 +133,12 @@ O relatório também precisa:
 
 ## Próximos passos
 
-1. Definir o protocolo de dados point-in-time, o universo e o alvo.
-2. Implementar ingestão, validações de alinhamento e features sem vazamento.
-3. Construir o benchmark Ridge com decis e pesos iguais.
-4. Adicionar árvore rasa, IC/ICIR e shrinkage em camadas separadas.
-5. Implementar custos e o backtest walk-forward antes do otimizador.
-6. Adicionar risco, restrições e otimização, sempre comparando com pesos iguais.
-7. Executar ablações e testes de robustez; registrar resultados positivos e negativos.
-8. Produzir o relatório final apenas com resultados reproduzíveis.
+1. Testar regiões econômicas fixas como controle anterior à árvore.
+2. Adicionar árvore rasa, IC/ICIR e shrinkage em camadas separadas.
+3. Implementar risco, restrições e otimização, sempre comparando com pesos iguais.
+4. Executar ablações e testes de robustez; registrar resultados positivos e negativos.
+5. Substituir o universo ex post por cadastro/composições históricas quando disponível.
+6. Produzir o relatório final apenas com resultados reproduzíveis e revisados.
 
 ## Estrutura prevista
 

@@ -1,0 +1,119 @@
+experiment:
+  id: E000_contract
+  seed: 2026
+  timezone: America/Sao_Paulo
+
+data:
+  source: yfinance
+  start: "2012-01-01"
+  end: "2025-12-31"
+  market_ticker: "^BVSP"
+  auto_adjust: true
+  # Lista congelada antes do primeiro backtest. É um proxy de pesquisa formado
+  # por ações B3 líquidas conhecidas ex post, não uma composição histórica do IBRX.
+  # Consequentemente, o MVP mantém survivorship/selection bias documentado.
+  candidate_tickers:
+    - ABEV3.SA
+    - ALPA4.SA
+    - ASAI3.SA
+    - AZUL4.SA
+    - B3SA3.SA
+    - BBAS3.SA
+    - BBDC3.SA
+    - BBDC4.SA
+    - BBSE3.SA
+    - BRAP4.SA
+    - BRFS3.SA
+    - CCRO3.SA
+    - CIEL3.SA
+    - CMIG4.SA
+    - COGN3.SA
+    - CPFE3.SA
+    - CPLE6.SA
+    - CRFB3.SA
+    - CSAN3.SA
+    - CSNA3.SA
+    - CVCB3.SA
+    - CYRE3.SA
+    - ECOR3.SA
+    - EGIE3.SA
+    - ELET3.SA
+    - ELET6.SA
+    - EMBR3.SA
+    - ENEV3.SA
+    - ENGI11.SA
+    - EQTL3.SA
+    - GGBR4.SA
+    - GOAU4.SA
+    - HAPV3.SA
+    - HYPE3.SA
+    - ITSA4.SA
+    - ITUB4.SA
+    - JBSS3.SA
+    - KLBN11.SA
+    - LREN3.SA
+    - MGLU3.SA
+    - MRFG3.SA
+    - MRVE3.SA
+    - MULT3.SA
+    - NTCO3.SA
+    - PCAR3.SA
+    - PETR3.SA
+    - PETR4.SA
+    - PRIO3.SA
+    - RADL3.SA
+    - RAIL3.SA
+    - RAIZ4.SA
+    - RENT3.SA
+    - SANB11.SA
+    - SBSP3.SA
+    - SUZB3.SA
+    - TIMS3.SA
+    - TOTS3.SA
+    - UGPA3.SA
+    - USIM5.SA
+    - VALE3.SA
+    - VBBR3.SA
+    - VIVT3.SA
+    - WEGE3.SA
+  minimum_history_days: 273
+  minimum_price_brl: 2.0
+  minimum_median_traded_value_brl: 1000000.0
+  maximum_assets: 100
+
+features:
+  volatility_lookback_days: 63
+  beta_lookback_days: 252
+  momentum_lookback_days: 252
+  momentum_skip_days: 21
+  liquidity_lookback_days: 63
+  winsor_lower_quantile: 0.01
+  winsor_upper_quantile: 0.99
+  minimum_cross_section: 10
+  # Earnings-to-Price permanece desabilitado: yfinance não fornece histórico
+  # fundamental point-in-time com datas de publicação confiáveis.
+  earnings_to_price_enabled: false
+
+walk_forward:
+  train_months: 60
+  validation_months: 24
+  test_months: 1
+  step_months: 1
+  expanding_train: false
+
+model:
+  ridge_alpha: 10.0
+  feature_columns:
+    - volatility_63d
+    - residual_momentum_12_1
+    - log_median_traded_value_63d
+
+portfolio:
+  tail_fraction: 0.10
+  gross_exposure: 2.0
+  transaction_cost_bps: 10.0
+
+outputs:
+  raw_directory: data/raw
+  processed_directory: data/processed
+  artifacts_directory: reports/artifacts

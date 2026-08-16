@@ -30,7 +30,7 @@ source = "configs/E200_result_snapshot.toml"
 [[experiments]]
 id = "E210_fixed_regions_shrinkage"
 status = "completed"
-decision = "reject_conditional_confidence"
+decision = "conditional_layer_not_validated"
 source = "configs/E210_result_snapshot.toml"
 
 [[experiments]]
@@ -72,11 +72,11 @@ source = "PLAN.md"
 [[experiments]]
 id = "E500_final_validation"
 status = "completed"
-decision = "qualified_evidence_for_adversarial_review"
+decision = "retain_exploratory_baseline_after_corrections"
 source = "configs/E500_result_snapshot.toml"
 
 [[experiments]]
 id = "E550_adversarial_review"
-status = "in_review"
-decision = "pending"
-source = "docs/review/E550/context.md"
+status = "completed"
+decision = "no_blocking_findings_exploratory_claims_only"
+source = "docs/review/E550/sintese-e-respostas.md"

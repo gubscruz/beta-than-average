@@ -2,56 +2,57 @@
 id = "E110_ridge_ablation"
 status = "completed_exploratory"
 executed_on = "2026-08-16"
-implementation_revision = "9d4ce2a99ed9ec2fa651052c3ac16cf8e6a85c50"
-execution_revision = "771a5bddedf0f438a8f670e3e6e1e182d58558e7"
-configuration_sha256 = "7ac3a9b27b5c897dbd053f3f324bf77ea5ece7c99ffcec118e002ee24afddfdc"
-input_panel_file_sha256 = "2a105b2afb33807bfbde07ee5f5bb6992fd4209861dcd1c3e8d6116346157414"
+implementation_revision = "59a958ca87998c626022b1e5d4b3b0a4ee345ba7"
+execution_revision = "e3363165bec32dcd3cf22de427e15e5ff69c38b0"
+configuration_sha256 = "1dd31d95ed0fe9b3bfb7bbfb58542e418d1c7cd30c604c6271a291f4d4f46e10"
+input_panel_file_sha256 = "0baccdb1a9d26226aa701795a916b9d0cf414cd4d8b7420b5918ffa206af9f39"
 
 [coverage]
 variant_count = 9
+ablation_count_excluding_full = 8
 test_months_per_variant = 96
 reference_variant = "full"
 reference_retained = true
 
 [reference_inference]
-mean_ic = 0.034986670710442376
+mean_ic = 0.034733162820978825
 ic_hac_lags = 4
-ic_hac_two_sided_p_value = 0.020023820746250167
-ic_hac_95pct_ci = [0.005504501033199393, 0.06446884038768536]
-net_sharpe_10bps = 1.107174226933958
-net_mean_monthly_return_10bps = 0.009287245076796164
-net_return_hac_two_sided_p_value = 0.0004704689347594532
-net_return_hac_95pct_ci = [0.004082066423832025, 0.014492423729760305]
+ic_hac_two_sided_p_value = 0.020322904848152742
+ic_hac_95pct_ci = [0.005394, 0.064072]
+net_sharpe_10bps = 1.1192129422412214
+net_mean_monthly_return_10bps = 0.009300490878602692
+net_return_hac_two_sided_p_value = 0.00047997070241742514
+net_return_hac_95pct_ci = [0.004080, 0.014521]
 
 [ablation_summary]
-without_liquidity_mean_ic = 0.03637908579963386
-without_volatility_mean_ic = 0.013478951378072779
-without_momentum_mean_ic = 0.03272847314382316
-without_residual_momentum_mean_ic = 0.03189845726244555
-liquidity_only_mean_ic = 0.014669160247502708
-volatility_only_mean_ic = 0.02932976790763936
-momentum_only_mean_ic = 0.004299471284700402
-residual_momentum_only_mean_ic = 0.002444420699930914
+without_liquidity_mean_ic = 0.035919
+without_volatility_mean_ic = 0.014546
+without_momentum_mean_ic = 0.032941
+without_residual_momentum_mean_ic = 0.031988
+liquidity_only_mean_ic = 0.014821
+volatility_only_mean_ic = 0.029250
+momentum_only_mean_ic = 0.004464
+residual_momentum_only_mean_ic = 0.006319
 holm_significant_ic_deltas_vs_full = []
 holm_significant_net_return_deltas_vs_full = []
 
 [audit]
 reference_ic_max_absolute_error_vs_E100 = 0.0
 reference_net_return_max_absolute_error_vs_E100 = 0.0
-monthly_metrics_data_sha256 = "d16a63066a5bd4f2cdd44f5570d3b0adc93b595de1bc9d57b7c79e3f62246133"
-variant_summary_data_sha256 = "204b6098f2b78a2b297c6b0b60bc024fe25a328eaacffebb3628e1f675fcff1d"
-paired_comparisons_data_sha256 = "7da7879ce21a219b22e6111b11107fe57de82f058ae9df013846aa8773b1e99f"
-folds_data_sha256 = "b8a546de33509172461265e70e7b2f1df45575a66d19ea8ea6ead7cf60690c58"
+monthly_metrics_data_sha256 = "4ef486ec7445c3369e35a948c100af049a7764295da3390efa3f510e1cc64ef3"
+variant_summary_data_sha256 = "491d2ba5c2a2ca4b1d2aa6bb017ff0706e6674f79dc84d20cb6893373dcf48a3"
+paired_comparisons_data_sha256 = "2349809c52cfd66daee141818682e734d5f6cd0a8736ff94ba5250641fce13e3"
+folds_data_sha256 = "743161c1793ea349a076eb7c07fafb2fecc4ee2c3e0a655121f43fd8328b15d8"
 
 [decision]
 gate = "advance_to_fixed_regions"
-rationale = "The frozen full model has positive HAC-adjusted mean IC and net return; no ablation or individual signal differs significantly from it after Holm correction."
+rationale = "The full model has positive HAC-adjusted mean IC and net return; no ablation differs from it after Holm correction."
 model_policy = "Keep the full E100 specification; do not select a test-winning ablation."
 next_experiment = "E200_fixed_regions"
 
 [limitations]
 items = [
-    "HAC inference addresses monthly serial dependence but not survivorship bias or data-source revisions.",
-    "The test period has already been observed once in E100; E110 variants were frozen before their results but are diagnostic rather than a new pristine confirmation sample.",
-    "No variant difference survives Holm correction, so feature-level attribution remains uncertain.",
+    "HAC inference does not correct survivorship bias or source revisions.",
+    "E110 reuses the observed E100 span and is diagnostic, not a pristine confirmation sample.",
+    "No variant difference survives Holm, so feature-level attribution remains unidentified.",
 ]

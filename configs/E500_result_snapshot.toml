@@ -2,95 +2,118 @@
 id = "E500_final_validation"
 status = "completed_exploratory"
 executed_on = "2026-08-16"
-implementation_revision = "fe66178cf533be771a7b806d9252ba97689379e9"
-execution_revision = "f60173c9c947467a50fc811b2d7d785f36b43f14"
-configuration_sha256 = "416d9c77369ad72d4b13a1e3238cd1469a9b2dbde737cecabe58bf03ef2d6021"
-input_panel_file_sha256 = "2a105b2afb33807bfbde07ee5f5bb6992fd4209861dcd1c3e8d6116346157414"
-input_scores_file_sha256 = "912b8f90c4d905ce7836287540c372be15c53c747d5a67446d0784d94fd672ff"
-input_portfolio_file_sha256 = "411262c2613295850083ba29bd766f682c64ed35462507b0481e0d63b3cfa4ea"
+implementation_revision = "59a958ca87998c626022b1e5d4b3b0a4ee345ba7"
+execution_revision = "e3363165bec32dcd3cf22de427e15e5ff69c38b0"
+configuration_sha256 = "1d3834395a0bd7110cb5062ae982f3331ac1db6639a4fd971d92132cfbf86b2a"
+input_panel_file_sha256 = "0baccdb1a9d26226aa701795a916b9d0cf414cd4d8b7420b5918ffa206af9f39"
+input_scores_file_sha256 = "4a7e5b14e9b8314dc4397e83a774187a358552baea89b23fe007a2ddb3057165"
+input_portfolio_file_sha256 = "ccbaeb00f1535c2dfd640588bdb10005e588a374e078005c4f28c473b48be3f5"
 
 [primary_nested_global]
 months = 96
-mean_monthly_ic = 0.03739350586449223
-ic_hac_two_sided_p_value = 0.00729318080687511
-ic_hac_95pct_ci = [0.010078645778620395, 0.06470836595036406]
-mean_monthly_net_return_10bps = 0.008892774880732464
-net_return_hac_two_sided_p_value = 0.00024861342324443257
-net_return_hac_95pct_ci = [0.004135399997585812, 0.013650149763879115]
-net_annualized_arithmetic_return_10bps = 0.10671329856878956
-net_sharpe_10bps = 1.0923866386000969
-net_maximum_drawdown_10bps = -0.09220564625410765
-monthly_expected_shortfall_5pct = -0.045355591963621725
+mean_monthly_ic = 0.037296893083843485
+ic_hac_two_sided_p_value = 0.007188898334528654
+ic_hac_95pct_ci = [0.010101385051198987, 0.06449240111648799]
+mean_monthly_net_return_10bps = 0.009107973321915023
+net_return_hac_two_sided_p_value = 0.00012484449944528476
+net_return_hac_95pct_ci = [0.004454850560902281, 0.013761096082927764]
+net_annualized_arithmetic_return_10bps = 0.10929567986298039
+net_sharpe_10bps = 1.1408519197428582
+net_maximum_drawdown_10bps = -0.08514173841441952
+mean_monthly_turnover_10bps = 0.506288456993106
+monthly_expected_shortfall_5pct = -0.04133214823553026
 
 [block_bootstrap]
 replications = 10000
 block_length_months = 6
-annualized_return_95pct_ci = [0.05306947075759242, 0.1659807713502843]
-sharpe_95pct_ci = [0.5661242724928259, 1.6969932566167374]
-maximum_drawdown_95pct_interval = [-0.1461503696988395, -0.04902833371023685]
+annualized_return_95pct_ci = [0.05706878560543466, 0.16782723719952164]
+sharpe_95pct_ci = [0.6248561519885854, 1.7308640790186367]
+maximum_drawdown_95pct_interval = [-0.13235111951370537, -0.04885366506821809]
 positive_annualized_return_probability = 1.0
 
-[permutation]
+[simplified_cross_sectional_permutation]
 replications = 5000
-observed_mean_ic = 0.03739350586449223
-null_95pct_interval = [-0.009112402122420545, 0.008882055346692022]
+observed_mean_ic = 0.037296893083843485
+null_95pct_interval = [-0.008993329293336334, 0.009096089624360336]
 one_sided_p_value = 0.0001999600079984003
+interpretation = "Conditional diagnostic only; independent within-month shuffles do not preserve temporal dependence."
+
+[circular_time_shift]
+date_count = 96
+nonzero_shifts = 95
+exceedances = 4
+observed_mean_ic = 0.037296893083843485
+null_95pct_interval = [-0.030420907322048774, 0.03959171389762826]
+one_sided_p_value = 0.052083333333333336
 
 [deflated_sharpe]
 independent_trials_assumed = 16
-observed_annualized_sharpe = 1.0923866386000969
-annualized_deflation_benchmark_sharpe = 0.6224113166952228
-probability = 0.9130061215085502
+observed_annualized_sharpe = 1.1408519197428582
+annualized_deflation_benchmark_sharpe = 0.6119124500499514
+probability = 0.9401839378923108
 passes_95pct_threshold = false
+trial_inventory = "configs/multiple_testing_registry.toml"
+independence_is_assumed_not_established = true
+sensitivity_probability_trials_8 = 0.9711361288564683
+sensitivity_probability_trials_9 = 0.9668208463950065
+sensitivity_probability_trials_32 = 0.8956060878865786
+sensitivity_probability_trials_100 = 0.7956464230973082
 
 [stability]
-all_complete_two_year_subperiods_have_positive_arithmetic_return = true
+positive_calendar_blocks_through_2025 = 4
+complete_24_month_blocks = 3
+initial_2018_2019_months = 22
 sector_positive_after_holm = ["Industrials"]
-low_liquidity_mean_ic = 0.05184420995246349
-low_liquidity_hac_p_value = 0.003987927967437229
-high_liquidity_mean_ic = 0.020712420526580535
-high_liquidity_hac_p_value = 0.2213418089925906
+low_liquidity_mean_ic = 0.051812
+low_liquidity_hac_p_value = 0.004361
+high_liquidity_mean_ic = 0.020519
+high_liquidity_hac_p_value = 0.223006
 
 [sensitivity]
-net_sharpe_25bps = 1.009763443351369
-net_sharpe_500bps_annual_borrow = 0.8364704001249257
-quarterly_rebalance_net_sharpe_10bps = 1.126953116208756
-quarterly_rebalance_mean_monthly_turnover = 0.2655444489216439
+net_sharpe_25bps = 1.045385
+net_sharpe_500bps_annual_borrow = 0.879897
+quarterly_rebalance_net_sharpe_10bps = 1.158266
+quarterly_rebalance_mean_monthly_turnover = 0.291839
+capacity_estimated = false
+cost_and_borrow_assumptions = "uniform_hypothetical_tariffs"
 
 [exposures]
-mean_beta_exposure = 0.193360
-minimum_beta_exposure = -0.406199
-maximum_beta_exposure = 0.602970
-mean_maximum_absolute_sector_exposure = 0.099572
-maximum_absolute_sector_exposure = 0.234694
-maximum_absolute_name_weight = 0.010870
+mean_beta_exposure = 0.19681098895223825
+minimum_beta_exposure = -0.3906015187551794
+maximum_beta_exposure = 0.6011457067776915
+mean_maximum_absolute_sector_exposure = 0.0991558344496833
+maximum_absolute_sector_exposure = 0.2244897959183673
+maximum_absolute_name_weight = 0.0108695652173913
 
 [reproduction]
+post_correction_clean_reproduction_passed = true
 panel_rebuilt_byte_for_byte = true
 retained_E210_artifacts_rebuilt_byte_for_byte = true
-temporary_reproduction_date = "2026-08-16"
+reproduction_log = "docs/review/E550/reproduction-log.md"
 
 [audit]
-bootstrap_data_sha256 = "7a4109b35ee759c9ba9e2e321c0d539ea9dd8fcd00d0812e28a0be81cf9a1228"
-sector_ic_data_sha256 = "a7c4f29cb572070b544387652d964d43ba9bc560598596020dff1cc22f082d0a"
-liquidity_ic_data_sha256 = "ad8bb0c4c9b76b8b1f120d68a297633a9376f58ed2c8af92c21562c6aec00ee6"
-subperiod_data_sha256 = "72444d9a9b520b0305c9cc40005c6ce5562248f1b5810d0c1542efad40a730a5"
-regime_data_sha256 = "f2896f953e4cb504d2853cf410bd9ea158a2323d02cf205bc872a1679b535d29"
-sensitivity_data_sha256 = "064858e9948fa3de5208c1b4688e3053e09551a014d3a8a059d811f3ad8397b1"
-exposure_data_sha256 = "18078540a922d3c736bcd408d7a27426fbe6d763dc3326cb9f2ef68f807ef16a"
+bootstrap_data_sha256 = "af45d189ed3f2840ca0085840bd45b036d741d8dbb070436a4e8d0a1707b00ca"
+sector_ic_data_sha256 = "4841d73aad3abddc26d9a46b140562750c2b39e6d886811e3d771c42ee984c5a"
+liquidity_ic_data_sha256 = "18436752a61c6269dbccf2d5fd12e204895129e49c592962c05a277efdd4d5cd"
+subperiod_data_sha256 = "dac25a58065cba639d4152373c1e06036e42b56b324f31fbe7a58898e7f8b950"
+regime_data_sha256 = "b34b7a5bbca446738664fe287e1f0391b1f3510022da18949f94c47234c5252e"
+sensitivity_data_sha256 = "5be3d8c4180c429db93d4d5db60d825870004d56a3a22eda6bbfc4a58b5a8b0b"
+exposure_data_sha256 = "d91f8e3ba9a4766c1e24cc53d186f68296c51c045720ac9c0ff96fbff139e6cb"
 
 [decision]
-gate = "proceed_to_adversarial_review_with_qualified_claims"
-rationale = "HAC, block bootstrap and permutation support the global score, but Deflated Sharpe is below 95 percent and survivorship bias remains unresolved."
+gate = "complete_adversarial_review_with_exploratory_claims_only"
+rationale = "HAC and block bootstrap support the algorithmic OOS score, but the dependence-preserving shift test is borderline, DSR is trial-count sensitive, and the research span was reused."
 retained_strategy = "nested_global_equal_weight"
-conditional_predictability_claim = "rejected_for_tested_fixed_grids"
+conditional_predictability_claim = "not_validated_for_tested_fixed_grids_and_shrinkage"
+research_confirmation_status = "not_independently_confirmed"
 next_experiment = "E550_adversarial_review"
 
 [limitations]
 items = [
-    "Static current-index membership can materially inflate historical performance and is not corrected by resampling.",
-    "The Deflated Sharpe probability is 91.3 percent, below a 95 percent evidentiary threshold.",
-    "The equal-weight baseline is dollar neutral but has material beta and sector exposures.",
-    "Borrow sensitivity is parametric because historical borrow availability and fees are unavailable.",
-    "Only Industrials has sector IC positive after Holm correction.",
+    "Static current-index membership and current sector labels applied retrospectively create survivorship bias and sector look-ahead.",
+    "Predictions are causal within folds, but the same 96-month span informed later research decisions and is not an untouched confirmation sample.",
+    "The circular time-shift test has p=0.0521; the within-month permutation p=0.0002 is not confirmatory.",
+    "DSR is diagnostic because the 16 paths are correlated and the probability changes materially with the assumed trial count.",
+    "Uniform costs and borrow do not estimate capacity, market impact, locate or short availability.",
+    "Factor attribution is unresolved; only Industrials has sector IC positive after Holm and IC is significant only in the lower-liquidity half.",
 ]

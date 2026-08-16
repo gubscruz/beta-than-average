@@ -11,7 +11,7 @@ variant = "full"
 [[paths]]
 number = 2
 experiment = "E110_ridge_ablation"
-variant = "full_rerun"
+variant = "full"
 note = "Correlated repeat of E100, retained because it was inspected again beside ablations."
 
 [[paths]]
@@ -62,22 +62,22 @@ variant = "nested_global"
 [[paths]]
 number = 12
 experiment = "E210_fixed_regions_shrinkage"
-variant = "liquidity_volatility_binary"
+variant = "liquidity_x_volatility_binary"
 
 [[paths]]
 number = 13
 experiment = "E210_fixed_regions_shrinkage"
-variant = "liquidity_volatility_continuous"
+variant = "liquidity_x_volatility_continuous"
 
 [[paths]]
 number = 14
 experiment = "E210_fixed_regions_shrinkage"
-variant = "volatility_residual_momentum_binary"
+variant = "volatility_x_residual_momentum_binary"
 
 [[paths]]
 number = 15
 experiment = "E210_fixed_regions_shrinkage"
-variant = "volatility_residual_momentum_continuous"
+variant = "volatility_x_residual_momentum_continuous"
 
 [[paths]]
 number = 16

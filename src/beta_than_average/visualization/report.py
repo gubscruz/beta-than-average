@@ -184,7 +184,7 @@ def _robustness_figure(sensitivity: pd.DataFrame, path: Path) -> None:
     axis.axhline(1.0, color=TEAL, lw=1.2, ls="--", label="Sharpe = 1")
     axis.set_xticks(positions, data["label"], rotation=35, ha="right")
     axis.set_ylabel("Sharpe líquido (taxa zero)")
-    axis.set_title("O sinal sobrevive a custos e borrow paramétrico, com perda gradual")
+    axis.set_title("Sharpe sob tarifas uniformes hipotéticas de custos e borrow")
     axis.grid(axis="y", alpha=0.18)
     axis.legend(frameon=False)
     _empirical_footer(

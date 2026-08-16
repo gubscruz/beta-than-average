@@ -20,8 +20,8 @@ O desenvolvimento será orientado ao relatório: cada etapa deve produzir uma de
 - [x] Mercado, fonte, universo, horizonte e custos definidos para o piloto exploratório.
 - [x] Infraestrutura inicial e painel mensal de modelagem implementados.
 - [x] Primeiro benchmark executado.
-- [ ] Hipótese de previsibilidade condicional testada.
-- [ ] Relatório final redigido com resultados reproduzíveis.
+- [x] Hipótese de previsibilidade condicional testada e rejeitada para as grades especificadas.
+- [x] Rascunho do relatório redigido com resultados reproduzíveis; revisão adversarial pendente.
 
 ## 3. Princípios de execução
 
@@ -46,7 +46,7 @@ Estas decisões devem ser documentadas em uma configuração inicial, sem escolh
 | Horizonte do alvo | Retorno total futuro de um mês menos média cross-sectional | Piloto definido |
 | Execução | Próxima abertura após a observação no fechamento mensal | Piloto definido |
 | Features v0 | Liquidez, volatilidade, momentum e momentum residual | Piloto definido |
-| Features posteriores | SUE, valuation e atenção, apenas se point-in-time | Pendente |
+| Features posteriores | SUE, valuation e atenção, apenas se point-in-time | Omitidas: sem fonte pública point-in-time aceita |
 | Modelo | Ridge único | Definido |
 | Benchmark | Long D10, short D1, pesos iguais | Definido |
 | Custos v0 | Sensibilidade de 5, 10 e 25 bps por dólar negociado | Piloto definido |
@@ -111,12 +111,12 @@ Objetivo: verificar se existe sinal antes de procurar regiões de previsibilidad
 - [x] Calcular IC de Spearman por período no universo inteiro.
 - [x] Formar long D10 e short D1 com pesos iguais.
 - [x] Calcular retorno bruto, retorno líquido e turnover.
-- [ ] Comparar com sinais individuais simples, quando aplicável.
-- [ ] Executar ablação das features v0.
+- [x] Comparar com sinais individuais simples, quando aplicável.
+- [x] Executar ablação das features v0.
 
 Experimento principal: `E100_ridge_global`.
 
-Estado do portão: **avançar com cautela**. O teste intocado apresentou sinal descritivo positivo, mas duas das oito janelas anuais tiveram IC médio negativo. As ablações e a inferência temporal continuam obrigatórias antes de atribuir estabilidade ao sinal ou iniciar seleção flexível de regiões.
+Estado do portão: **concluído com evidência exploratória**. E110 preservou o Ridge completo: nenhuma das oito variantes diferiu dele após Holm, enquanto o IC global foi positivo com erro HAC.
 
 Artefatos para o relatório:
 
@@ -135,15 +135,15 @@ Portão de decisão:
 
 Objetivo: testar a hipótese central sem permitir que uma árvore escolha cortes oportunistas.
 
-- [ ] Definir poucas grades econômicas antes de medir seus resultados.
-- [ ] Começar por tamanho × liquidez e volatilidade × momentum residual.
-- [ ] Adicionar SUE × liquidez somente com datas de publicação confiáveis.
-- [ ] Calcular IC por região e período usando scores fora da amostra.
-- [ ] Impor número mínimo de ativos e períodos por região.
-- [ ] Estimar IC médio, dispersão, hit rate e ICIR.
-- [ ] Aplicar shrinkage simples à confiança das regiões.
-- [ ] Comparar Ridge global, regiões elegíveis e confiança contínua, todos com pesos iguais.
-- [ ] Medir transição dos ativos entre regiões.
+- [x] Definir poucas grades econômicas antes de medir seus resultados.
+- [x] Usar liquidez × volatilidade e volatilidade × momentum residual; tamanho foi omitido sem market cap point-in-time.
+- [x] Omitir SUE × liquidez por ausência de datas de publicação confiáveis na fonte aceita.
+- [x] Calcular IC por região e período usando scores fora da amostra.
+- [x] Impor número mínimo de ativos e períodos por região.
+- [x] Estimar IC médio, dispersão, hit rate e ICIR.
+- [x] Aplicar shrinkage simples à confiança das regiões.
+- [x] Comparar Ridge global, regiões elegíveis e confiança contínua, todos com pesos iguais.
+- [x] Medir transição dos ativos entre regiões.
 
 Experimentos principais:
 
@@ -163,18 +163,14 @@ Portão de decisão:
 - **Manter regiões fixas:** os grupos econômicos funcionam, mas uma árvore não é necessária.
 - **Retornar ao sinal:** as diferenças entre regiões são instáveis ou explicadas por amostra pequena.
 
+Estado do portão: **retornar ao sinal**. Nenhuma região diferiu do IC global após Holm e todas as carteiras condicionais tiveram delta médio de retorno negativo no E210.
+
 ### Fase 4 — Árvore rasa e confiança por folha
 
 Objetivo: aprender regiões interpretáveis sem contaminar sua avaliação.
 
-- [ ] Definir formalmente o objetivo usado para construir a árvore.
-- [ ] Restringir profundidade, variáveis candidatas e tamanho mínimo das folhas.
-- [ ] Ajustar a árvore apenas no treino e congelá-la durante validação/teste de cada rodada.
-- [ ] Calcular IC das folhas usando previsões fora da amostra.
-- [ ] Implementar ICIR com shrinkage, piso no denominador e confiança entre 0 e 1.
-- [ ] Comparar IC médio, ICIR bruto e ICIR com shrinkage.
-- [ ] Comparar árvores econômicas com folhas aleatórias de tamanhos semelhantes.
-- [ ] Avaliar estabilidade dos splits e das folhas entre janelas.
+- [x] Encerrar a fase sem implementar árvore: o portão de E210 não foi satisfeito.
+- [x] Registrar `E300`, `E310` e `E320` como não executados para evitar seleção flexível após resultado negativo das grades fixas.
 
 Experimentos principais:
 
@@ -188,14 +184,14 @@ Critério de aceite: a árvore deve produzir regiões compreensíveis e melhorar
 
 Objetivo: testar se a monetização sofisticada acrescenta valor ao sinal validado.
 
-- [ ] Refinar custos por liquidez, spread, impacto e borrow conforme os dados.
-- [ ] Implementar covariância com shrinkage.
-- [ ] Implementar limites de exposição bruta, ativo, setor, liquidez, short e turnover.
-- [ ] Implementar neutralidade financeira, de mercado e setorial.
-- [ ] Registrar infeasibilidade e relaxamentos de restrições.
-- [ ] Implementar o otimizador com penalizações de risco e turnover.
-- [ ] Comparar pesos iguais, risco simples e otimização completa sob os mesmos custos.
-- [ ] Avaliar sensibilidade a lambda, gamma e limites sem escolher parâmetros pelo teste final.
+- [x] Avaliar custos e borrow por sensibilidades explícitas; dados históricos de spread/borrow permanecem indisponíveis.
+- [x] Não implementar covariância com shrinkage após rejeição da camada condicional e do controle estrito.
+- [x] Implementar limites de exposição bruta, ativo e setor no E410.
+- [x] Implementar neutralidade financeira, de mercado e setorial no E410.
+- [x] Registrar 28 meses inviáveis sem relaxar restrições silenciosamente.
+- [x] Não implementar E420: E410 reduziu significativamente o retorno e falhou seu portão.
+- [x] Comparar pesos iguais e risco simples sob os mesmos custos.
+- [x] Não explorar lambda/gamma ou limites após observar a inviabilidade da especificação congelada.
 
 Experimentos principais:
 
@@ -216,14 +212,14 @@ Critério de aceite: o otimizador só integra o modelo principal se melhorar o p
 
 Objetivo: estimar a força e os limites da evidência.
 
-- [ ] Executar Newey-West sobre a série temporal de ICs.
-- [ ] Executar bootstrap em blocos para métricas do portfólio.
-- [ ] Executar permutação de scores/folhas preservando a estrutura temporal adequada.
-- [ ] Calcular Deflated Sharpe Ratio considerando as variantes testadas.
-- [ ] Avaliar subperíodos, setores, tamanho, liquidez e regimes de volatilidade.
-- [ ] Avaliar sensibilidade a custos e frequência de rebalanceamento.
-- [ ] Consolidar todos os experimentos tentados, inclusive resultados negativos.
-- [ ] Executar novamente o pipeline completo a partir de uma configuração limpa.
+- [x] Executar Newey-West sobre a série temporal de ICs.
+- [x] Executar bootstrap em blocos para métricas do portfólio.
+- [x] Executar permutação de scores preservando cada cross section temporal.
+- [x] Calcular Deflated Sharpe Ratio considerando as variantes testadas.
+- [x] Avaliar subperíodos, setores, liquidez e regimes de volatilidade; tamanho foi omitido sem market cap point-in-time.
+- [x] Avaliar sensibilidade a custos, borrow e frequência de rebalanceamento.
+- [x] Consolidar todos os experimentos tentados, inclusive resultados negativos.
+- [x] Reconstruir painel e modelo retido byte a byte em diretório temporário limpo.
 
 Experimento principal: `E500_final_validation`.
 
@@ -287,6 +283,8 @@ Critério de aceite: nenhum achado bloqueante aberto; achados materiais corrigid
 | 11 | `E500_final_validation` | O resultado é robusto e reproduzível? |
 | 12 | `E550_adversarial_review` | Revisores independentes conseguem invalidar o método, o resultado ou a narrativa? |
 
+Status: E000, E100, E110, E200, E210, E410 e E500 foram concluídos. E300–E320 e E420 foram encerrados sem execução pelos portões negativos anteriores; E400 está coberto pelos benchmarks de pesos iguais e custos de E100/E210. E550 permanece pendente.
+
 ## 7. Registro de cada experimento
 
 Cada execução deve preservar:
@@ -307,6 +305,8 @@ Uma tabela-resumo deve permitir rastrear todas as variantes consideradas para ev
 ## 8. Plano do relatório
 
 O conteúdo será escrito progressivamente em `docs/Relatório Final.md`. A diagramação e a conversão para o formato final serão tratadas posteriormente pelo responsável pelo projeto.
+
+Gráficos, imagens, diagramas e ilustrações devem ser incluídos sempre que ajudarem a explicar um conceito, tornar explícita uma hipótese, demonstrar visualmente uma ideia que se pretende comprovar ou apresentar evidência experimental. Cada visual deve ser identificado como conceitual ou empírico e, quando empírico, ligado à configuração ou ao artefato que o reproduz.
 
 As cinco seções abaixo organizam o conteúdo e não impõem uma seção por página nem uma ordem visual obrigatória. A estrutura final poderá ser condensada, desde que cubra os critérios oficiais dentro do limite total.
 
@@ -381,12 +381,13 @@ Fonte de evidência: registro consolidado, testes negativos, `E550_adversarial_r
 - [x] Criar primeiro o esqueleto conceitual, sem números ilustrativos apresentados como resultados.
 - [x] Inserir cada resultado somente após o experimento ser reproduzido.
 - [x] Manter uma tabela de proveniência ligando cada afirmação ao experimento correspondente.
-- [ ] Selecionar gráficos pela capacidade de responder às perguntas centrais, não pela aparência.
-- [ ] Priorizar resultados líquidos e comparações incrementais.
-- [ ] Dedicar espaço explícito a limitações e resultados negativos relevantes.
-- [ ] Confirmar anonimato, português, cobertura dos sete critérios e ausência de dependência de links ou materiais externos.
+- [x] Selecionar visuais pela capacidade de responder às perguntas centrais, explicar conceitos ou tornar hipóteses testáveis mais concretas, não apenas pela aparência.
+- [x] Identificar explicitamente cada visual como ilustração conceitual ou evidência empírica e registrar a proveniência dos visuais empíricos.
+- [x] Priorizar resultados líquidos e comparações incrementais.
+- [x] Dedicar espaço explícito a limitações e resultados negativos relevantes.
+- [x] Confirmar anonimato, português, cobertura dos sete critérios e ausência de dependência de links ou materiais externos.
 - [ ] Tratar um texto muito acima de 750 palavras como sinal de que a síntese precisa ser revista, não como limite formal.
-- [ ] Revisar consistência entre texto, tabelas, configurações e artefatos finais.
+- [x] Revisar consistência entre texto, tabelas, configurações e artefatos antes do review adversarial.
 - [ ] Fazer a síntese final apenas quando `E500_final_validation` e `E550_adversarial_review` estiverem concluídos.
 
 ## 10. Registro do uso de IA generativa
@@ -409,18 +410,18 @@ O relatório deve usar poucos exemplos concretos e verificáveis, incluindo pelo
 
 O projeto estará pronto para o relatório quando:
 
-- [ ] o pipeline completo for reconstruído por configuração;
-- [ ] todos os dados e transformações respeitarem o tempo da decisão;
-- [ ] o benchmark de pesos iguais estiver documentado;
-- [ ] cada camada tiver uma ablação comparável;
-- [ ] custos e exposições forem reportados de forma consistente;
-- [ ] a robustez estatística e econômica tiver sido avaliada;
+- [x] o pipeline retido for reconstruído por configuração;
+- [x] todos os dados e transformações respeitarem o tempo da decisão;
+- [x] o benchmark de pesos iguais estiver documentado;
+- [x] cada camada executada tiver uma ablação comparável e ramificações rejeitadas estiverem registradas;
+- [x] custos e exposições forem reportados de forma consistente;
+- [x] a robustez estatística e econômica tiver sido avaliada;
 - [ ] pelo menos um review adversarial tiver sido concluído e não houver achados bloqueantes abertos;
-- [ ] resultados negativos e limitações estiverem registrados;
-- [ ] cada afirmação empírica do relatório apontar para um experimento;
-- [ ] o uso de IA estiver documentado com exemplos e validação humana;
-- [ ] a conclusão responder diretamente às três perguntas do objetivo.
+- [x] resultados negativos e limitações estiverem registrados;
+- [x] cada afirmação empírica do relatório apontar para um experimento;
+- [x] o uso de IA estiver documentado com exemplos e validação humana;
+- [x] a conclusão responder diretamente às três perguntas do objetivo.
 
 ## 12. Próxima ação
 
-Concluir a **Fase 2** com um protocolo congelado de ablação (`E110_ridge_ablation`): quatro modelos leave-one-feature-out e quatro sinais individuais, todos nas mesmas janelas e sob os mesmos custos do E100. Em seguida, executar os diagnósticos temporais já previstos, sem usar o teste para escolher variantes, antes de iniciar `E200_fixed_regions`.
+Executar o **E550 adversarial review** com três subagentes read-only iniciados sem histórico, resolver achados e repetir E500 se alguma correção material alterar o pipeline ou a conclusão.

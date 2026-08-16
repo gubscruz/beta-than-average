@@ -69,3 +69,21 @@ Este documento registra contribuições relevantes de IA ao projeto. Ele não su
 - **Decisão:** avançar com cautela para ablações. O IC médio intocado foi 0,035 e o Sharpe líquido descritivo a 10 bps foi 1,11, mas duas de oito janelas tiveram IC médio negativo.
 - **Valor agregado:** automatização preservou os papéis temporais e gerou uma trilha reexecutável entre painel, configuração, previsões e métricas.
 - **Limitação:** a IA inicialmente deixou ausente o arquivo concreto de carteira embora seu módulo o importasse; lint e inspeção detectaram a lacuna antes da execução. O resultado permanece sujeito a survivorship bias, ausência de borrow e inferência estatística ainda pendente.
+
+### 2026-08-16 — Ablações, regiões e confiança causal
+
+- **Tarefa:** tentar falsificar o Ridge e a hipótese de previsibilidade condicional sem selecionar variantes pelo teste.
+- **Contribuição:** nove ablações, duas grades fixas, correção de Holm e protocolo com treino, seleção, calibração e teste independentes.
+- **Validação:** configurações congeladas antes de cada execução; igualdade exata entre a reprodução do baseline E110 e E100; atualização da confiança somente após disponibilidade do label.
+- **Decisão:** manter o Ridge global e rejeitar as grades/confiança testadas, pois nenhuma elevou o retorno médio.
+- **Valor agregado:** impediu que Sharpe maior por meses em caixa fosse narrado como alpha condicional.
+- **Limitação:** as grades reutilizam o período histórico já observado e não representam todas as possíveis regiões econômicas.
+
+### 2026-08-16 — Risco, robustez e reprodução
+
+- **Tarefa:** testar neutralidade estrita, inferência temporal, resampling, data mining e sensibilidades econômicas.
+- **Contribuição:** carteira neutra a setor/beta, Newey-West, bootstrap em blocos, permutação, Deflated Sharpe, subperíodos, setores, liquidez, regimes, custos, borrow e frequência.
+- **Validação:** 49 testes e lint aprovados; painel e sete artefatos E210 reconstruídos byte a byte em diretório temporário; visuais SVG determinísticos ligados a hashes.
+- **Decisão:** rejeitar a carteira estrita e reter o Ridge global apenas como evidência exploratória. O Deflated Sharpe de 91,3% e o survivorship bias limitam a conclusão.
+- **Valor agregado:** a análise preservou resultados negativos e transformou limitações em critérios explícitos de conclusão.
+- **Limitação:** três falhas de implementação foram encontradas antes da aceitação — datas deslocadas com `zip(strict=True)`, setor duplicado em merge e solver excessivamente lento em meses inviáveis — e corrigidas com testes de regressão.

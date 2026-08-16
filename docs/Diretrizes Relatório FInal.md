@@ -93,6 +93,8 @@ Se a resposta for não, considere simplificá-lo ou removê-lo.
 
 - A capa, caso utilizada, conta dentro do limite de 5 páginas.
 - O uso de elementos visuais é altamente recomendado.
+- O relatório final deve incluir gráficos, imagens, diagramas ou ilustrações sempre que eles tornarem uma ideia mais clara ou convincente, inclusive para explicar conceitos, representar hipóteses ou visualizar ideias que os experimentos procuram comprovar.
+- Todo visual deve deixar claro se é uma ilustração conceitual ou uma evidência empírica; imagens ilustrativas não devem ser apresentadas como resultado observado.
 - O relatório deve ser facilmente compreendido mesmo por alguém que o esteja lendo rapidamente.
 
 ## 4. ESTILO E IDENTIDADE VISUAL

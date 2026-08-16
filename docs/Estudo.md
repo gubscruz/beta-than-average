@@ -1,6 +1,6 @@
 # Mosaico de Predizibilidade Condicional
 
-> **Status:** este documento é a especificação conceitual, não o relatório final. Tabelas numéricas deste arquivo continuam ilustrativas; resultados empíricos reproduzidos são registrados nas configurações `*_result_snapshot.toml` e sintetizados em `docs/Relatório Final.md`. O E100 já foi executado, mas árvore, confiança por folha, risco e otimização ainda são propostas não testadas.
+> **Status:** este documento é a especificação conceitual, não o relatório final. Tabelas numéricas deste arquivo continuam ilustrativas; resultados empíricos reproduzidos são registrados nas configurações `*_result_snapshot.toml` e sintetizados em `docs/Relatório Final.md`. Até E500, o Ridge global mostrou sinal exploratório, mas regiões fixas e confiança não melhoraram seu retorno; árvore e otimização condicional foram descartadas pelos portões definidos antes dos testes.
 
 ## 1. Tese central
 
@@ -524,7 +524,7 @@ Não será necessário usar todos como teste principal. Uma combinação equilib
 
 ## 17. Principais gráficos
 
-O catálogo abaixo reúne gráficos candidatos. O relatório final deve selecionar apenas os poucos visuais que melhor sustentem a tese e caibam com legibilidade no limite de cinco páginas; não se recomenda incluir todos.
+O catálogo abaixo reúne gráficos candidatos. O relatório final deve usar gráficos, imagens, diagramas ou ilustrações sempre que forem úteis para explicar conceitos, representar hipóteses, demonstrar ideias que se pretende comprovar ou apresentar resultados. Deve selecionar os visuais que melhor cumpram essas funções e caibam com legibilidade no limite de cinco páginas; não se recomenda incluir todos. Visuais conceituais devem ser identificados como ilustrações, enquanto visuais empíricos devem apontar para sua configuração ou artefato reproduzível.
 
 1. Diagrama da árvore com as folhas.
 2. IC médio e ICIR ajustado por folha.

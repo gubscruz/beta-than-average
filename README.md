@@ -2,7 +2,7 @@
 
 Pesquisa de uma estratégia quantitativa *cross-sectional long-short* baseada na hipótese de que a previsibilidade dos retornos não é homogênea no mercado. Em vez de aplicar a mesma convicção a todo o universo, a proposta identifica regiões interpretáveis, mede onde o ranking de retornos funciona de forma estável e dimensiona as posições de acordo com essa evidência.
 
-> **Estado atual:** o benchmark Ridge E100 foi executado sobre o painel causal de 84.638 linhas. Em 96 meses de teste intocado (março de 2018 a fevereiro de 2026), produziu IC médio de 0,035 e Sharpe descritivo líquido de 1,11 a 10 bps. O resultado justifica continuar as ablações, mas ainda é exploratório: usa constituintes atuais retroativamente, não inclui inferência robusta, borrow ou disponibilidade histórica de shorts.
+> **Estado atual:** a validação E500 foi concluída. O Ridge global aninhado apresentou IC médio 0,037 (`p_HAC=0,007`) e Sharpe líquido 1,09 em 96 meses, mas a probabilidade do Deflated Sharpe foi 91,3% após 16 tentativas. Regiões fixas, confiança condicional e controle estrito de risco não melhoraram o retorno e foram rejeitados pelos portões do plano. Toda evidência continua exploratória devido ao universo estático com survivorship bias; o review adversarial E550 é a etapa pendente.
 
 ## Hipótese e arquitetura
 
@@ -119,9 +119,10 @@ A primeira evidência empírica deve incluir:
 | [`PLAN.md`](PLAN.md) | Plano de implementação, experimentos e produção do relatório |
 | [`docs/Estudo.md`](docs/Estudo.md) | Especificação conceitual detalhada, fórmulas, riscos e plano de validação |
 | [`docs/Diretrizes Relatório FInal.md`](docs/Diretrizes%20Relatório%20FInal.md) | Transcrição das regras oficiais do relatório final |
-| [`docs/Relatório Final.md`](docs/Relatório%20Final.md) | Rascunho progressivo do conteúdo do relatório final |
+| [`docs/Relatório Final.md`](docs/Relatório%20Final.md) | Rascunho consolidado do conteúdo do relatório final |
 | [`docs/Registro de IA.md`](docs/Registro%20de%20IA.md) | Registro auditável do uso de IA durante pesquisa, implementação e redação |
-| [`configs/E100_result_snapshot.toml`](configs/E100_result_snapshot.toml) | Métricas, limitações, revisões e hashes do primeiro benchmark |
+| [`configs/E500_result_snapshot.toml`](configs/E500_result_snapshot.toml) | Validação estatística, robustez, limitações e hashes finais |
+| [`docs/assets/report-figures.manifest.json`](docs/assets/report-figures.manifest.json) | Proveniência dos visuais conceituais e empíricos |
 | [`AGENTS.md`](AGENTS.md) | Regras de trabalho e qualidade para colaboradores e agentes |
 | [`CLAUDE.md`](CLAUDE.md) | Symlink para `AGENTS.md`; edite sempre `AGENTS.md`, nunca o link |
 
@@ -135,17 +136,16 @@ O relatório também precisa:
 
 - cobrir conceito (20%), modelagem (20%), backtest (15%), resultados (15%), conclusão (10%), uso de IA generativa (15%) e identidade do robô (5%);
 - apresentar nome, identidade visual e explicação do robô/estratégia;
-- priorizar gráficos, tabelas e síntese; muito mais de 750 palavras é um sinal de excesso;
+- incluir gráficos, imagens, diagramas ou ilustrações sempre que ajudarem a explicar conceitos, representar hipóteses, demonstrar ideias a comprovar ou comunicar resultados;
+- distinguir visuais conceituais de evidências empíricas e informar a proveniência dos visuais baseados em resultados;
+- priorizar síntese; muito mais de 750 palavras é um sinal de excesso;
 - omitir nomes, equipe, universidade, logotipos e qualquer elemento identificável.
 
 ## Próximos passos
 
-1. Congelar e executar ablações das quatro features e benchmarks de sinais individuais.
-2. Aplicar a inferência temporal prevista ao IC e testar estabilidade por subperíodo.
-3. Avançar para regiões econômicas fixas somente se o sinal sobreviver aos diagnósticos.
-4. Adicionar árvore rasa, IC/ICIR e shrinkage em camadas separadas.
-5. Refinar custos, borrow, risco e restrições antes de avaliar a otimização.
-6. Executar a validação final e o review adversarial obrigatório com subagentes de contexto limpo.
+1. Executar o review adversarial E550 com três subagentes de contexto limpo.
+2. Corrigir achados bloqueantes ou materiais e repetir E500 se necessário.
+3. Consolidar a conclusão e entregar o conteúdo para diagramação final.
 
 ## Estrutura prevista
 
@@ -187,6 +187,9 @@ uv run python -m beta_than_average download-prices --universe data/raw/universes
 uv run python -m beta_than_average check-prices --input data/raw/yfinance/prices.csv.gz --output reports/data_quality/prices.json
 uv run python -m beta_than_average build-monthly-panel --prices data/raw/yfinance/prices.csv.gz --benchmark data/raw/yfinance/spy.csv.gz --universe data/raw/universes/sp500_YYYY-MM-DD.csv --config configs/features_v0.toml --output data/processed/monthly_model_panel_v0.csv.gz
 uv run python -m beta_than_average run-e100 --panel data/processed/monthly_model_panel_v0.csv.gz --config configs/E100_ridge_global.toml --output-dir reports/experiments/E100_ridge_global
+uv run python -m beta_than_average run-e210 --panel data/processed/monthly_model_panel_v0.csv.gz --config configs/E210_fixed_regions_shrinkage.toml --output-dir reports/experiments/E210_fixed_regions_shrinkage
+uv run python -m beta_than_average run-e500 --config configs/E500_final_validation.toml --output-dir reports/experiments/E500_final_validation
+uv run python -m beta_than_average build-report-figures --output-dir docs/assets --overwrite
 ```
 
 O comando `check-contract` lista decisões pendentes enquanto um contrato estiver em rascunho. Um contrato marcado como `frozen` é rejeitado se contiver qualquer campo `TBD`; o executor E100 também rejeita uma configuração ainda não congelada.

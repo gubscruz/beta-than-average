@@ -21,6 +21,7 @@ from beta_than_average.experiments.e100 import run_e100_file
 from beta_than_average.experiments.e110 import run_e110_file
 from beta_than_average.experiments.e200 import run_e200_file
 from beta_than_average.experiments.e210 import run_e210_file
+from beta_than_average.experiments.e410 import run_e410_file
 from beta_than_average.features.monthly import (
     build_monthly_panel_file,
     load_monthly_feature_config,
@@ -85,6 +86,13 @@ def main() -> int:
     e210_parser.add_argument("--config", type=Path, required=True)
     e210_parser.add_argument("--output-dir", type=Path, required=True)
     e210_parser.add_argument("--overwrite", action="store_true")
+
+    e410_parser = subparsers.add_parser("run-e410")
+    e410_parser.add_argument("--panel", type=Path, required=True)
+    e410_parser.add_argument("--scores", type=Path, required=True)
+    e410_parser.add_argument("--config", type=Path, required=True)
+    e410_parser.add_argument("--output-dir", type=Path, required=True)
+    e410_parser.add_argument("--overwrite", action="store_true")
     args = parser.parse_args()
 
     if args.command == "check-contract":
@@ -124,6 +132,10 @@ def main() -> int:
         )
     if args.command == "run-e210":
         return _run_e210(args.panel, args.config, args.output_dir, args.overwrite)
+    if args.command == "run-e410":
+        return _run_e410(
+            args.panel, args.scores, args.config, args.output_dir, args.overwrite
+        )
     return 1
 
 
@@ -295,6 +307,28 @@ def _run_e210(panel: Path, config: Path, output_dir: Path, overwrite: bool) -> i
     print(f"test months: {summary['test_months']}")
     print(f"reference net Sharpe: {summary['reference_net_sharpe']:.6f}")
     print(f"significant improvements: {len(summary['holm_significant_improvements'])}")
+    print(f"summary: {output_dir / 'summary.json'}")
+    return 0
+
+
+def _run_e410(
+    panel: Path,
+    scores: Path,
+    config: Path,
+    output_dir: Path,
+    overwrite: bool,
+) -> int:
+    try:
+        summary = run_e410_file(
+            panel, scores, config, output_dir, overwrite=overwrite
+        )
+    except (OSError, SnapshotExistsError, ValueError) as error:
+        print(f"E410 failed: {error}")
+        return 2
+    print(f"status: {summary['status']}")
+    print(f"feasible months: {summary['feasible_months']}")
+    print(f"controlled net Sharpe: {summary['controlled_net_sharpe']:.6f}")
+    print(f"paired HAC p-value: {summary['paired_hac_p_value']:.6f}")
     print(f"summary: {output_dir / 'summary.json'}")
     return 0
 

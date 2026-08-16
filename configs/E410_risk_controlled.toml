@@ -1,0 +1,45 @@
+[experiment]
+id = "E410_risk_controlled_global"
+status = "draft"
+parent = "E210_fixed_regions_shrinkage"
+purpose = "Test transparent sector, beta and volatility controls on the retained global Ridge score."
+
+[input]
+score_experiment = "E210_fixed_regions_shrinkage"
+reference_strategy = "nested_global"
+score_column = "score_z"
+realized_return = "forward_total_return_1m"
+beta_column = "beta_231d_lag21"
+volatility_column = "volatility_63d"
+sector_column = "gics_sector"
+
+[selection]
+within_sector_tail_fraction = 0.10
+minimum_names_per_side_per_sector = 2
+score_tie_break = "symbol ascending"
+
+[constraints]
+gross_exposure = 1.0
+financial_net_exposure = 0.0
+sector_net_exposure = 0.0
+market_beta_exposure = 0.0
+maximum_absolute_single_name_weight = 0.02
+solver_equality_tolerance = 0.000001
+failure_policy = "record infeasibility and hold cash; never relax silently"
+
+[target]
+weighting = "inverse_volatility_with_equal_gross_per_sector"
+optimization_objective = "minimum_squared_distance_from_target"
+
+[costs]
+cost_bps = [5.0, 10.0, 25.0]
+central_cost_bps = 10.0
+
+[statistics]
+hac_lags = 4
+two_sided_alpha = 0.05
+paired_comparison = "risk_controlled_minus_nested_global_net_return"
+
+[governance]
+code_revision = "TBD"
+frozen_on = "TBD"

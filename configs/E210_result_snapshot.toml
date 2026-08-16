@@ -1,0 +1,54 @@
+[experiment]
+id = "E210_fixed_regions_shrinkage"
+status = "completed_exploratory"
+executed_on = "2026-08-16"
+implementation_revision = "62ca8ff5a7a2d8ec6121861e34fbc14f29a056e6"
+execution_revision = "7ec4f7efc16cabcb3fe49d4e13481aae4477e60a"
+configuration_sha256 = "bc0fba24e2cbde704de5ed6724434616d2e1497654a6d7f9098aa648da72bdc3"
+input_panel_file_sha256 = "2a105b2afb33807bfbde07ee5f5bb6992fd4209861dcd1c3e8d6116346157414"
+
+[coverage]
+fold_count = 8
+test_months = 96
+roles = ["score_training", "alpha_selection", "confidence_calibration", "untouched_test"]
+
+[reference_nested_global]
+net_annualized_arithmetic_return_10bps = 0.10671329856878956
+net_annualized_volatility_10bps = 0.0976882129440394
+net_sharpe_10bps = 1.0923866386000955
+net_maximum_drawdown_10bps = -0.09220564625410776
+mean_monthly_turnover = 0.4471192225444757
+net_return_hac_p_value = 0.00024861342324443723
+
+[conditional_strategies]
+liquidity_volatility_binary_net_sharpe = 1.2352809811226575
+liquidity_volatility_continuous_net_sharpe = 1.192904747242704
+volatility_residual_binary_net_sharpe = 1.1138903858281077
+volatility_residual_continuous_net_sharpe = 1.1562416428324602
+mean_confidence_liquidity_volatility = 0.45209611555006957
+mean_confidence_volatility_residual = 0.47877152330795564
+holm_significant_mean_return_improvements = []
+all_mean_return_deltas_vs_reference_are_negative = true
+
+[audit]
+scores_data_sha256 = "50d635e6c7899cdbf87c229257db5bb948e5f3f2d53052656c77b468bcc83896"
+confidence_data_sha256 = "7e872ae508e6cd63c726d2fa67b1e7f226ede6722d0eba07aca3306a832df13c"
+portfolio_data_sha256 = "411262c2613295850083ba29bd766f682c64ed35462507b0481e0d63b3cfa4ea"
+strategy_summary_data_sha256 = "9ecc309d82f3aef67e93cb81e10076b31504f6478828c8837a814c81cf375b7a"
+paired_comparisons_data_sha256 = "5d0f0fb26dc159876081b99e4bb936c7502349773d4a3d99b9b017218fc40c00"
+folds_data_sha256 = "a5dff3b5947dca68f8732d241cb42ced6786d4dbc538b1bb841b8f0ececd58ab"
+nested_global_ic_data_sha256 = "88b04e5fc496a87f9ef6150cae8f8fbbfbd207dba0809aa51efdfc708dce4584"
+
+[decision]
+gate = "reject_conditional_confidence"
+rationale = "No fixed-region confidence strategy improves mean net return; every Holm-adjusted paired p-value equals one."
+tree_experiments = "skipped_by_predefined_gate"
+optimization_on_conditional_alpha = "skipped_by_predefined_gate"
+next_experiment = "E410_risk_controlled_global"
+
+[limitations]
+items = [
+    "Higher Sharpe in some conditional variants comes from lower exposure and cash months, not higher mean return.",
+    "The same historical test span is used for paired model comparison, so it is not a new confirmation sample.",
+    "Results reject the tested fixed grids and shrinkage rule, not every possible form of conditional predictability.",
+]

@@ -453,7 +453,7 @@ def _carry_rebalance_weights(
 
 
 def _baseline_exposures(weights: pd.DataFrame, panel: pd.DataFrame) -> pd.DataFrame:
-    attributes = panel[["symbol", "decision_date", "beta_231d_lag21", "gics_sector"]]
+    attributes = panel[["symbol", "decision_date", "beta_231d_lag21"]]
     merged = weights.merge(attributes, on=["symbol", "decision_date"], validate="one_to_one")
     rows: list[dict[str, Any]] = []
     for decision_date, group in merged.groupby("decision_date", sort=True, observed=True):

@@ -22,6 +22,7 @@ from beta_than_average.experiments.e110 import run_e110_file
 from beta_than_average.experiments.e200 import run_e200_file
 from beta_than_average.experiments.e210 import run_e210_file
 from beta_than_average.experiments.e410 import run_e410_file
+from beta_than_average.experiments.e500 import run_e500_file
 from beta_than_average.features.monthly import (
     build_monthly_panel_file,
     load_monthly_feature_config,
@@ -93,6 +94,11 @@ def main() -> int:
     e410_parser.add_argument("--config", type=Path, required=True)
     e410_parser.add_argument("--output-dir", type=Path, required=True)
     e410_parser.add_argument("--overwrite", action="store_true")
+
+    e500_parser = subparsers.add_parser("run-e500")
+    e500_parser.add_argument("--config", type=Path, required=True)
+    e500_parser.add_argument("--output-dir", type=Path, required=True)
+    e500_parser.add_argument("--overwrite", action="store_true")
     args = parser.parse_args()
 
     if args.command == "check-contract":
@@ -136,6 +142,8 @@ def main() -> int:
         return _run_e410(
             args.panel, args.scores, args.config, args.output_dir, args.overwrite
         )
+    if args.command == "run-e500":
+        return _run_e500(args.config, args.output_dir, args.overwrite)
     return 1
 
 
@@ -329,6 +337,23 @@ def _run_e410(
     print(f"feasible months: {summary['feasible_months']}")
     print(f"controlled net Sharpe: {summary['controlled_net_sharpe']:.6f}")
     print(f"paired HAC p-value: {summary['paired_hac_p_value']:.6f}")
+    print(f"summary: {output_dir / 'summary.json'}")
+    return 0
+
+
+def _run_e500(config: Path, output_dir: Path, overwrite: bool) -> int:
+    try:
+        summary = run_e500_file(config, output_dir, overwrite=overwrite)
+    except (OSError, SnapshotExistsError, ValueError) as error:
+        print(f"E500 failed: {error}")
+        return 2
+    print(f"status: {summary['status']}")
+    print(f"months: {summary['months']}")
+    print(f"permutation p-value: {summary['permutation']['one_sided_p_value']:.6f}")
+    print(
+        "deflated Sharpe probability: "
+        f"{summary['deflated_sharpe']['deflated_sharpe_probability']:.6f}"
+    )
     print(f"summary: {output_dir / 'summary.json'}")
     return 0
 

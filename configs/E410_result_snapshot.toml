@@ -1,0 +1,50 @@
+[experiment]
+id = "E410_risk_controlled_global"
+status = "completed_exploratory"
+executed_on = "2026-08-16"
+implementation_revision = "2c078b0350b205cd767000c086d0b5a748e816a5"
+execution_revision = "08ce3ad5a51e0829aa3fea612213602827aab21f"
+configuration_sha256 = "0be03b279ba89501112a33e124259e380eeba81e735313c201bcd651f62bb2ef"
+input_panel_file_sha256 = "2a105b2afb33807bfbde07ee5f5bb6992fd4209861dcd1c3e8d6116346157414"
+input_scores_file_sha256 = "912b8f90c4d905ce7836287540c372be15c53c747d5a67446d0784d94fd672ff"
+
+[feasibility]
+test_months = 96
+feasible_months = 68
+infeasible_cash_months = 28
+maximum_feasible_equality_residual = 1.026956e-15
+maximum_feasible_absolute_weight = 0.02
+maximum_feasible_absolute_sector_exposure = 1.970603e-16
+
+[risk_controlled_net_10bps]
+annualized_arithmetic_return = 0.036523328168143764
+annualized_volatility = 0.054570390598200215
+sharpe_zero_rate = 0.6692883772275644
+maximum_drawdown = -0.058461400721173784
+mean_monthly_turnover = 0.5918791966226206
+
+[comparison_vs_nested_global]
+mean_monthly_net_return_delta = -0.005849164200053815
+hac_two_sided_p_value = 0.002209333600445465
+hac_95pct_ci = [-0.009594949702905177, -0.0021033786972024524]
+
+[audit]
+weights_data_sha256 = "71db349379304e66543a312d2e247935a37b14643f02d6269e6ad95f0258dae6"
+diagnostics_data_sha256 = "9750d372bc9de17ddbd919992f3f98898a852ad91836d477763449a2e283c8c5"
+portfolio_data_sha256 = "9c7224de7ed58af75c1c01f0ccac60877fcb41ee317a02f88854ca61f898a56e"
+strategy_summary_data_sha256 = "3819626ecdd4e0bc14375f84ffa9705379758763622e3fad152a6fd35b5a3d9d"
+paired_comparison_data_sha256 = "0e706dac98871927b986209a6d8aa5d5740b14f53bd4d5826e41fd600d90eb7d"
+
+[decision]
+gate = "reject_strict_risk_control_and_skip_optimizer"
+rationale = "The frozen constraints are infeasible in 29 percent of months and significantly reduce mean net return."
+optimizer_experiment = "skipped_by_predefined_gate"
+retained_strategy = "nested_global_equal_weight"
+next_experiment = "E500_final_validation"
+
+[limitations]
+items = [
+    "Cash in infeasible months mechanically lowers risk and return.",
+    "A looser beta tolerance or larger name limit could improve feasibility but would be a post-result specification and is not promoted.",
+    "The beta proxy is estimated from historical price returns rather than a full fundamental factor model.",
+]

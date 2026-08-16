@@ -6,7 +6,7 @@ from dataclasses import dataclass
 
 import numpy as np
 import pandas as pd
-from scipy.optimize import minimize
+from scipy.optimize import linprog, minimize
 
 
 @dataclass(frozen=True)
@@ -72,33 +72,48 @@ def build_sector_beta_neutral_weights(
         (0.0, maximum_absolute_weight) if sign > 0 else (-maximum_absolute_weight, 0.0)
         for sign in signs
     ]
-    solution = minimize(
-        lambda weights: float(np.square(weights - target).sum()),
-        target,
-        jac=lambda weights: 2.0 * (weights - target),
-        method="SLSQP",
+    feasibility = linprog(
+        c=np.zeros(len(selected)),
+        A_eq=equality_matrix,
+        b_eq=equality_target,
         bounds=bounds,
-        constraints={
-            "type": "eq",
-            "fun": lambda weights: equality_matrix @ weights - equality_target,
-            "jac": lambda _weights: equality_matrix,
-        },
-        options={"ftol": 1e-12, "maxiter": 2_000},
+        method="highs",
     )
-    residual = equality_matrix @ solution.x - equality_target
-    feasible = bool(solution.success and np.max(np.abs(residual)) <= equality_tolerance)
+    if feasibility.success:
+        solution = minimize(
+            lambda weights: float(np.square(weights - target).sum()),
+            feasibility.x,
+            jac=lambda weights: 2.0 * (weights - target),
+            method="SLSQP",
+            bounds=bounds,
+            constraints={
+                "type": "eq",
+                "fun": lambda weights: equality_matrix @ weights - equality_target,
+                "jac": lambda _weights: equality_matrix,
+            },
+            options={"ftol": 1e-12, "maxiter": 500},
+        )
+        candidate_weights = solution.x
+        solver_success = bool(solution.success)
+        solver_message = str(solution.message)
+    else:
+        candidate_weights = np.zeros(len(selected))
+        solver_success = False
+        solver_message = f"linear feasibility failed: {feasibility.message}"
+    residual = equality_matrix @ candidate_weights - equality_target
+    feasible = bool(solver_success and np.max(np.abs(residual)) <= equality_tolerance)
     result = cross_section.copy()
     result["weight"] = 0.0
     result["side"] = "not_selected"
     if feasible:
-        weight_map = dict(zip(selected[symbol_column], solution.x, strict=True))
+        weight_map = dict(zip(selected[symbol_column], candidate_weights, strict=True))
         side_map = dict(zip(selected[symbol_column], selected["side"], strict=True))
         result["weight"] = result[symbol_column].map(weight_map).fillna(0.0)
         result["side"] = result[symbol_column].map(side_map).fillna("not_selected")
     diagnostics: dict[str, float | int | bool | str] = {
         "feasible": feasible,
-        "solver_success": bool(solution.success),
-        "solver_message": str(solution.message),
+        "solver_success": solver_success,
+        "solver_message": solver_message,
         "selected_names": len(selected),
         "sector_count": len(sectors),
         "maximum_equality_residual": float(np.max(np.abs(residual))),

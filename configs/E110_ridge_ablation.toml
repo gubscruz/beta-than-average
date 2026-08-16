@@ -1,6 +1,6 @@
 [experiment]
 id = "E110_ridge_ablation"
-status = "draft"
+status = "frozen"
 parent = "E100_ridge_global"
 purpose = "Attribute the global Ridge signal without selecting a replacement from test results."
 
@@ -44,5 +44,5 @@ multiple_testing_adjustment = "holm"
 families = ["mean_ic_delta_vs_full", "net_return_delta_vs_full"]
 
 [governance]
-code_revision = "TBD"
-frozen_on = "TBD"
+code_revision = "9d4ce2a99ed9ec2fa651052c3ac16cf8e6a85c50"
+frozen_on = "2026-08-16"

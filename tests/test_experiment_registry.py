@@ -16,13 +16,13 @@ def test_experiment_registry_covers_planned_sequence() -> None:
         "E210_fixed_regions_shrinkage",
         "E410_risk_controlled_global",
         "E500_final_validation",
-        "E550_adversarial_review",
+        "E560_adversarial_review",
     }
     assert set(experiments) == expected
     assert experiments["E200_fixed_regions"]["status"] == "deferred"
     assert experiments["E410_risk_controlled_global"]["status"] == "deferred"
     assert experiments["E500_final_validation"]["status"] == "completed"
-    assert experiments["E550_adversarial_review"]["status"] == "planned"
+    assert experiments["E560_adversarial_review"]["status"] == "completed"
 
 
 def test_completed_experiments_point_to_existing_snapshots() -> None:

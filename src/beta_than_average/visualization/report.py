@@ -162,11 +162,13 @@ def _inference_figure(summary: dict[str, Any], path: Path) -> None:
     figure, axis = plt.subplots(figsize=(8, 3.8))
     positions = np.arange(len(labels))
     axis.barh(positions, evidence, color=[BLUE, TEAL, RED])
-    axis.axvline(-np.log10(0.05), color=GOLD, lw=1.4, ls="--", label="limite de 5%")
+    axis.axvline(
+        -np.log10(0.05), color=GOLD, lw=1.4, ls="--", label="referência descritiva de 5%"
+    )
     axis.set_yticks(positions, labels)
     axis.invert_yaxis()
     axis.set_xlabel("Força contra o acaso: −log10(p)")
-    axis.set_title("O teste temporal não confirma os testes transversais")
+    axis.set_title("O placebo temporal é mais fraco que os diagnósticos transversais")
     for position, value in enumerate(p_values):
         axis.text(evidence[position] + 0.06, position, f"p={value:.4f}", va="center", color=NAVY)
     axis.legend(frameon=False, loc="lower right")

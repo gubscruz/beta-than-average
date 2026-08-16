@@ -1,40 +1,41 @@
 {
   "classification": {
     "identity": "conceptual illustration",
+    "inference": "empirical evidence",
     "performance": "empirical evidence",
-    "regions": "empirical evidence",
     "robustness": "empirical evidence"
   },
+  "market": "B3",
   "outputs": {
     "identity": {
       "path": "docs/assets/mosaico-identidade.svg",
-      "sha256": "97ee58c516d178f6a8f356f490d087dd6a36e599a3449d5ecf1b7fbba5bd3411"
+      "sha256": "9d4a1c5393b8862eeca4dada1213e302ad60df0944960e4efd2187f4fe6bb0ab"
+    },
+    "inference": {
+      "path": "docs/assets/b3-inference.svg",
+      "sha256": "b72e0836e38bc6b2ee4b93f059b26034b9aa6744b739a3b781caba16fa93a1d3"
     },
     "performance": {
-      "path": "docs/assets/e210-performance.svg",
-      "sha256": "2cffa731736ff9953ef5118ab4bdf3d29e35e8ad19dfbc13fe913603c6133d59"
-    },
-    "regions": {
-      "path": "docs/assets/e200-regional-ic.svg",
-      "sha256": "0a80582c595d1f46235018e76c7d495da695274e11104dd24a01a719b6948f3e"
+      "path": "docs/assets/b3-performance.svg",
+      "sha256": "146cf505ac7c5f7b43e1472155811d067fa0e4e0bb0594310745c4aef9e30c60"
     },
     "robustness": {
-      "path": "docs/assets/e500-robustness.svg",
-      "sha256": "cf08bbf50fef258584918b230239cd6427a0e741c54b03012566327f04fb45db"
+      "path": "docs/assets/b3-robustness.svg",
+      "sha256": "c54be9139e94bc64b0d3b33711d6f59d1e77a24faaaca032c1cd8521ebc41e25"
     }
   },
   "sources": {
-    "e200_regions": {
-      "path": "reports/experiments/E200_fixed_regions/regional_summary.csv",
-      "sha256": "407cf698c964de4b5488b9f30125170089fe9b86692cca6affc7348eb5b4d2da"
-    },
-    "e210_portfolio": {
-      "path": "reports/experiments/E210_fixed_regions_shrinkage/portfolio_strategies.csv",
-      "sha256": "ccbaeb00f1535c2dfd640588bdb10005e588a374e078005c4f28c473b48be3f5"
+    "e100_portfolio": {
+      "path": "reports/experiments/E100_ridge_global/portfolio.csv",
+      "sha256": "1154a0622d5d2c037ab8b1fd6d58ecc2e1973ad5bb20d3df5e8b5bd5236c7b8e"
     },
     "e500_sensitivity": {
       "path": "reports/experiments/E500_final_validation/implementation_sensitivity.csv",
-      "sha256": "5be3d8c4180c429db93d4d5db60d825870004d56a3a22eda6bbfc4a58b5a8b0b"
+      "sha256": "8d3e77c11455bce92df528ac29dc1d06d82281080ddb40e1051684bc440e2e55"
+    },
+    "e500_summary": {
+      "path": "reports/experiments/E500_final_validation/summary.json",
+      "sha256": "56888cd8132bee4476ea7ddce553a045f196dbc82eeb074291c330d31ebccfa9"
     }
   }
 }

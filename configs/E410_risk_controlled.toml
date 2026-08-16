@@ -1,8 +1,10 @@
 [experiment]
 id = "E410_risk_controlled_global"
-status = "frozen"
+status = "archived"
+market = "United States"
+current_round = false
 parent = "E210_fixed_regions_shrinkage"
-purpose = "Test transparent sector, beta and volatility controls on the retained global Ridge score."
+purpose = "Archived S&P 500 pilot; excluded from the current B3 round."
 
 [input]
 score_experiment = "E210_fixed_regions_shrinkage"

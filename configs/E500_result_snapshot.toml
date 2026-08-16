@@ -1,119 +1,49 @@
-[experiment]
+[result]
 id = "E500_final_validation"
-status = "completed_exploratory"
-executed_on = "2026-08-16"
-implementation_revision = "59a958ca87998c626022b1e5d4b3b0a4ee345ba7"
-execution_revision = "e3363165bec32dcd3cf22de427e15e5ff69c38b0"
-configuration_sha256 = "1d3834395a0bd7110cb5062ae982f3331ac1db6639a4fd971d92132cfbf86b2a"
-input_panel_file_sha256 = "0baccdb1a9d26226aa701795a916b9d0cf414cd4d8b7420b5918ffa206af9f39"
-input_scores_file_sha256 = "4a7e5b14e9b8314dc4397e83a774187a358552baea89b23fe007a2ddb3057165"
-input_portfolio_file_sha256 = "ccbaeb00f1535c2dfd640588bdb10005e588a374e078005c4f28c473b48be3f5"
+market = "B3"
+status = "completed_exploratory_after_E560_amendment"
+code_revision = "5fcc0b79ec273b740351892f9e914eed56d6005b"
+configuration_sha256 = "bd0cd095cd336554be76b50fd6e5e653e0b682b39f419200357dc5ec5ecbc2c8"
+test_months = 96
 
-[primary_nested_global]
-months = 96
-mean_monthly_ic = 0.037296893083843485
-ic_hac_two_sided_p_value = 0.007188898334528654
-ic_hac_95pct_ci = [0.010101385051198987, 0.06449240111648799]
-mean_monthly_net_return_10bps = 0.009107973321915023
-net_return_hac_two_sided_p_value = 0.00012484449944528476
-net_return_hac_95pct_ci = [0.004454850560902281, 0.013761096082927764]
-net_annualized_arithmetic_return_10bps = 0.10929567986298039
-net_sharpe_10bps = 1.1408519197428582
-net_maximum_drawdown_10bps = -0.08514173841441952
-mean_monthly_turnover_10bps = 0.506288456993106
-monthly_expected_shortfall_5pct = -0.04133214823553026
+[inference]
+mean_ic = 0.055511185837202416
+ic_hac_p_value = 0.0001567842862324749
+ic_hac_95pct = [0.026728669755632074, 0.08429370191877275]
+net_mean_monthly_return_10bps = 0.011318366890600305
+net_return_hac_p_value = 0.0009564257193719301
+net_return_hac_95pct = [0.004602254436269628, 0.018034479344930982]
+cross_sectional_permutation_p_value = 0.0001999600079984003
+balanced_temporal_placebo_p_value = 0.13541666666666666
+balanced_temporal_placebo_symbols = 53
+interpretation = "HAC and permutation are conditional diagnostics; the circular shift is a descriptive placebo, not a calibrated formal test."
 
-[block_bootstrap]
+[conditional_block_bootstrap]
 replications = 10000
-block_length_months = 6
-annualized_return_95pct_ci = [0.05706878560543466, 0.16782723719952164]
-sharpe_95pct_ci = [0.6248561519885854, 1.7308640790186367]
-maximum_drawdown_95pct_interval = [-0.13235111951370537, -0.04885366506821809]
-positive_annualized_return_probability = 1.0
+block_months = 6
+annualized_return_95pct = [0.05236686445488617, 0.21389108145277597]
+sharpe_95pct = [0.4239925022580889, 1.8673340526992062]
+maximum_drawdown_95pct = [-0.2747795518243623, -0.07397034193715413]
+interpretation = "Conditional on the observed 96-return path and selected model; training and selection are not repeated."
 
-[simplified_cross_sectional_permutation]
-replications = 5000
-observed_mean_ic = 0.037296893083843485
-null_95pct_interval = [-0.008993329293336334, 0.009096089624360336]
-one_sided_p_value = 0.0001999600079984003
-interpretation = "Conditional diagnostic only; independent within-month shuffles do not preserve temporal dependence."
+[diagnostic_multiple_testing]
+assumed_trials = 9
+deflated_sharpe_probability = 0.9411010264005729
+probability_with_50_assumed_trials = 0.790615472157919
+interpretation = "Artificial sensitivity under assumed independent trial counts, not an objective probability of validity."
 
-[circular_time_shift]
-date_count = 96
-nonzero_shifts = 95
-exceedances = 4
-observed_mean_ic = 0.037296893083843485
-null_95pct_interval = [-0.030420907322048774, 0.03959171389762826]
-one_sided_p_value = 0.052083333333333336
+[implementation]
+sharpe_5bps = 1.1492646935629949
+sharpe_10bps = 1.1159743968790286
+sharpe_25bps = 1.0160009778079737
+sharpe_with_500bps_annual_borrow_penalty = 0.9105607817668104
+sharpe_quarterly_rebalance = 0.7817363740943591
+monthly_expected_shortfall_5pct = -0.06274548967423192
+names_per_side = [5, 7]
+maximum_target_name_weight = 0.10
+target_beta_exposure_range = [-0.756425, 0.477662]
+maximum_absolute_target_sector_exposure = 0.50
 
-[deflated_sharpe]
-independent_trials_assumed = 16
-observed_annualized_sharpe = 1.1408519197428582
-annualized_deflation_benchmark_sharpe = 0.6119124500499514
-probability = 0.9401839378923108
-passes_95pct_threshold = false
-trial_inventory = "configs/multiple_testing_registry.toml"
-independence_is_assumed_not_established = true
-sensitivity_probability_trials_8 = 0.9711361288564683
-sensitivity_probability_trials_9 = 0.9668208463950065
-sensitivity_probability_trials_32 = 0.8956060878865786
-sensitivity_probability_trials_100 = 0.7956464230973082
-
-[stability]
-positive_calendar_blocks_through_2025 = 4
-complete_24_month_blocks = 3
-initial_2018_2019_months = 22
-sector_positive_after_holm = ["Industrials"]
-low_liquidity_mean_ic = 0.051812
-low_liquidity_hac_p_value = 0.004361
-high_liquidity_mean_ic = 0.020519
-high_liquidity_hac_p_value = 0.223006
-
-[sensitivity]
-net_sharpe_25bps = 1.045385
-net_sharpe_500bps_annual_borrow = 0.879897
-quarterly_rebalance_net_sharpe_10bps = 1.158266
-quarterly_rebalance_mean_monthly_turnover = 0.291839
-capacity_estimated = false
-cost_and_borrow_assumptions = "uniform_hypothetical_tariffs"
-
-[exposures]
-mean_beta_exposure = 0.19681098895223825
-minimum_beta_exposure = -0.3906015187551794
-maximum_beta_exposure = 0.6011457067776915
-mean_maximum_absolute_sector_exposure = 0.0991558344496833
-maximum_absolute_sector_exposure = 0.2244897959183673
-maximum_absolute_name_weight = 0.0108695652173913
-
-[reproduction]
-post_correction_clean_reproduction_passed = true
-panel_rebuilt_byte_for_byte = true
-retained_E210_artifacts_rebuilt_byte_for_byte = true
-reproduction_log = "docs/review/E550/reproduction-log.md"
-
-[audit]
-bootstrap_data_sha256 = "af45d189ed3f2840ca0085840bd45b036d741d8dbb070436a4e8d0a1707b00ca"
-sector_ic_data_sha256 = "4841d73aad3abddc26d9a46b140562750c2b39e6d886811e3d771c42ee984c5a"
-liquidity_ic_data_sha256 = "18436752a61c6269dbccf2d5fd12e204895129e49c592962c05a277efdd4d5cd"
-subperiod_data_sha256 = "dac25a58065cba639d4152373c1e06036e42b56b324f31fbe7a58898e7f8b950"
-regime_data_sha256 = "b34b7a5bbca446738664fe287e1f0391b1f3510022da18949f94c47234c5252e"
-sensitivity_data_sha256 = "5be3d8c4180c429db93d4d5db60d825870004d56a3a22eda6bbfc4a58b5a8b0b"
-exposure_data_sha256 = "d91f8e3ba9a4766c1e24cc53d186f68296c51c045720ac9c0ff96fbff139e6cb"
-
-[decision]
-gate = "complete_adversarial_review_with_exploratory_claims_only"
-rationale = "HAC and block bootstrap support the algorithmic OOS score, but the dependence-preserving shift test is borderline, DSR is trial-count sensitive, and the research span was reused."
-retained_strategy = "nested_global_equal_weight"
-conditional_predictability_claim = "not_validated_for_tested_fixed_grids_and_shrinkage"
-research_confirmation_status = "not_independently_confirmed"
-next_experiment = "E550_adversarial_review"
-
-[limitations]
-items = [
-    "Static current-index membership and current sector labels applied retrospectively create survivorship bias and sector look-ahead.",
-    "Predictions are causal within folds, but the same 96-month span informed later research decisions and is not an untouched confirmation sample.",
-    "The circular time-shift test has p=0.0521; the within-month permutation p=0.0002 is not confirmatory.",
-    "DSR is diagnostic because the 16 paths are correlated and the probability changes materially with the assumed trial count.",
-    "Uniform costs and borrow do not estimate capacity, market impact, locate or short availability.",
-    "Factor attribution is unresolved; only Industrials has sector IC positive after Holm and IC is significant only in the lower-liquidity half.",
-]
+[conclusion]
+decision = "exploratory_cross_sectional_association"
+reason = "Diagnostics are positive, but time stability, factor attribution, capacity and point-in-time membership are unresolved."

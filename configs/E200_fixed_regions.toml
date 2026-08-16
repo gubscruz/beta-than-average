@@ -1,8 +1,10 @@
 [experiment]
 id = "E200_fixed_regions"
-status = "frozen"
+status = "archived"
+market = "United States"
+current_round = false
 parent = "E110_ridge_ablation"
-purpose = "Test predefined economic region heterogeneity without data-driven split selection."
+purpose = "Archived S&P 500 pilot; excluded from the current B3 round."
 
 [input]
 score_experiment = "E100_ridge_global"

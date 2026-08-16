@@ -53,10 +53,10 @@ decision = "promising_but_not_confirmed"
 source = "configs/E500_result_snapshot.toml"
 
 [[experiments]]
-id = "E550_adversarial_review"
-status = "planned"
-decision = "repeat_after_b3_results_with_clean_context"
-source = "PLAN.md"
+id = "E560_adversarial_review"
+status = "completed"
+decision = "material_findings_corrected_and_affected_experiments_rerun"
+source = "docs/review/E560/sintese-e-respostas.md"
 
 [archive]
 market = "United States"

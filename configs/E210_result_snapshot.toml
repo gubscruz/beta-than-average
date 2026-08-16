@@ -1,6 +1,8 @@
 [experiment]
 id = "E210_fixed_regions_shrinkage"
 status = "completed_exploratory"
+market = "United States"
+archive_status = "superseded_by_b3_round"
 executed_on = "2026-08-16"
 implementation_revision = "59a958ca87998c626022b1e5d4b3b0a4ee345ba7"
 execution_revision = "e3363165bec32dcd3cf22de427e15e5ff69c38b0"

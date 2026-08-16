@@ -1,8 +1,10 @@
 [experiment]
 id = "E210_fixed_regions_shrinkage"
-status = "frozen"
+status = "archived"
+market = "United States"
+current_round = false
 parent = "E200_fixed_regions"
-purpose = "Test whether causally calibrated fixed-region confidence improves equal weights."
+purpose = "Archived S&P 500 pilot; excluded from the current B3 round."
 
 [input]
 base_model_config = "configs/E100_ridge_global.toml"

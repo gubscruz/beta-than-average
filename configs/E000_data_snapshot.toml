@@ -1,11 +1,13 @@
 [universe]
-dataset = "current_sp500_constituents"
-snapshot_date = "2026-08-15"
-source_url = "https://en.wikipedia.org/wiki/List_of_S%26P_500_companies"
-row_count = 503
-normalized_data_sha256 = "95e8ce50ddd2a0ab37f224aba566a12814b4a4d2c1adaa5f977da06b6635c68e"
-source_sha256 = "fe70ea338811031460765fe89ecde0d506e940013124e6f6589480c2554b07e4"
-limitation = "Static current membership creates survivorship bias."
+dataset = "current_ibovespa_constituents"
+snapshot_date = "2026-08-16"
+portfolio_reference_date = "2026-08-17"
+source = "B3 portfolio and sector-classification APIs"
+row_count = 78
+normalized_data_sha256 = "bffc08704bd242db7044915122f6012edbc344d4b75216094b2891854603202e"
+membership_source_sha256 = "0cde1574fcb5d85dfc46d941a9f5f6f6f581baa6adfad2e071d116e1ad6abc00"
+sector_source_sha256 = "cf45feb117c94bf758ac8ffc5aad63b80e864021b40ae234e2fe974ba012cc11"
+limitation = "Current membership and sector labels create survivorship and classification look-ahead biases."
 
 [prices]
 dataset = "yfinance_daily_prices"
@@ -14,10 +16,10 @@ start_inclusive = "2010-01-01"
 end_exclusive = "2026-08-01"
 first_session = "2010-01-04"
 last_session = "2026-07-31"
-symbol_count = 503
-row_count = 1967967
-normalized_data_sha256 = "8135b275a81faa9c27f8f321a4dea9d960edec19620d86d70a5a7fa4a9a46f31"
-compressed_file_sha256 = "80049effecbb3cd7cb1ea3105c19b6113a4004d80ede50461e56ed36a92df11a"
+symbol_count = 78
+row_count = 273552
+normalized_data_sha256 = "15a7aa1133d0345bf6775d3de9a6bae09dbef146c7053b389acfec8c7e5660c5"
+compressed_file_sha256 = "1c6983d705ba5b8baa1a1563327d44cf64154335651c57dbcb1a078abab114f9"
 auto_adjust = false
 repair = false
 actions = true
@@ -25,44 +27,45 @@ actions = true
 [quality]
 status = "pass_with_warnings"
 hard_failure_count = 0
-duplicate_key_count = 0
-missing_core_value_count = 0
-nonpositive_price_row_count = 0
-negative_volume_row_count = 0
-invalid_ohlc_row_count = 1
-invalid_ohlc_symbol = "HUBB"
-invalid_ohlc_session = "2021-05-05"
+invalid_ohlc_row_count = 194
+symbols_one_session_short_at_end = 25
 minimum_sessions = 252
-eligible_symbol_count = 500
-symbols_below_minimum_history = ["FDXF", "HONA", "Q"]
-symbols_missing_in_incomplete_last_session = 24
-
-[acceptance]
-decision = "Accepted for exploratory v0 with explicit warnings and eligibility filters."
-full_cross_section_cutoff = "Use only sessions with complete required coverage when forming rebalance dates."
-ohlc_anomaly = "Does not affect v0 features based on adjusted close and volume; raw value remains unchanged."
+eligible_symbol_count = 78
+decision = "Accepted for exploratory use; missing month-end observations are ineligible."
 
 [benchmark]
-symbol = "SPY"
+symbol = "^BVSP"
 first_session = "2010-01-04"
 last_session = "2026-07-31"
-row_count = 4169
-normalized_data_sha256 = "a0d3496526a055fa5eb0ae75044eb6c60aa75eb238917514ebf4bf580aa066fd"
-compressed_file_sha256 = "35d2ba7b041343943fc27c032df503457f5798844f31fae9cd72463094a1fc1e"
+row_count = 4110
+normalized_data_sha256 = "4089e620ec722fabc45e2eb194f8972f6eb1903c352651dba004afc6c0b5f3a0"
+compressed_file_sha256 = "0d3532f11ef51eaea6822470145af01f5b71bba686952ed32e52bae4d47506f9"
 quality_status = "pass"
 
 [monthly_panel]
 dataset = "monthly_model_panel_v0"
 configuration = "configs/features_v0.toml"
-configuration_sha256 = "c8d6150bdbcabdc637d4289d3ef9e874275d25100228027329f44306a0731ef3"
-normalized_data_sha256 = "9223e94993db715160a104e8de4577ee191e965f2eb83c1b8d421ea60e61096c"
-compressed_file_sha256 = "2a105b2afb33807bfbde07ee5f5bb6992fd4209861dcd1c3e8d6116346157414"
-row_count = 99091
-usable_row_count = 84638
+configuration_sha256 = "a94bcc7182922340c38e097ceaf920c0a6fbbcfd75d2fdb6d121cdd1483a8b9d"
+normalized_data_sha256 = "250b9bef796725a9cef7b4c15fc2e22d1e66cd125f4d45a306456114efc366be"
+compressed_file_sha256 = "54150fa0a6c28a66b6605fb04ab9173ae06fed24ef25ddc2d3d6a4ffa0d91b55"
+row_count = 15366
+usable_row_count = 11010
 decision_count = 197
 usable_decision_count = 185
 first_usable_decision = "2011-01-31"
 last_usable_decision = "2026-05-29"
-minimum_usable_assets_per_decision = 380
-median_usable_assets_per_decision = 467.0
-maximum_usable_assets_per_decision = 500
+minimum_usable_assets_per_decision = 35
+median_usable_assets_per_decision = 57.0
+maximum_usable_assets_per_decision = 77
+asset_rows_outside_benchmark_calendar_excluded = 554
+asset_dates_outside_benchmark_calendar_excluded = [
+    "2012-01-02",
+    "2017-06-15",
+    "2017-09-07",
+    "2017-10-12",
+    "2017-11-02",
+    "2017-11-15",
+    "2017-11-20",
+    "2017-12-25",
+    "2018-01-25",
+]

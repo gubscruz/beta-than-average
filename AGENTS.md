@@ -1,11 +1,9 @@
 # AGENTS.md
 
-- Treat `docs/Diretrizes Relatório FInal.md` as authoritative and write report content in `docs/Relatório Final.md`; the user will handle final layout and PDF conversion.
-- Include graphs, images, diagrams or illustrations in the final report whenever they clarify concepts, hypotheses, ideas to be tested or empirical results. Label conceptual visuals as illustrative and link empirical visuals to reproducible provenance.
-- Update relevant docs when implementation, experiment status, results or strategy decisions change. `docs/Estudo.md` is conceptual; versioned configs and result snapshots are empirical provenance.
-- Preserve causal timestamps and distinct train, validation and algorithmic-test roles. Do not call the reused research span an untouched confirmation; keep signal, confidence, costs, risk and portfolio construction separable.
-- The current S&P 500 universe is a static 2026 snapshot and has survivorship bias. All current results through E500 are exploratory rather than final evidence.
-- Equal-weighted top/bottom-decile long-short is the primary baseline; compare later layers under identical costs.
-- E550 is archived in `docs/review/E550/`; any repeated adversarial round must use read-only subagents started from clean context.
+- Treat `docs/Diretrizes Relatório FInal.md` as authoritative. Write report content in `docs/Relatório Final.md`; the user handles final layout and PDF conversion.
+- Update relevant docs when code, experiments, results or strategy decisions change.
+- The current Ibovespa snapshot is retrospective. Keep all B3 results exploratory and preserve train, validation, embargo and test causality.
+- Keep the equal-weight top/bottom-decile portfolio as the baseline. Do not add complexity without an empirical reason.
+- Run adversarial reviews with read-only subagents started from clean context. Archive the B3 round in `docs/review/E560/`.
 - Use commit headers exactly `<type>: <short description>`, without a scope.
-- `CLAUDE.md` is a symlink; edit this file, not the link.
+- `CLAUDE.md` is a symlink. Edit this file, not the link.

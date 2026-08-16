@@ -58,7 +58,6 @@ class AlphaTailSelector:
                 "alpha",
                 "beta_252d",
                 "log_median_traded_value_63d",
-                "realized_return",
             ]
         )
         eligible = finite.loc[

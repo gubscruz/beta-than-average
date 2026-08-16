@@ -23,7 +23,9 @@ O desenvolvimento será orientado ao relatório: cada etapa deve produzir uma de
 - [x] Momentum materializado como candidato pós-diagnóstico, sem alegação de validação (`E130`).
 - [x] Árvore rasa causal e confiança por folha executadas (`E300/E310`).
 - [x] Árvore econômica comparada com 1.000 árvores placebo (`E320`).
-- [ ] Relatório final redigido com resultados reproduzíveis.
+- [x] Construção de carteira e validação estatística executadas (`E400–E500`).
+- [x] Review adversarial concluído e achados resolvidos ou explicitamente limitados (`E550`).
+- [x] Relatório final redigido com 688 palavras, cinco páginas e três figuras selecionadas.
 
 ## 3. Princípios de execução
 
@@ -222,18 +224,24 @@ melhoraram a eficiência líquida. Pesos iguais permanecem como especificação 
 
 Objetivo: estimar a força e os limites da evidência.
 
-- [ ] Executar Newey-West sobre a série temporal de ICs.
-- [ ] Executar bootstrap em blocos para métricas do portfólio.
-- [ ] Executar permutação de scores/folhas preservando a estrutura temporal adequada.
-- [ ] Calcular Deflated Sharpe Ratio considerando as variantes testadas.
-- [ ] Avaliar subperíodos, setores, tamanho, liquidez e regimes de volatilidade.
-- [ ] Avaliar sensibilidade a custos e frequência de rebalanceamento.
-- [ ] Consolidar todos os experimentos tentados, inclusive resultados negativos.
-- [ ] Executar novamente o pipeline completo a partir de uma configuração limpa.
+- [x] Executar Newey-West sobre a série temporal de ICs.
+- [x] Executar bootstrap em blocos para métricas do portfólio.
+- [x] Executar permutação de scores/folhas preservando a estrutura temporal adequada.
+- [x] Calcular Deflated Sharpe Ratio considerando as variantes testadas.
+- [x] Avaliar subperíodos, liquidez e regimes de estresse; setor e tamanho seguem sem dados PIT.
+- [x] Avaliar sensibilidade a custos; frequência alternativa segue bloqueada pelos labels mensais.
+- [x] Consolidar 12 variantes distintas, inclusive resultados negativos.
+- [x] Reexecutar todas as camadas a partir das configurações e do painel processado auditado.
+- [x] Reexecutar também a aquisição bruta Yahoo com `--rebuild-data` antes da entrega; 12 tickers indisponíveis foram registrados.
 
 Experimento principal: `E500_final_validation`.
 
 Critério de aceite: resultados reproduzidos de ponta a ponta, limitações conhecidas e conclusão proporcional à evidência.
+
+Resultado pós-E550: o ranking exploratório manteve `IC=0,0890` e momentum teve Holm
+`p=0,000115` dentro das seis ablações. A árvore teve `p̂=0,039`, mas o limite Monte Carlo
+95% alcançou `0,0518` e o portão conservador falhou. A monetização também não passou:
+retorno `p=0,0807`, Sharpe bootstrap `[-0,188; 1,394]` e DSR `14,9%`.
 
 ### Fase 7 — Review adversarial
 
@@ -251,18 +259,18 @@ O round terá, no mínimo, três revisões independentes e somente leitura:
 
 O agente principal não deve antecipar suas próprias conclusões nos prompts. Depois das revisões independentes, ele consolida achados duplicados, preserva discordâncias relevantes e coordena correções. Os subagentes não alteram código, resultados ou documentação durante o review.
 
-- [ ] Auditar causalidade, alinhamento temporal, universo, defasagens e possíveis canais de vazamento.
-- [ ] Verificar independência entre treino, calibração da confiança e teste.
-- [ ] Auditar múltiplos testes, graus de liberdade, seleção de variantes e uso correto do Deflated Sharpe Ratio.
-- [ ] Questionar tamanho amostral, dependência temporal/cross-sectional, erros-padrão e poder estatístico.
-- [ ] Tentar explicar o resultado por fatores, setores, tamanho, liquidez, concentração ou períodos isolados.
-- [ ] Estressar custos, slippage, borrow, turnover, capacidade e disponibilidade de shorts.
-- [ ] Procurar sensibilidade excessiva a janelas, hiperparâmetros, filtros, seeds e exclusão de observações.
-- [ ] Reproduzir uma amostra dos resultados a partir das configurações, sem depender de estado local oculto.
-- [ ] Confrontar cada afirmação do relatório com o artefato empírico que a sustenta.
-- [ ] Arquivar os prompts, pacotes de contexto e respostas dos subagentes para tornar o review auditável.
-- [ ] Registrar achados como bloqueantes, materiais ou menores, com evidência e ação recomendada.
-- [ ] Responder a todos os achados: corrigir, testar novamente, limitar a conclusão ou justificar a não adoção.
+- [x] Auditar causalidade, alinhamento temporal, universo, defasagens e possíveis canais de vazamento.
+- [x] Verificar independência entre treino, calibração da confiança e teste.
+- [x] Auditar múltiplos testes, graus de liberdade, seleção de variantes e uso correto do Deflated Sharpe Ratio.
+- [x] Questionar tamanho amostral, dependência temporal/cross-sectional, erros-padrão e poder estatístico.
+- [x] Tentar explicar o resultado por fatores, setores, tamanho, liquidez, concentração ou períodos isolados.
+- [x] Estressar custos, slippage, borrow, turnover, capacidade e disponibilidade de shorts.
+- [x] Procurar sensibilidade excessiva a janelas, hiperparâmetros, filtros, seeds e exclusão de observações.
+- [x] Reproduzir uma amostra dos resultados e adicionar hashes contra estado local oculto.
+- [x] Confrontar cada afirmação do relatório com o artefato empírico que a sustenta.
+- [x] Arquivar os prompts, pacotes de contexto e respostas dos subagentes para tornar o review auditável.
+- [x] Registrar achados como bloqueantes, materiais ou menores, com evidência e ação recomendada.
+- [x] Responder a todos os achados: corrigir, testar novamente ou limitar a conclusão.
 
 Experimento/revisão principal: `E550_adversarial_review`.
 
@@ -384,16 +392,16 @@ Fonte de evidência: registro consolidado, testes negativos, `E550_adversarial_r
 
 ## 9. Fluxo de redação do relatório
 
-- [ ] Criar primeiro o esqueleto conceitual, sem números ilustrativos apresentados como resultados.
-- [ ] Inserir cada resultado somente após o experimento ser reproduzido.
-- [ ] Manter uma tabela de proveniência ligando cada afirmação ao experimento correspondente.
-- [ ] Selecionar gráficos pela capacidade de responder às perguntas centrais, não pela aparência.
-- [ ] Priorizar resultados líquidos e comparações incrementais.
-- [ ] Dedicar espaço explícito a limitações e resultados negativos relevantes.
-- [ ] Confirmar anonimato, português, cobertura dos sete critérios e ausência de dependência de links ou materiais externos.
-- [ ] Tratar um texto muito acima de 750 palavras como sinal de que a síntese precisa ser revista, não como limite formal.
-- [ ] Revisar consistência entre texto, tabelas, configurações e artefatos finais.
-- [ ] Fazer a síntese final apenas quando `E500_final_validation` e `E550_adversarial_review` estiverem concluídos.
+- [x] Criar primeiro o esqueleto conceitual, sem números ilustrativos apresentados como resultados.
+- [x] Inserir cada resultado somente após o experimento ser reproduzido.
+- [x] Manter proveniência pelos IDs E000–E550 e relatórios de experimento.
+- [x] Selecionar gráficos pela capacidade de responder às perguntas centrais, não pela aparência.
+- [x] Priorizar resultados líquidos e comparações incrementais.
+- [x] Dedicar espaço explícito a limitações e resultados negativos relevantes.
+- [x] Confirmar anonimato, português, cobertura dos sete critérios e ausência de dependência de links externos.
+- [x] Condensar o relatório para 688 palavras em cinco blocos/páginas.
+- [x] Revisar consistência entre texto, tabelas, configurações e artefatos finais.
+- [x] Fazer a síntese final após `E500_final_validation` e `E550_adversarial_review`.
 
 ## 10. Registro do uso de IA generativa
 
@@ -415,22 +423,20 @@ O relatório deve usar poucos exemplos concretos e verificáveis, incluindo pelo
 
 O projeto estará pronto para o relatório quando:
 
-- [ ] o pipeline completo for reconstruído por configuração;
-- [ ] todos os dados e transformações respeitarem o tempo da decisão;
-- [ ] o benchmark de pesos iguais estiver documentado;
-- [ ] cada camada tiver uma ablação comparável;
-- [ ] custos e exposições forem reportados de forma consistente;
-- [ ] a robustez estatística e econômica tiver sido avaliada;
-- [ ] pelo menos um review adversarial tiver sido concluído e não houver achados bloqueantes abertos;
-- [ ] resultados negativos e limitações estiverem registrados;
-- [ ] cada afirmação empírica do relatório apontar para um experimento;
-- [ ] o uso de IA estiver documentado com exemplos e validação humana;
-- [ ] a conclusão responder diretamente às três perguntas do objetivo.
+- [x] o pipeline completo for reconstruído por configuração;
+- [x] os canais causais corrigíveis estiverem cobertos por contrato e teste;
+- [x] o benchmark de pesos iguais estiver documentado;
+- [x] cada camada tiver uma ablação comparável;
+- [x] custos e exposições forem reportados com seu escopo e limitações;
+- [x] a robustez estatística e econômica tiver sido avaliada;
+- [x] pelo menos um review adversarial tiver sido concluído e bloqueios de pesquisa forem resolvidos ou limitarem a conclusão;
+- [x] resultados negativos e limitações estiverem registrados;
+- [x] cada afirmação empírica do relatório apontar para um experimento;
+- [x] o uso de IA estiver documentado com exemplos e validação humana;
+- [x] a conclusão responder diretamente às três perguntas do objetivo.
 
 ## 12. Próxima ação
 
-Avançar para `E500_final_validation` sem retunar E400–E420. A árvore passou no placebo de
-IC (`p=0,039`), mas nem o ganho de Sharpe do filtro (`p=0,270`) nem a otimização de
-carteira foram confirmados. Aplicar Newey–West, bootstrap em blocos, Deflated Sharpe,
-subperíodos e custos; em paralelo, buscar amostra intocada, setor PIT, borrow e conciliar
-retornos Yahoo com eventos B3/CVM.
+Diagramar o conteúdo congelado de `docs/Relatório Final.md` em PDF anônimo, horizontal
+16:9 e com no máximo cinco páginas. Não promover a estratégia sem holdout intocado,
+universo/sector/borrow PIT, preços B3/CVM auditáveis, capacidade e hedge negociável.

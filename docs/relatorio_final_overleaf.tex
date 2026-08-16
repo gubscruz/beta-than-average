@@ -1,0 +1,388 @@
+\documentclass[aspectratio=169,10pt]{beamer}
+
+% ================================================================
+% RELATÓRIO FINAL — MOSAICO DE PREDIZIBILIDADE CONDICIONAL
+% Compilador recomendado no Overleaf: pdfLaTeX
+%
+% Envie estes arquivos para a raiz do projeto Overleaf:
+%   mosaico_robot.png                (ou image_fc42ff.jpg)
+%   cumulative_vs_internal_and_cdi.png
+%   inference_intervals.png
+% ================================================================
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[brazil]{babel}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+
+% ---------- Identidade visual ----------
+\definecolor{mainblue}{RGB}{0,59,112}
+\definecolor{lightblue}{RGB}{77,143,195}
+\definecolor{mainorange}{RGB}{236,112,0}
+\definecolor{softblue}{RGB}{232,240,248}
+\definecolor{softorange}{RGB}{255,239,224}
+\definecolor{softgray}{RGB}{245,247,250}
+\definecolor{darkgray}{RGB}{55,65,75}
+
+\usetheme{default}
+\usecolortheme[named=mainblue]{structure}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{headline}{}
+\setbeamertemplate{footline}{%
+  \hfill\usebeamerfont{page number in head/foot}%
+  \usebeamercolor[fg]{page number in head/foot}%
+  \insertframenumber\hspace{0.35cm}\vspace{0.18cm}%
+}
+\setbeamersize{text margin left=0.55cm,text margin right=0.55cm}
+
+\setbeamercolor{frametitle}{bg=mainblue,fg=white}
+\setbeamercolor{block title}{bg=mainblue,fg=white}
+\setbeamercolor{block body}{bg=softgray,fg=darkgray}
+\setbeamercolor{alertblock title}{bg=mainorange,fg=white}
+\setbeamercolor{alertblock body}{bg=softorange,fg=darkgray}
+\setbeamertemplate{blocks}[rounded][shadow=false]
+\setbeamertemplate{itemize item}{\color{mainorange}$\blacktriangleright$}
+\setbeamertemplate{itemize subitem}{\color{lightblue}$\bullet$}
+
+\setbeamerfont{frametitle}{series=\bfseries,size=\large}
+\setbeamerfont{block title}{series=\bfseries,size=\small}
+\setbeamerfont{block body}{size=\small}
+
+% Imagem segura: cria placeholder em vez de interromper a compilação.
+\newcommand{\safeimage}[2][]{%
+  \IfFileExists{#2}{%
+    \includegraphics[#1]{#2}%
+  }{%
+    \fbox{%
+      \parbox[c][2.8cm][c]{0.92\linewidth}{%
+        \centering\scriptsize
+        Envie para o Overleaf:\\[0.08cm]
+        \texttt{\detokenize{#2}}%
+      }%
+    }%
+  }%
+}
+
+\begin{document}
+
+% ================================================================
+% PÁGINA 1 — TESE E IDENTIDADE
+% ================================================================
+\begin{frame}[plain]
+\begin{columns}[T,onlytextwidth]
+
+\begin{column}{0.42\textwidth}
+  \vspace{0.38cm}
+  \begin{beamercolorbox}[wd=\linewidth,sep=9pt,center]{frametitle}
+    {\Large\bfseries Mosaico de Predizibilidade Condicional}\\[0.14cm]
+    {\small Estratégia Cross-Sectional Long/Short}
+  \end{beamercolorbox}
+
+  \vspace{0.48cm}
+  {\small
+  \textbf{Hipótese central}\\[0.12cm]
+  A previsibilidade não é uniforme entre ações e períodos. O modelo procura regiões em
+  que o ranking histórico apresentou maior consistência.
+  }
+
+  \vspace{0.42cm}
+  \begin{tikzpicture}[node distance=0.18cm,every node/.style={font=\tiny}]
+    \node[draw,rounded corners,fill=softblue,minimum height=0.62cm,
+          minimum width=1.35cm,align=center] (a) {Ridge\\ordena};
+    \node[draw,rounded corners,fill=softgray,right=of a,minimum height=0.62cm,
+          minimum width=1.35cm,align=center] (b) {Árvore\\localiza};
+    \node[draw,rounded corners,fill=softorange,right=of b,minimum height=0.62cm,
+          minimum width=1.35cm,align=center] (c) {Confiança\\filtra};
+    \draw[-{Latex[length=2mm]},mainblue,thick] (a)--(b);
+    \draw[-{Latex[length=2mm]},mainblue,thick] (b)--(c);
+  \end{tikzpicture}
+
+  \vfill
+  {\footnotesize Desafio Quant AI 2026}
+\end{column}
+
+\hfill
+
+\begin{column}{0.54\textwidth}
+  \begin{block}{O robô: Mosaico}
+    \begin{columns}[c,onlytextwidth]
+      \begin{column}{0.34\linewidth}
+        \centering
+        \IfFileExists{mosaico_robot.png}{%
+          \includegraphics[width=\linewidth,height=2.25cm,keepaspectratio]
+            {mosaico_robot.png}%
+        }{%
+          \IfFileExists{image_fc42ff.jpg}{%
+            \includegraphics[width=\linewidth,height=2.25cm,keepaspectratio]
+              {image_fc42ff.jpg}%
+          }{%
+            \fbox{\parbox[c][1.8cm][c]{0.86\linewidth}{\centering\tiny Imagem do robô}}%
+          }%
+        }
+      \end{column}
+      \begin{column}{0.62\linewidth}
+        \scriptsize
+        Suas peças representam diferentes regiões do mercado. Azul e laranja distinguem
+        onde o sinal histórico foi mais ou menos confiável.
+      \end{column}
+    \end{columns}
+  \end{block}
+
+  \vspace{0.15cm}
+  \begin{alertblock}{Resultado em uma frase}
+    \small\bfseries
+    Sinal exploratório encontrado; monetização institucional não comprovada.
+  \end{alertblock}
+
+  \vspace{0.12cm}
+  {\scriptsize\color{darkgray}
+  A força do projeto está em separar o que os dados sugerem daquilo que ainda não foi
+  validado para capital real.
+  }
+\end{column}
+
+\end{columns}
+\end{frame}
+
+% ================================================================
+% PÁGINA 2 — MODELAGEM
+% ================================================================
+\begin{frame}[t]{Da informação ao portfólio}
+\vspace{0.12cm}
+\centering
+\begin{tikzpicture}[node distance=0.30cm,every node/.style={font=\scriptsize}]
+  \node[draw,rounded corners,fill=softblue,minimum width=2.25cm,
+        minimum height=0.75cm,align=center] (d) {Dados no cutoff\\e features};
+  \node[draw,rounded corners,fill=softgray,right=of d,minimum width=2.05cm,
+        minimum height=0.75cm,align=center] (r) {Ridge\\score global};
+  \node[draw,rounded corners,fill=softblue,right=of r,minimum width=2.15cm,
+        minimum height=0.75cm,align=center] (t) {Árvore rasa\\vol. $\times$ liquidez};
+  \node[draw,rounded corners,fill=softgray,right=of t,minimum width=2.15cm,
+        minimum height=0.75cm,align=center] (c) {IC/ICIR\\+ shrinkage};
+  \node[draw,rounded corners,fill=mainblue,text=white,right=of c,
+        minimum width=2.15cm,minimum height=0.75cm,align=center] (p) {Alpha\\e portfólio};
+  \foreach \x/\y in {d/r,r/t,t/c,c/p}{
+    \draw[-{Latex[length=2.2mm]},thick,mainblue] (\x)--(\y);
+  }
+\end{tikzpicture}
+
+\vspace{0.34cm}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.49\textwidth}
+  \begin{block}{Dados e sinal}
+    \scriptsize
+    \begin{itemize}\setlength\itemsep{0.10cm}
+      \item Proxy retrospectiva de 63 tickers B3; 51 obtidos no Yahoo Finance.
+      \item Features mensais: momentum residual 12--1, volatilidade e liquidez.
+      \item Winsorização 1\%/99\% e Z-score por cross-section.
+      \item E/P excluído: ausência de histórico fundamental point-in-time confiável.
+      \item Diagnóstico: momentum teve IC médio $0{,}0887$ e Holm-HAC
+            $p=0{,}000115$ dentro das seis ablações.
+    \end{itemize}
+  \end{block}
+\end{column}
+
+\begin{column}{0.49\textwidth}
+  \begin{block}{Regiões, confiança e alpha}
+    \scriptsize
+    \begin{itemize}\setlength\itemsep{0.10cm}
+      \item Um Ridge produz o ranking inicial de momentum.
+      \item Árvore de profundidade 2 segmenta volatilidade $\times$ liquidez.
+      \item IC/ICIR é calculado somente na validação de cada fold.
+      \item Shrinkage reduz confiança de folhas pequenas ou instáveis.
+      \item $\alpha_{i,t}=z(\widehat r_{i,t})\times c_{\ell(i),t}$, com
+            $c_{\ell,t}\in[0,1]$.
+    \end{itemize}
+  \end{block}
+\end{column}
+\end{columns}
+
+\vspace{0.12cm}
+{\scriptsize\color{darkgray}
+O resultado positivo é exploratório: momentum foi escolhido após observar a própria
+janela de pesquisa; Holm não corrige todo o caminho adaptativo.
+}
+\end{frame}
+
+% ================================================================
+% PÁGINA 3 — BACKTEST
+% ================================================================
+\begin{frame}[t]{Backtest causal, custos e construção da carteira}
+\vspace{0.10cm}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.52\textwidth}
+  \begin{block}{Walk-forward mensal}
+    \centering
+    \begin{tikzpicture}[x=0.62cm,y=0.66cm,every node/.style={font=\tiny}]
+      \draw[line width=2.2mm,mainblue] (0,0)--(4.2,0);
+      \draw[line width=2.2mm,gray!65] (4.2,0)--(4.55,0);
+      \draw[line width=2.2mm,mainorange] (4.55,0)--(6.25,0);
+      \draw[line width=2.2mm,gray!65] (6.25,0)--(6.60,0);
+      \draw[line width=2.2mm,red!70!black] (6.60,0)--(7.35,0);
+      \node[below] at (2.1,-0.10) {Treino: 60 meses};
+      \node[below] at (5.4,-0.10) {Val.: 24};
+      \node[below] at (6.98,-0.10) {Teste: 1};
+      \node[above] at (4.38,0.10) {embargo};
+      \node[above] at (6.43,0.10) {embargo};
+    \end{tikzpicture}
+
+    \vspace{0.30cm}
+    \scriptsize
+    Cada fold estima modelos apenas com labels já realizados. A decisão ocorre no
+    fechamento mensal e a execução, na abertura seguinte. Foram 67 decisões de
+    abr/2020 a out/2025; retornos realizados de mai/2020 a nov/2025.
+  \end{block}
+
+  \begin{block}{Contrato causal E000 + correção E550}
+    \scriptsize
+    O review encontrou que a existência do preço futuro influenciava a composição do
+    universo. A seleção agora é congelada antes dos labels; um teste remove o preço
+    futuro sem alterar a cross-section. E100--E500 foram reexecutados.
+  \end{block}
+\end{column}
+
+\begin{column}{0.46\textwidth}
+  \begin{block}{Benchmark e custos}
+    \scriptsize
+    \begin{itemize}\setlength\itemsep{0.10cm}
+      \item \textbf{Benchmark principal:} long D10, short D1, pesos iguais.
+      \item Gross 200\%: 100\% long e 100\% short.
+      \item Cenário-base: 10 bps por turnover + borrow uniforme de 300 bps a.a.
+      \item E410 adiciona risco Ledoit--Wolf; E420 combina alpha, risco e turnover.
+      \item E410/E420 recebem overlay de beta; setor PIT não está disponível.
+    \end{itemize}
+  \end{block}
+
+  \begin{alertblock}{O que não foi validado}
+    \scriptsize
+    E400 é financeiramente neutro, mas não zera beta/setor. Borrow, disponibilidade de
+    short, capacidade, slippage por ativo e hedge negociável são lacunas materiais.
+  \end{alertblock}
+\end{column}
+\end{columns}
+
+\vspace{0.08cm}
+{\tiny\color{darkgray}
+Cada fold é causal, mas o conjunto de 67 meses foi reutilizado no desenvolvimento; ele
+não constitui holdout confirmatório independente.
+}
+\end{frame}
+
+% ================================================================
+% PÁGINA 4 — RESULTADOS
+% ================================================================
+\begin{frame}[t]{Resultados: ranking aparece; monetização não}
+\vspace{0.08cm}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.60\textwidth}
+  \centering
+  \safeimage[width=\linewidth,height=3.75cm,keepaspectratio]
+    {cumulative_vs_internal_and_cdi.png}
+\end{column}
+\begin{column}{0.38\textwidth}
+  \centering
+  \safeimage[width=\linewidth,height=3.75cm,keepaspectratio]
+    {inference_intervals.png}
+\end{column}
+\end{columns}
+
+\vspace{0.10cm}
+\centering
+\resizebox{0.98\textwidth}{!}{%
+\begin{tabular}{lccccc}
+\toprule
+\textbf{Carteira líquida} & \textbf{Retorno a.a.} & \textbf{Volatilidade}
+& \textbf{Sharpe} & \textbf{Max DD} & \textbf{Giro/mês} \\
+\midrule
+E400 pesos iguais — \textbf{benchmark} & 12,55\% & 29,05\% & 0,556 & $-35,83$\% & 177\% \\
+E410 risco + hedge                    &  8,67\% & 24,00\% & 0,468 & $-37,95$\% & 192\% \\
+E420 otimização + hedge               &  7,65\% & 24,33\% & 0,426 & $-33,19$\% & 157\% \\
+\bottomrule
+\end{tabular}%
+}
+
+\vspace{0.14cm}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.49\textwidth}
+  \scriptsize
+  \textbf{Ranking:} IC E400 $=0{,}0890$; Newey--West 95\%
+  $[0{,}0437;\,0{,}1343]$. A árvore teve $\widehat p=0{,}039$, mas o limite superior
+  Monte Carlo chegou a $0{,}0518$: resultado sugestivo, não aprovado.
+\end{column}
+\begin{column}{0.49\textwidth}
+  \scriptsize
+  \textbf{Monetização:} retorno $p=0{,}0807$; Sharpe bootstrap 95\%
+  $[-0{,}188;\,1{,}394]$; DSR $=14{,}9\%$. No cenário severo, E400 retorna
+  $-5{,}53\%$ a.a.
+\end{column}
+\end{columns}
+
+\vspace{0.07cm}
+{\tiny\color{darkgray}
+O filtro da árvore é benchmark interno. CDI (9,80\% a.a.) é somente referência
+monetária e não é comparável em risco a uma carteira long/short.
+}
+\end{frame}
+
+% ================================================================
+% PÁGINA 5 — CONCLUSÃO E IA
+% ================================================================
+\begin{frame}[t]{Conclusão, revisão adversarial e próximos passos}
+\vspace{0.08cm}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.48\textwidth}
+  \begin{alertblock}{Conclusão proporcional à evidência}
+    \small
+    O painel retrospectivo contém um \textbf{padrão exploratório de ranking} associado
+    a momentum. A heterogeneidade da árvore é sugestiva. \textbf{Monetização,
+    neutralidade completa e viabilidade institucional não foram comprovadas.}
+  \end{alertblock}
+
+  \begin{block}{Condições para promoção}
+    \scriptsize
+    \begin{itemize}\setlength\itemsep{0.08cm}
+      \item holdout realmente intocado após congelar toda a estratégia;
+      \item universo histórico B3, incluindo entradas, saídas e deslistadas;
+      \item preços/eventos B3--CVM, setor e borrow point-in-time;
+      \item capacidade, custos por ativo e instrumento real de hedge.
+    \end{itemize}
+  \end{block}
+\end{column}
+
+\begin{column}{0.50\textwidth}
+  \begin{block}{Uso de IA generativa — processo auditável}
+    \scriptsize
+    \begin{itemize}\setlength\itemsep{0.09cm}
+      \item \textbf{Arquitetura e código:} apoio na modularização, testes e pipeline
+            point-in-time.
+      \item \textbf{Diagnóstico:} ablações, auditoria de meses extremos e interpretação
+            de resultados negativos.
+      \item \textbf{Revisão adversarial:} três agentes independentes auditaram
+            metodologia, estatística e portfólio/narrativa.
+      \item \textbf{Validação humana/técnica:} configs congeladas, 31 testes, Ruff,
+            mypy e hashes de dados/outputs.
+    \end{itemize}
+  \end{block}
+
+  \begin{block}{IA também foi contrariada}
+    \scriptsize
+    E/P do Yahoo foi rejeitado; um overlay de beta foi corrigido; e o E550 encontrou
+    leakage de composição. O pipeline foi corrigido e reexecutado, e “previsão
+    confirmada” foi rebaixada para evidência exploratória.
+  \end{block}
+\end{column}
+\end{columns}
+
+\vfill
+\begin{beamercolorbox}[wd=\textwidth,sep=5pt,center]{frametitle}
+  \bfseries A tese merece um novo teste; a carteira ainda não merece capital real.
+\end{beamercolorbox}
+\end{frame}
+
+\end{document}

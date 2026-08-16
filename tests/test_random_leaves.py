@@ -32,6 +32,12 @@ def test_permutation_preserves_each_dates_target_distribution() -> None:
     assert not np.array_equal(permuted, target)
 
 
+def test_permutation_gate_accounts_for_monte_carlo_uncertainty() -> None:
+    lower, upper = RandomLeavesTester._binomial_interval(38, 1000)
+    assert lower < 0.039 < upper
+    assert upper > 0.05
+
+
 def test_random_leaf_test_produces_reproducible_empirical_p_values(
     random_leaves_config: RandomLeavesExperimentConfig,
     synthetic_model_panel: pd.DataFrame,

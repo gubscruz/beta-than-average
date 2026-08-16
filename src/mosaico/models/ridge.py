@@ -32,7 +32,7 @@ class RidgeRanker:
         self._is_fitted = False
 
     def fit(self, train: pd.DataFrame) -> RidgeRanker:
-        clean = self.complete_rows(train)
+        clean = self.training_rows(train)
         if clean.empty:
             raise ValueError("Não há observações completas para treinar o Ridge")
         self.model.fit(clean[self.feature_columns], clean["target_residual_return"])
@@ -42,7 +42,7 @@ class RidgeRanker:
     def predict(self, frame: pd.DataFrame) -> pd.DataFrame:
         if not self._is_fitted:
             raise RuntimeError("RidgeRanker deve ser treinado antes da previsão")
-        clean = self.complete_rows(frame)
+        clean = self.feature_rows(frame)
         predictions = clean.copy()
         predictions["raw_score"] = self.model.predict(clean[self.feature_columns])
         predictions["score"] = predictions.groupby(
@@ -51,7 +51,16 @@ class RidgeRanker:
         return predictions
 
     def complete_rows(self, frame: pd.DataFrame) -> pd.DataFrame:
-        columns = [*self.feature_columns, "target_residual_return", "realized_return"]
+        """Backward-compatible alias for rows suitable for model fitting."""
+
+        return self.training_rows(frame)
+
+    def training_rows(self, frame: pd.DataFrame) -> pd.DataFrame:
+        columns = [*self.feature_columns, "target_residual_return"]
+        return frame.replace([np.inf, -np.inf], np.nan).dropna(subset=columns).copy()
+
+    def feature_rows(self, frame: pd.DataFrame) -> pd.DataFrame:
+        columns = list(self.feature_columns)
         return frame.replace([np.inf, -np.inf], np.nan).dropna(subset=columns).copy()
 
     @staticmethod
@@ -82,8 +91,8 @@ class RidgeBenchmarkBacktester:
         previous_weights = pd.Series(dtype=float)
 
         for fold in self.splitter.split(panel):
-            train = self._complete_rows(fold.train, feature_columns)
-            test = self._complete_rows(fold.test, feature_columns)
+            train = self._training_rows(fold.train, feature_columns)
+            test = self._prediction_rows(fold.test, feature_columns)
             if train.empty or test.empty:
                 continue
             model = Ridge(alpha=self.config.model.ridge_alpha, fit_intercept=True)
@@ -150,8 +159,14 @@ class RidgeBenchmarkBacktester:
         )
 
     @staticmethod
-    def _complete_rows(frame: pd.DataFrame, features: list[str]) -> pd.DataFrame:
-        columns = [*features, "target_residual_return", "realized_return"]
+    def _training_rows(frame: pd.DataFrame, features: list[str]) -> pd.DataFrame:
+        columns = [*features, "target_residual_return"]
+        clean = frame.replace([np.inf, -np.inf], np.nan).dropna(subset=columns)
+        return clean.copy()
+
+    @staticmethod
+    def _prediction_rows(frame: pd.DataFrame, features: list[str]) -> pd.DataFrame:
+        columns = list(features)
         clean = frame.replace([np.inf, -np.inf], np.nan).dropna(subset=columns)
         return clean.copy()
 

@@ -1,0 +1,37 @@
+review:
+  id: E550_adversarial_review
+  date: 2026-08-16
+  mode: independent_read_only
+  clean_context: true
+  minimum_reviewers: 3
+  source_experiment: E500_final_validation
+  severities:
+    - blocking
+    - material
+    - minor
+  dispositions:
+    - fixed
+    - tested
+    - conclusion_limited
+    - justified_not_adopted
+  reviewers:
+    - id: methodology
+      focus: causality, leakage, samples, universe and reproducibility
+    - id: statistics
+      focus: dependence, power, multiple testing, inference and robustness
+    - id: portfolio_narrative
+      focus: costs, exposures, capacity and evidence-to-claim consistency
+
+package:
+  instructions: docs/E550_context_package.md
+  frozen_protocol: configs/E500_final_validation.yaml
+  experiment_log: docs/Registro de IA.md
+  final_validation: docs/E500_final_validation.md
+  report_draft: docs/Relatório Final.md
+  strategy_specification: docs/Estudo.md
+  project_plan: PLAN.md
+  code_roots:
+    - src/mosaico
+    - tests
+  result_manifest: reports/artifacts/E500_final_validation/manifest.json
+

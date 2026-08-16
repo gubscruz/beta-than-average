@@ -5,7 +5,7 @@ from dataclasses import dataclass
 import numpy as np
 import pandas as pd
 from joblib import Parallel, cpu_count, delayed
-from scipy.stats import rankdata
+from scipy.stats import beta, rankdata
 from sklearn.tree import DecisionTreeRegressor
 
 from mosaico.config.schemas import RandomLeavesExperimentConfig
@@ -60,6 +60,7 @@ class RandomLeavesTester:
             null = null_distribution[metric].dropna().astype(float)
             exceedances = int((null >= observed_value).sum())
             p_value = (exceedances + 1.0) / (len(null) + 1.0)
+            lower, upper = self._binomial_interval(exceedances, len(null))
             summary_rows.append(
                 {
                     "metric": metric,
@@ -70,8 +71,10 @@ class RandomLeavesTester:
                     "null_95_quantile": float(null.quantile(0.95)),
                     "empirical_percentile": float((null <= observed_value).mean()),
                     "empirical_p_value_one_sided": p_value,
+                    "monte_carlo_ci_lower": lower,
+                    "monte_carlo_ci_upper": upper,
                     "significant_at_configured_level": (
-                        p_value <= self.config.random_leaves.significance_level
+                        upper <= self.config.random_leaves.significance_level
                     ),
                 }
             )
@@ -79,6 +82,31 @@ class RandomLeavesTester:
             null_distribution=null_distribution,
             empirical_summary=pd.DataFrame(summary_rows),
         )
+
+    @staticmethod
+    def _binomial_interval(
+        exceedances: int, simulations: int, confidence: float = 0.95
+    ) -> tuple[float, float]:
+        """Exact Clopper-Pearson interval for permutation Monte Carlo error."""
+
+        alpha = 1.0 - confidence
+        lower = (
+            0.0
+            if exceedances == 0
+            else float(beta.ppf(alpha / 2.0, exceedances, simulations - exceedances + 1))
+        )
+        upper = (
+            1.0
+            if exceedances == simulations
+            else float(
+                beta.ppf(
+                    1.0 - alpha / 2.0,
+                    exceedances + 1,
+                    simulations - exceedances,
+                )
+            )
+        )
+        return lower, upper
 
     def _run_batch(
         self,

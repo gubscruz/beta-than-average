@@ -48,6 +48,41 @@ def test_appending_future_prices_does_not_revise_historical_features(
     )
 
 
+def test_future_price_availability_cannot_change_decision_universe(
+    small_config: ExperimentConfig, synthetic_prices: pd.DataFrame
+) -> None:
+    full_panel = PointInTimePanelBuilder(small_config).build(synthetic_prices)
+    observed = full_panel.loc[
+        full_panel["execution_available"].astype(bool)
+        & full_panel["asset"].eq(small_config.data.candidate_tickers[0])
+    ].iloc[0]
+    decision = pd.Timestamp(observed["decision_date"])
+    execution = pd.Timestamp(observed["execution_date"])
+    asset = str(observed["asset"])
+
+    missing_execution = synthetic_prices.loc[
+        ~(
+            synthetic_prices["asset"].eq(asset)
+            & pd.to_datetime(synthetic_prices["date"]).eq(execution)
+        )
+    ]
+    altered_panel = PointInTimePanelBuilder(small_config).build(missing_execution)
+
+    original_assets = set(full_panel.loc[full_panel["decision_date"].eq(decision), "asset"])
+    altered_assets = set(
+        altered_panel.loc[altered_panel["decision_date"].eq(decision), "asset"]
+    )
+    assert altered_assets == original_assets
+    altered_row = altered_panel.loc[
+        altered_panel["decision_date"].eq(decision)
+        & altered_panel["asset"].eq(asset)
+    ].iloc[0]
+    assert not bool(altered_row["execution_available"])
+    assert altered_row["label_price_source"] == "unfilled_cash"
+    assert float(altered_row["realized_return"]) == 0.0
+    assert pd.isna(altered_row["target_residual_return"])
+
+
 def test_cross_sectional_transform_has_no_cross_date_state() -> None:
     first = pd.DataFrame(
         {"decision_date": [pd.Timestamp("2024-01-31")] * 4, "x": [1.0, 2.0, 3.0, 100.0]}

@@ -2,11 +2,11 @@
 
 Pesquisa de uma estratégia quantitativa *cross-sectional long-short* baseada na hipótese de que a previsibilidade dos retornos não é homogênea no mercado. Em vez de aplicar a mesma convicção a todo o universo, a proposta identifica regiões interpretáveis, mede onde o ranking de retornos funciona de forma estável e dimensiona as posições de acordo com essa evidência.
 
-> **Estado atual:** `E000` a `E420` estão implementados. Os grupos fixos foram
-> rejeitados; a árvore rasa sobre momentum encontrou transferência positiva de IC e o
-> teste com 1.000 placebos confirmou a separação das folhas (`p=0,039`). O ganho de
-> Sharpe do filtro não superou o acaso (`p=0,270`). O E400 sobreviveu ao cenário-base,
-> mas risco e otimização reduziram o Sharpe; a validação final ainda está pendente.
+> **Estado atual:** `E000` a `E550` estão concluídos. O review adversarial encontrou e
+> corrigiu leakage de composição, exigiu hashes de dados/resultados e reclassificou a
+> árvore: `p̂=0,039`, mas limite Monte Carlo 95% `0,0518`, portanto evidência apenas
+> sugestiva. O ranking de momentum é exploratório; monetização e viabilidade
+> institucional não foram confirmadas.
 
 ## Primeiro baseline reproduzível
 
@@ -58,10 +58,9 @@ folhas aleatórias, múltiplos testes e um período realmente intocado.
 ## Teste contra folhas aleatórias
 
 No `E320`, a separação de IC entre folhas aprovadas e rejeitadas foi `0,1238`, acima de
-96,2% das 1.000 árvores placebo (`p=0,039`). Já o incremento de Sharpe foi apenas o
-percentil 73,1% do nulo (`p=0,270`). A evidência valida a função da árvore como
-segmentadora de previsibilidade, mas não confirma que o filtro atual seja uma
-monetização superior.
+96,2% das 1.000 árvores placebo (`p̂=0,039`). O E550 calculou o intervalo exato do erro
+Monte Carlo: `[0,0270; 0,0518]`. Como o limite superior cruza 5%, a árvore é evidência
+sugestiva, não confirmação. O incremento de Sharpe também falhou (`p=0,270`).
 
 ## Custos, risco e otimização
 
@@ -71,9 +70,29 @@ ao ano de borrow. O E400 obteve retorno anualizado de `12,55%`, volatilidade de 
 e Sharpe `0,556`. E410 reduziu a volatilidade para `24,00%`, mas o Sharpe caiu para
 `0,468`; E420 reduziu turnover e drawdown, porém caiu para Sharpe `0,426`.
 
-Beta foi zerado por overlay de mercado e caixa. Setor PIT e disponibilidade histórica de
-short continuam ausentes. Pelo critério congelado, a otimização foi rejeitada e pesos
-iguais permanecem como carteira principal até `E500`.
+Beta foi zerado por overlay apenas em E410/E420. E400 não zera beta ou setor e permanece
+somente como benchmark/candidato de pesquisa. Setor PIT e disponibilidade histórica de
+short continuam ausentes.
+
+## Validação final E500
+
+O ranking apresentou IC médio `0,0890`, intervalo Newey–West de
+`[0,0437; 0,1343]` e p unilateral `0,00006`. O momentum permaneceu significativo após
+correção de Holm das seis ablações (`p=0,000115`), mas no período reutilizado para
+desenvolvimento. A monetização não passou: o retorno teve p `0,0807`, o intervalo
+bootstrap do Sharpe foi `[-0,188; 1,394]` e o Deflated Sharpe Ratio, após 12 variantes,
+foi `14,9%`.
+
+Assim, há um padrão exploratório de ranking, não validação independente de uma carteira.
+
+## Review adversarial E550
+
+Três revisores de contexto limpo auditaram metodologia, estatística e portfólio. O review
+detectou seleção do universo condicionada à presença do preço futuro; o painel foi
+corrigido, reconstruído e E100–E500 foram reexecutados sem mudança nas métricas pontuais.
+O runner agora rejeita cache incompatível e registra hashes de inputs, painel e outputs.
+A conclusão confirmatória foi removida: faltam holdout novo, universo/sector/borrow PIT,
+preços auditáveis, capacidade e hedge negociável.
 
 ## Hipótese e arquitetura
 
@@ -81,7 +100,7 @@ A estratégia separa três problemas:
 
 1. **Onde prever:** uma árvore rasa divide o universo em folhas economicamente interpretáveis.
 2. **O que prever:** uma regressão Ridge produz um ranking de retorno esperado dentro do universo elegível.
-3. **Como monetizar:** a qualidade histórica fora da amostra de cada folha ajusta o alpha, que é convertido em uma carteira neutra e controlada por risco.
+3. **Como monetizar:** a qualidade histórica da validação de cada folha ajusta o alpha, que é convertido em carteiras comparáveis sob custos.
 
 ```text
 Dados point-in-time
@@ -173,6 +192,7 @@ A primeira evidência empírica deve incluir:
 | [`docs/E300_shallow_tree.md`](docs/E300_shallow_tree.md) | Protocolo nested walk-forward, transferência das folhas e decisão E300/E310 |
 | [`docs/E320_random_leaves.md`](docs/E320_random_leaves.md) | Permutação contra árvores placebo, p-valores e decisão sobre a segmentação |
 | [`docs/E400_E420_portfolio_construction.md`](docs/E400_E420_portfolio_construction.md) | Custos, covariância, restrições, overlay de beta, otimização e decisão E400–E420 |
+| [`docs/E500_final_validation.md`](docs/E500_final_validation.md) | Newey–West, bootstrap em blocos, DSR, CDI, estabilidade e decisão final E500 |
 | [`docs/Estudo.md`](docs/Estudo.md) | Especificação conceitual detalhada, fórmulas, riscos e plano de validação |
 | [`docs/Diretrizes Relatório FInal.md`](docs/Diretrizes%20Relatório%20FInal.md) | Transcrição das regras oficiais do relatório final |
 | [`docs/Relatório Final.md`](docs/Relatório%20Final.md) | Fonte do relatório final em Markdown; atualmente vazia |
@@ -197,11 +217,10 @@ O relatório também precisa:
 1. Congelar o candidato momentum e obter uma avaliação realmente intocada ou corrigida
    pelos seis testes de `E120`.
 2. Substituir/conciliar retornos Yahoo com eventos B3/CVM e incorporar setor PIT e borrow.
-3. Executar `E500`: Newey–West, bootstrap em blocos, DSR e robustez por subperíodo.
-4. Calibrar custos, borrow, hedge negociável e setor com fontes históricas PIT.
-5. Preservar E410/E420 como resultado negativo, sem retunar no mesmo teste.
-6. Substituir o universo ex post por cadastro/composições históricas quando disponível.
-7. Produzir o relatório final apenas com resultados reproduzíveis e revisados.
+3. Calibrar custos, borrow, hedge negociável e setor com fontes históricas PIT.
+4. Preservar E410/E420 como resultado negativo, sem retunar no mesmo teste.
+5. Substituir o universo ex post por cadastro/composições históricas quando disponível.
+6. Diagramar `docs/Relatório Final.md` em PDF anônimo 16:9 com no máximo cinco páginas.
 
 ## Estrutura prevista
 

@@ -36,7 +36,6 @@ class PointInTimeContract:
             raise CausalityViolation(
                 f"Chaves ativo-data duplicadas: {duplicated.head().to_dict('records')}"
             )
-
         dates = panel[TEMPORAL_COLUMNS].apply(pd.to_datetime)
         if (dates["information_cutoff"] > dates["decision_date"]).any():
             raise CausalityViolation("information_cutoff ocorre depois da decisão")
@@ -46,6 +45,10 @@ class PointInTimeContract:
             raise CausalityViolation("Execução deve ocorrer estritamente depois do cutoff")
         if (dates["label_end_date"] <= dates["execution_date"]).any():
             raise CausalityViolation("Fim do label deve ocorrer depois da execução")
+        if "universe_frozen_before_labels" not in panel:
+            raise CausalityViolation("Painel não registra congelamento causal do universo")
+        if not panel["universe_frozen_before_labels"].fillna(False).astype(bool).all():
+            raise CausalityViolation("Universo foi selecionado após consultar labels futuros")
 
         sizes = panel.groupby("decision_date", observed=True)["asset"].nunique()
         too_small = sizes[sizes < self.minimum_cross_section]

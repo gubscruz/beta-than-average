@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import subprocess
 from dataclasses import asdict
 from datetime import UTC, datetime
 from pathlib import Path
@@ -12,11 +13,13 @@ import pandas as pd
 from mosaico.config.schemas import (
     DiagnosticExperimentConfig,
     ExperimentConfig,
+    FinalValidationExperimentConfig,
     FixedRegionExperimentConfig,
     PortfolioExperimentConfig,
     RandomLeavesExperimentConfig,
     ShallowTreeExperimentConfig,
 )
+from mosaico.data.benchmarks import BcbCdiSource
 from mosaico.data.panel import PointInTimePanelBuilder
 from mosaico.data.quality import DataQualityAuditor
 from mosaico.data.sources import YFinancePriceSource
@@ -25,8 +28,10 @@ from mosaico.models.fixed_regions import FixedRegionBacktester
 from mosaico.models.ridge import RidgeBenchmarkBacktester
 from mosaico.models.tree_backtest import ShallowTreeBacktester
 from mosaico.portfolio.construction import PortfolioConstructionBacktester
+from mosaico.reporting.final_validation_charts import FinalValidationChartBuilder
 from mosaico.reporting.portfolio_charts import PortfolioChartBuilder
 from mosaico.validation.diagnostics import FeatureAblationResult, RidgeDiagnosticSuite
+from mosaico.validation.final_validation import FinalValidationSuite
 from mosaico.validation.metrics import (
     comparative_performance_table,
     multi_strategy_performance_table,
@@ -77,11 +82,7 @@ class ExperimentRunner:
         return panel
 
     def run_benchmark(self, rebuild_data: bool = False) -> pd.DataFrame:
-        panel_path = self.config.outputs.processed_directory / "model_panel.csv"
-        if rebuild_data or not panel_path.exists():
-            panel = self.build_data()
-        else:
-            panel = pd.read_csv(panel_path, parse_dates=DATE_COLUMNS)
+        panel = self._load_panel(rebuild_data=rebuild_data)
 
         result = RidgeBenchmarkBacktester(self.config).run(panel)
         artifact_dir = self.config.outputs.artifacts_directory / "E100_ridge_global"
@@ -115,11 +116,7 @@ class ExperimentRunner:
         region_config: FixedRegionExperimentConfig,
         region_config_path: Path,
     ) -> pd.DataFrame:
-        panel_path = self.config.outputs.processed_directory / "model_panel.csv"
-        if not panel_path.exists():
-            panel = self.build_data()
-        else:
-            panel = pd.read_csv(panel_path, parse_dates=DATE_COLUMNS)
+        panel = self._load_panel()
 
         result = FixedRegionBacktester(region_config).run(panel)
         e200_directory = self.config.outputs.artifacts_directory / "E200_fixed_regions"
@@ -196,11 +193,7 @@ class ExperimentRunner:
         diagnostic_config: DiagnosticExperimentConfig,
         diagnostic_config_path: Path,
     ) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
-        panel_path = self.config.outputs.processed_directory / "model_panel.csv"
-        if not panel_path.exists():
-            panel = self.build_data()
-        else:
-            panel = pd.read_csv(panel_path, parse_dates=DATE_COLUMNS)
+        panel = self._load_panel()
 
         suite = RidgeDiagnosticSuite(diagnostic_config)
         ablation = suite.run_feature_ablations(panel)
@@ -355,11 +348,7 @@ class ExperimentRunner:
         tree_config: ShallowTreeExperimentConfig,
         tree_config_path: Path,
     ) -> pd.DataFrame:
-        panel_path = self.config.outputs.processed_directory / "model_panel.csv"
-        if not panel_path.exists():
-            panel = self.build_data()
-        else:
-            panel = pd.read_csv(panel_path, parse_dates=DATE_COLUMNS)
+        panel = self._load_panel()
 
         result = ShallowTreeBacktester(tree_config).run(panel)
         diagnostics = TreeDiagnosticSuite().run(
@@ -456,11 +445,7 @@ class ExperimentRunner:
         random_config: RandomLeavesExperimentConfig,
         random_config_path: Path,
     ) -> pd.DataFrame:
-        panel_path = self.config.outputs.processed_directory / "model_panel.csv"
-        if not panel_path.exists():
-            panel = self.build_data()
-        else:
-            panel = pd.read_csv(panel_path, parse_dates=DATE_COLUMNS)
+        panel = self._load_panel()
         actual = ShallowTreeBacktester(random_config.tree_experiment).run(panel)
         result = RandomLeavesTester(random_config).run(actual)
         directory = self.config.outputs.artifacts_directory / "E320_random_leaves"
@@ -489,11 +474,7 @@ class ExperimentRunner:
         portfolio_config: PortfolioExperimentConfig,
         portfolio_config_path: Path,
     ) -> pd.DataFrame:
-        panel_path = self.config.outputs.processed_directory / "model_panel.csv"
-        if not panel_path.exists():
-            panel = self.build_data()
-        else:
-            panel = pd.read_csv(panel_path, parse_dates=DATE_COLUMNS)
+        panel = self._load_panel()
         tree_result = ShallowTreeBacktester(portfolio_config.tree_experiment).run(panel)
         result = PortfolioConstructionBacktester(portfolio_config).run(panel, tree_result)
         metrics = multi_strategy_performance_table(
@@ -604,6 +585,125 @@ class ExperimentRunner:
         )
         return metrics
 
+    def run_final_validation(
+        self,
+        validation_config: FinalValidationExperimentConfig,
+        validation_config_path: Path,
+        *,
+        rebuild_data: bool = False,
+    ) -> pd.DataFrame:
+        panel = self._load_panel(rebuild_data=rebuild_data)
+
+        ablation = RidgeDiagnosticSuite(
+            validation_config.diagnostics
+        ).run_feature_ablations(panel)
+        fixed = FixedRegionBacktester(validation_config.diagnostics.fixed_regions).run(
+            panel
+        )
+        tree = ShallowTreeBacktester(
+            validation_config.portfolio.tree_experiment
+        ).run(panel)
+        portfolio = PortfolioConstructionBacktester(validation_config.portfolio).run(
+            panel, tree
+        )
+        random_leaves = RandomLeavesTester(validation_config.random_leaves).run(tree)
+
+        execution_dates = pd.to_datetime(tree.test_predictions["execution_date"])
+        label_dates = pd.to_datetime(tree.test_predictions["label_end_date"])
+        cdi_path = (
+            self.config.outputs.raw_directory
+            / validation_config.validation.cdi_cache_filename
+        )
+        cdi = BcbCdiSource().load(
+            validation_config.validation.cdi_sgs_series,
+            execution_dates.min().to_period("M").start_time.date(),
+            label_dates.max().to_period("M").end_time.date(),
+            cdi_path,
+        )
+        result = FinalValidationSuite(validation_config).run(
+            ablation,
+            fixed,
+            tree,
+            portfolio,
+            random_leaves,
+            cdi,
+        )
+        directory = self.config.outputs.artifacts_directory / "E500_final_validation"
+        directory.mkdir(parents=True, exist_ok=True)
+        outputs = {
+            "trial_returns": directory / "trial_returns.csv",
+            "trial_catalog": directory / "trial_catalog.csv",
+            "newey_west": directory / "newey_west.csv",
+            "feature_ic_multiple_testing": (
+                directory / "feature_ic_multiple_testing.csv"
+            ),
+            "bootstrap_summary": directory / "bootstrap_summary.csv",
+            "bootstrap_primary_distribution": (
+                directory / "bootstrap_primary_distribution.csv"
+            ),
+            "bootstrap_paired_comparisons": (
+                directory / "bootstrap_paired_comparisons.csv"
+            ),
+            "deflated_sharpe": directory / "deflated_sharpe.csv",
+            "subperiod_performance": directory / "subperiod_performance.csv",
+            "regime_performance": directory / "regime_performance.csv",
+            "extreme_sensitivity": directory / "extreme_sensitivity.csv",
+            "leave_one_out": directory / "leave_one_out.csv",
+            "permutation_summary": directory / "permutation_summary.csv",
+            "benchmark_returns": directory / "benchmark_returns.csv",
+            "evidence_gates": directory / "evidence_gates.csv",
+            "scope_coverage": directory / "scope_coverage.csv",
+        }
+        result.trial_returns.to_csv(outputs["trial_returns"], index=False)
+        result.trial_catalog.to_csv(outputs["trial_catalog"], index=False)
+        result.newey_west.to_csv(outputs["newey_west"], index=False)
+        result.feature_ic_multiple_testing.to_csv(
+            outputs["feature_ic_multiple_testing"], index=False
+        )
+        result.bootstrap_summary.to_csv(outputs["bootstrap_summary"], index=False)
+        result.bootstrap_primary_distribution.to_csv(
+            outputs["bootstrap_primary_distribution"], index=False
+        )
+        result.bootstrap_paired_comparisons.to_csv(
+            outputs["bootstrap_paired_comparisons"], index=False
+        )
+        result.deflated_sharpe.to_csv(outputs["deflated_sharpe"], index=False)
+        result.subperiod_performance.to_csv(
+            outputs["subperiod_performance"], index=False
+        )
+        result.regime_performance.to_csv(outputs["regime_performance"], index=False)
+        result.extreme_sensitivity.to_csv(outputs["extreme_sensitivity"], index=False)
+        result.leave_one_out.to_csv(outputs["leave_one_out"], index=False)
+        result.permutation_summary.to_csv(
+            outputs["permutation_summary"], index=False
+        )
+        result.benchmark_returns.to_csv(outputs["benchmark_returns"], index=False)
+        result.evidence_gates.to_csv(outputs["evidence_gates"], index=False)
+        result.scope_coverage.to_csv(outputs["scope_coverage"], index=False)
+        outputs.update(
+            FinalValidationChartBuilder().build_all(
+                result.benchmark_returns,
+                result.newey_west,
+                result.bootstrap_summary,
+                result.subperiod_performance,
+                directory,
+            )
+        )
+        self._write_manifest(
+            "run-final-validation",
+            outputs,
+            directory=directory,
+            experiment_id=validation_config.experiment_id,
+            config_paths={
+                "base": validation_config.portfolio.tree_experiment.base_config_path,
+                "diagnostics": validation_config.diagnostic_config_path,
+                "random_leaves": validation_config.random_leaves_config_path,
+                "portfolio": validation_config.portfolio_config_path,
+                "final_validation": validation_config_path,
+            },
+        )
+        return result.evidence_gates.set_index("gate")
+
     @staticmethod
     def _strategy_columns(frame: pd.DataFrame, strategy: str) -> pd.DataFrame:
         common = ["fold_id", "decision_date"]
@@ -670,6 +770,35 @@ class ExperimentRunner:
             config_paths={"diagnostics": diagnostic_config_path},
         )
 
+    def _load_panel(self, *, rebuild_data: bool = False) -> pd.DataFrame:
+        panel_path = self.config.outputs.processed_directory / "model_panel.csv"
+        manifest_path = self.config.outputs.processed_directory / "manifest.json"
+        if rebuild_data or not panel_path.exists() or not manifest_path.exists():
+            return self.build_data()
+
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        expected_config_hash = self._sha256(self.config_path)
+        recorded_config_hash = (
+            manifest.get("configs", {}).get("base", {}).get("sha256")
+        )
+        outputs = manifest.get("outputs", {})
+        panel_record = outputs.get("panel", {})
+        recorded_panel_hash = (
+            panel_record.get("sha256") if isinstance(panel_record, dict) else None
+        )
+        actual_panel_hash = self._sha256(panel_path)
+        if recorded_config_hash != expected_config_hash:
+            raise ValueError(
+                "Cache processado incompatível com a configuração atual; "
+                "reexecute com --rebuild-data"
+            )
+        if recorded_panel_hash != actual_panel_hash:
+            raise ValueError(
+                "Hash do painel processado ausente ou divergente; "
+                "reexecute com --rebuild-data"
+            )
+        return pd.read_csv(panel_path, parse_dates=DATE_COLUMNS)
+
     def _write_manifest(
         self,
         command: str,
@@ -679,6 +808,15 @@ class ExperimentRunner:
         config_paths: dict[str, Path] | None = None,
     ) -> None:
         effective_config_paths = config_paths or {"base": self.config_path}
+        git_state = self._git_state()
+        panel_path = self.config.outputs.processed_directory / "model_panel.csv"
+        input_paths = sorted(
+            [
+                *self.config.outputs.raw_directory.glob("*.csv"),
+                *([panel_path] if panel_path.exists() and command != "build-data" else []),
+            ],
+            key=str,
+        )
         payload = {
             "experiment_id": experiment_id or self.config.experiment_id,
             "command": command,
@@ -690,7 +828,19 @@ class ExperimentRunner:
                 }
                 for name, path in effective_config_paths.items()
             },
-            "outputs": {name: str(path) for name, path in outputs.items()},
+            "code": git_state,
+            "inputs": {
+                str(path): {"sha256": self._sha256(path), "bytes": path.stat().st_size}
+                for path in input_paths
+            },
+            "outputs": {
+                name: {
+                    "path": str(path),
+                    "sha256": self._sha256(path),
+                    "bytes": path.stat().st_size,
+                }
+                for name, path in outputs.items()
+            },
             "known_limitations": [
                 "Yahoo Finance é uma fonte de pesquisa, não point-in-time auditável.",
                 "A lista candidata é congelada ex post e contém survivorship/selection bias.",
@@ -700,6 +850,33 @@ class ExperimentRunner:
         target = directory or self.config.outputs.processed_directory
         target.mkdir(parents=True, exist_ok=True)
         self._write_json(target / "manifest.json", payload)
+
+    @staticmethod
+    def _sha256(path: Path) -> str:
+        return hashlib.sha256(path.read_bytes()).hexdigest()
+
+    @staticmethod
+    def _git_state() -> dict[str, object]:
+        try:
+            commit = subprocess.run(
+                ["git", "rev-parse", "HEAD"],
+                check=True,
+                capture_output=True,
+                text=True,
+            ).stdout.strip()
+            status = subprocess.run(
+                ["git", "status", "--porcelain"],
+                check=True,
+                capture_output=True,
+                text=True,
+            ).stdout.splitlines()
+            return {
+                "commit": commit,
+                "worktree_dirty": bool(status),
+                "changed_paths": status,
+            }
+        except (OSError, subprocess.CalledProcessError):
+            return {"commit": None, "worktree_dirty": None, "changed_paths": []}
 
     @staticmethod
     def _write_json(path: Path, payload: dict[str, Any]) -> None:

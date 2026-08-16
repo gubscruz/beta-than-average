@@ -6,6 +6,7 @@ from pathlib import Path
 from mosaico.config import (
     load_config,
     load_diagnostic_config,
+    load_final_validation_config,
     load_fixed_region_config,
     load_portfolio_experiment_config,
     load_random_leaves_config,
@@ -68,6 +69,16 @@ def build_parser() -> argparse.ArgumentParser:
         type=Path,
         default=Path("configs/E400_420_portfolio_construction.yaml"),
     )
+    final_validation = subparsers.add_parser(
+        "run-final-validation",
+        help="Executa inferência e robustez E500 sem retunar o modelo",
+    )
+    final_validation.add_argument(
+        "--validation-config",
+        type=Path,
+        default=Path("configs/E500_final_validation.yaml"),
+    )
+    final_validation.add_argument("--rebuild-data", action="store_true")
     subparsers.add_parser("run-all", help="Reconstrói dados e executa o benchmark")
     return parser
 
@@ -117,6 +128,19 @@ def main() -> None:
             portfolio_config, args.portfolio_config
         )
         print(metrics.to_string(float_format=lambda value: f"{value:.4f}"))
+        return
+    if args.command == "run-final-validation":
+        validation_config = load_final_validation_config(args.validation_config)
+        runner = ExperimentRunner(
+            validation_config.portfolio.tree_experiment.base,
+            validation_config.portfolio.tree_experiment.base_config_path,
+        )
+        gates = runner.run_final_validation(
+            validation_config,
+            args.validation_config,
+            rebuild_data=args.rebuild_data,
+        )
+        print(gates.to_string(float_format=lambda value: f"{value:.4f}"))
         return
 
     config = load_config(args.config)

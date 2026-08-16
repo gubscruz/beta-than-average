@@ -573,6 +573,10 @@ Uma folha que foi previsível no passado pode perder eficiência. O ICIR precisa
 
 ## 19. Especificação atual recomendada
 
+> **Status empírico após E550:** esta tabela descreve a arquitetura-alvo, não uma carteira
+> validada. No MVP, E400 não zera beta/setor; E410/E420 usam hedge proxy e perderam
+> Sharpe; setor e borrow PIT não existem. A segmentação é sugestiva, não confirmada.
+
 | Componente | Decisão |
 |---|---|
 | Nome | Mosaico de Predizibilidade Condicional |
@@ -595,6 +599,10 @@ Uma folha que foi previsível no passado pode perder eficiência. O ICIR precisa
 ## 20. Formulação final da estratégia
 
 > Uma árvore rasa divide o mercado em regiões economicamente interpretáveis. Um modelo Ridge produz previsões de retorno para os ativos. A capacidade preditiva de cada folha é medida pelo IC e pelo ICIR com shrinkage. O score individual é ajustado pela confiança da folha e utilizado como alpha em um otimizador que considera volatilidade, correlação, concentração, liquidez e custos. O portfólio resultante é long short, neutro a mercado e setor, com validação walk forward integralmente fora da amostra.
+
+Essa é a formulação proposta. Os experimentos E000–E550 implementaram as camadas, mas
+não validaram a última frase: o período foi reutilizado no desenvolvimento, a carteira
+completa não é neutra a setor e a monetização falhou nos portões estatísticos.
 
 ## 21. Versão resumida para apresentação
 

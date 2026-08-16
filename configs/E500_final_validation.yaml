@@ -1,0 +1,26 @@
+experiment:
+  id: E500_final_validation
+  diagnostic_config: E120_ridge_diagnostics.yaml
+  random_leaves_config: E320_random_leaves.yaml
+  portfolio_config: E400_420_portfolio_construction.yaml
+
+validation:
+  # Protocolo congelado antes da primeira execução E500.
+  primary_strategy: e400_equal_weight
+  internal_benchmark: tree_filter
+  newey_west_lags: 3
+  bootstrap_simulations: 10000
+  bootstrap_block_months: 6
+  bootstrap_seed: 5002026
+  confidence_level: 0.95
+  annualization_periods: 12
+
+  # Variantes distintas realmente observadas antes do E500; duplicatas são removidas.
+  expected_trial_count: 12
+
+  # CDI acumulado no mês (% a.m.), Banco Central do Brasil / SGS.
+  cdi_sgs_series: 4391
+  cdi_cache_filename: cdi_sgs_4391.csv
+
+  # Sensibilidade pré-definida a meses extremos.
+  extreme_trim_months: 1

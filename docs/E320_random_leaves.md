@@ -42,6 +42,11 @@ A métrica secundária falhou. A melhora de Sharpe de 0,065 não é distinguíve
 placebo nesta amostra. Portanto, `E320` valida a **segmentação do sinal**, mas não prova
 que o filtro D10–D1 atual seja a melhor forma de monetizá-la.
 
+> **Reclassificação E550:** o p-valor Monte Carlo `0,0390` tem intervalo exato 95%
+> `[0,0270; 0,0518]`. Como o limite superior cruza 5%, a segmentação é tratada no
+> relatório final como sugestiva, não aprovada pelo portão conservador. A decisão abaixo
+> registra a decisão histórica tomada no E320, antes da revisão.
+
 ## Decisão
 
 - A árvore rasa permanece na arquitetura como camada de regiões.

@@ -1,60 +1,59 @@
 # Mosaico de Predizibilidade Condicional
 
-> Rascunho de conteúdo; a diagramação final será feita posteriormente. Visuais conceituais e empíricos estão identificados e possuem proveniência reproduzível.
+> Rascunho de conteúdo; a diagramação final será feita posteriormente. Visuais conceituais e empíricos têm proveniência reproduzível.
 
 ![Identidade do robô Mosaico — ilustração conceitual](assets/mosaico-identidade.svg)
 
-## 1. Conceito e identidade
+## 1. Conceito, ineficiência e identidade
 
-O **Mosaico** testa a hipótese de que um ranking de retornos funciona melhor em regiões específicas do mercado. O nome representa células econômicas simples que, juntas, mostrariam onde confiar na previsão. Um Ridge ordena as ações; o IC de Spearman mede a qualidade desse ranking; ICIR com shrinkage gera confiança entre zero e um; e uma carteira long-short compra o decil superior e vende o inferior. A frase do robô — “predizer onde há evidência e saber quando não há” — também impõe uma regra: complexidade só permanece se superar o baseline.
+O **Mosaico** testa se um ranking de retornos funciona melhor em regiões simples do mercado. O nome representa células econômicas que, juntas, mostrariam onde confiar na previsão. A hipótese ex ante é que menor liquidez e atenção tornam a incorporação de informação mais lenta; momentum e momentum residual capturam continuidade, enquanto volatilidade pode distinguir ambientes em que esse mecanismo muda. Isso é uma explicação proposta, não uma atribuição comprovada pelos resultados.
 
-## 2. Dados e modelagem point-in-time
+Um Ridge ordena as ações; IC de Spearman mede o ranking; ICIR com shrinkage gera confiança entre zero e um; e a carteira compra o decil superior e vende o inferior. A frase do robô — “predizer onde há evidência e saber quando não há” — impõe o portão: complexidade só permanece se superar pesos iguais.
 
-O piloto usa 503 constituintes atuais do S&P 500, preços/volume do `yfinance` entre 2010 e julho de 2026 e 84.638 observações mensais elegíveis. As features são liquidez, volatilidade 63d, momentum 12–1 e momentum residual. A decisão ocorre após o fechamento mensal, a execução na abertura seguinte e o alvo termina na abertura do rebalanceamento posterior.
+## 2. Dados e modelagem causal
 
-O protocolo final separa 60 meses de treino, 11 de seleção do alpha, embargo, 12 de calibração da confiança, novo embargo e 12 de teste. O score nunca usa labels de calibração ou teste. Oito folds produzem 96 meses de teste (mar/2018–fev/2026). Custos são cobrados sobre alterações de pesos; 10 bps por dólar negociado é o caso central.
+O piloto usa 503 constituintes do S&P 500 observados em 2026, preços/volume do `yfinance` entre 2010 e julho de 2026 e 84.469 linhas mensais elegíveis. As features são liquidez, volatilidade 63d, momentum 12–1 e momentum residual. A decisão ocorre no fechamento mensal, a execução na abertura seguinte e o alvo termina na abertura posterior.
+
+O walk-forward separa 60 meses de treino, 11 de seleção de alpha, embargo, 12 de calibração da confiança, novo embargo e 12 de teste. O score nunca usa labels futuros; oito folds geram 96 meses de previsões algoritmicamente fora da amostra (mar/2018–fev/2026). Contudo, esse período foi reutilizado nas decisões de pesquisa posteriores e não é uma confirmação científica intocada. A composição e os setores atuais aplicados retrospectivamente também impedem chamar a base inteira de point-in-time.
 
 ## 3. Backtest e resultados
 
-O primeiro Ridge global indicou sinal; nove ablações não identificaram uma feature ou remoção superior após correção de Holm. Duas das oito regiões fixas tiveram IC positivo ajustado, ambas ligadas a alta volatilidade, mas nenhuma diferiu do IC global. Quando calibrada causalmente, nenhuma estratégia regional aumentou o retorno médio: todos os deltas foram negativos e `p_Holm=1`. A hipótese condicional testada foi, portanto, **rejeitada**; o modelo retido é o Ridge global com pesos iguais.
+O Ridge global indicou sinal. Oito ablações, além do modelo completo, não identificaram contribuição individual superior após Holm. Duas das oito regiões fixas tiveram IC positivo ajustado, ambas com alta volatilidade, mas nenhuma diferiu do IC global. Calibradas causalmente, as quatro carteiras regionais não elevaram o retorno médio (`p_Holm=1`); os intervalos ainda permitem efeitos pequenos. Assim, a camada condicional **não foi validada nas grades e no shrinkage testados**; o Ridge global com pesos iguais foi retido pelo portão operacional.
 
 ![IC das regiões fixas — evidência empírica E200](assets/e200-regional-ic.svg)
 
 | Métrica final, líquido a 10 bps | Ridge global aninhado |
 |---|---:|
-| IC mensal médio | 0,037 |
-| IC HAC, p-valor / IC 95% | 0,007 / [0,010; 0,065] |
-| Retorno anualizado aritmético | 10,7% |
-| Volatilidade anualizada | 9,8% |
-| Sharpe, taxa zero | 1,09 |
-| Drawdown máximo | −9,2% |
-| Turnover mensal | 44,7% |
-| Expected shortfall mensal 5% | −4,5% |
+| IC mensal médio; p-HAC; IC 95% | 0,037; 0,007; [0,010; 0,064] |
+| Retorno / volatilidade anualizados | 10,9% / 9,6% |
+| Sharpe; drawdown máximo | 1,14; −8,5% |
+| Turnover mensal; ES mensal 5% | 50,6%; −4,1% |
 
 ![Comparação das carteiras — evidência empírica E210](assets/e210-performance.svg)
 
-Neutralizar setor e beta com limite de 2% foi inviável em 28 de 96 meses. Manter caixa nesses meses reduziu o Sharpe para 0,67 e o retorno médio em 0,58% ao mês (`p_HAC=0,002`). O otimizador mais complexo foi descartado pelo portão pré-definido.
+Custos usam deriva pós-retorno e são cobrados sobre as ordens efetivas. A neutralidade estrita de setor e beta com limite de 2% foi inviável em 25 de 96 meses. Caixa nesses meses reduziu o Sharpe a 0,78 e o retorno médio em 0,56% ao mês (`p_HAC=0,003`); o otimizador seguinte foi descartado pelo portão congelado.
 
-## 4. Robustez e limites da evidência
+## 4. Robustez e limites
 
-O bootstrap em blocos de seis meses (10.000 amostras) estimou IC 95% do Sharpe em `[0,57; 1,70]` e do retorno anualizado em `[5,3%; 16,6%]`. Em 5.000 permutações transversais, nenhum resultado alcançou o IC observado (`p=0,0002`, com correção finita). O sinal foi positivo nos quatro subperíodos completos de dois anos e permaneceu com Sharpe 1,01 a 25 bps, 0,84 com borrow de 500 bps/ano e 1,13 com rebalanceamento trimestral.
+O bootstrap em blocos de seis meses (10.000 amostras) deu IC 95% de `[0,62; 1,73]` para Sharpe e `[5,7%; 16,8%]` para retorno anualizado. A permutação transversal simplificada produziu `p=0,0002`, mas destrói dependência temporal; um teste mais conservador com todos os 95 deslocamentos circulares deu `p=0,0521`. Quatro blocos de calendário até 2025 foram positivos: o primeiro tem 22 meses e três têm 24.
 
-![Sensibilidade a custos e borrow — evidência empírica E500](assets/e500-robustness.svg)
+![Sensibilidade a tarifas uniformes — evidência empírica E500](assets/e500-robustness.svg)
 
-A evidência não é conclusiva. Após 16 tentativas assumidas, a probabilidade do Deflated Sharpe é 91,3%, abaixo de 95%. Apenas Industrials apresenta IC setorial positivo após Holm. O baseline é neutro financeiramente, mas tem beta médio 0,19 e exposição setorial absoluta média máxima de 10,0%. Sobretudo, aplicar constituintes atuais ao passado cria **survivorship bias**; resampling não corrige esse problema. O Yahoo também não garante histórico point-in-time, e borrow/short availability são apenas sensibilidades paramétricas.
+O Sharpe fica em 1,05 a 25 bps, 0,88 com borrow uniforme de 500 bps/ano e 1,16 no rebalanceamento trimestral com deriva. São tarifas hipotéticas: capacidade, impacto, spread por ativo, locate e hard-to-borrow não foram estimados. Com 16 trilhas correlacionadas inventariadas, o Deflated Sharpe é 94,0%, abaixo de 95% e sensível à contagem (97,1% para 8; 79,6% para 100).
+
+A origem do retorno permanece não identificada. Apenas Industrials tem IC setorial positivo após Holm; o IC é significativo somente na metade menos líquida. O beta de rebalanceamento varia de −0,39 a 0,60 (média 0,20), e a exposição setorial absoluta chega a 22,4%. Universo estático, setores atuais retrospectivos, ausência de delistados e limitações do Yahoo criam survivorship/look-ahead que resampling não corrige.
 
 ## 5. Conclusão e uso de IA generativa
 
-Há evidência exploratória de que quatro sinais simples de preço/volume produzem ranking global fora da amostra. Não há evidência de que as grades, o shrinkage ou o controle de risco testados melhorem esse baseline. Assim, o principal resultado do Mosaico é negativo e útil: a previsibilidade condicional proposta não foi validada, e o Ridge global simples permanece como referência de pesquisa — não como estratégia pronta para capital real. Uma conclusão final exigiria universo histórico sem sobrevivência, delistados e borrow observável.
+Há evidência exploratória de ranking global por um Ridge construído com quatro variáveis; não há confirmação independente nem atribuição fatorial. As regiões, o shrinkage e o controle estrito testados não melhoraram o retorno médio. O resultado central do Mosaico é, portanto, negativo e útil: a previsibilidade condicional proposta não foi validada, enquanto o baseline permanece referência de pesquisa — não estratégia pronta para capital real. Evidência final exigiria universo e setores históricos, delistings, fatores, borrow observável e dados futuros pré-registrados.
 
-A IA ajudou a estruturar hipóteses falsificáveis, implementar testes temporais, gerar código e visuais e registrar hashes. Todas as saídas foram verificadas por 49 testes, lint, recomputações e reconstrução byte a byte. Erros concretos foram corrigidos antes de aceitar resultados: arquivo de carteira ausente, pareamento incorreto de datas, merge setorial duplicado e solver lento em problemas inviáveis. IA acelerou o trabalho, mas não substituiu dados point-in-time, inferência ou review adversarial.
+A IA estruturou hipóteses, implementou testes, gerou visuais e auxiliou a redação. O processo passou por 56 testes, lint, recomputações e três revisores de contexto limpo. O review encontrou `adjusted close` implementado incorretamente na elegibilidade e turnover sem deriva; ambos foram corrigidos, E100–E500 reexecutados e o painel mais sete artefatos E210 reconstruídos byte a byte. A IA acelerou o trabalho, mas não substituiu dados point-in-time, julgamento estatístico ou revisão adversarial.
 
 ### Proveniência
 
 | Evidência | Fonte |
 |---|---|
 | Dados e protocolo | `configs/E000_data_snapshot.toml`, `configs/E000_contract.toml` |
-| Ridge e ablações | `configs/E100_result_snapshot.toml`, `configs/E110_result_snapshot.toml` |
-| Regiões e confiança | `configs/E200_result_snapshot.toml`, `configs/E210_result_snapshot.toml` |
-| Risco e validação | `configs/E410_result_snapshot.toml`, `configs/E500_result_snapshot.toml` |
+| Experimentos e tentativas | `configs/experiment_registry.toml`, `configs/*_result_snapshot.toml` |
+| Review e respostas | `docs/review/E550/` |
 | Visuais | `docs/assets/report-figures.manifest.json` |

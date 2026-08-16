@@ -1,5 +1,7 @@
 # E550 — Pacote de contexto para review adversarial
 
+> Este arquivo registra o contexto entregue aos revisores no início do round. Resultados pós-correção e respostas estão em `sintese-e-respostas.md`; não reinterpretar este pacote como estado final.
+
 ## Mandato
 
 Realizar revisão independente e somente leitura. Não alterar arquivos, não propor narrativa promocional e não assumir que a tese está correta. Todo achado deve citar arquivo, linha, configuração, artefato ou cálculo reproduzível.

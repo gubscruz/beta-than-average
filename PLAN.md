@@ -20,13 +20,13 @@ O desenvolvimento será orientado ao relatório: cada etapa deve produzir uma de
 - [x] Mercado, fonte, universo, horizonte e custos definidos para o piloto exploratório.
 - [x] Infraestrutura inicial e painel mensal de modelagem implementados.
 - [x] Primeiro benchmark executado.
-- [x] Hipótese de previsibilidade condicional testada e rejeitada para as grades especificadas.
-- [x] Rascunho do relatório redigido com resultados reproduzíveis; revisão adversarial pendente.
+- [x] Hipótese de previsibilidade condicional testada e não validada para as grades especificadas.
+- [x] Relatório consolidado com resultados reproduzíveis e revisão adversarial concluída.
 
 ## 3. Princípios de execução
 
 - Começar pelo menor experimento capaz de rejeitar a tese.
-- Preservar causalidade point-in-time em todas as etapas.
+- Preservar causalidade dos timestamps em todas as etapas e declarar componentes retrospectivos.
 - Separar sinal, regiões, confiança, risco, custos e construção da carteira.
 - Usar o long-short com pesos iguais como benchmark principal.
 - Adicionar árvore e otimização somente após validar as camadas anteriores.
@@ -78,7 +78,7 @@ Critério de aceite: para qualquer linha ativo-data, deve ser possível explicar
 
 ### Fase 1 — Estrutura e dados
 
-Objetivo: construir uma base point-in-time testável.
+Objetivo: construir uma base causalmente alinhada e tornar explícitas as limitações point-in-time.
 
 - [x] Criar estrutura mínima de `src/`, `tests/`, `configs/`, `data/` e `reports/`.
 - [x] Configurar ambiente e dependências reproduzíveis.
@@ -188,7 +188,7 @@ Objetivo: testar se a monetização sofisticada acrescenta valor ao sinal valida
 - [x] Não implementar covariância com shrinkage após rejeição da camada condicional e do controle estrito.
 - [x] Implementar limites de exposição bruta, ativo e setor no E410.
 - [x] Implementar neutralidade financeira, de mercado e setorial no E410.
-- [x] Registrar 28 meses inviáveis sem relaxar restrições silenciosamente.
+- [x] Registrar 25 meses inviáveis após a correção E550, sem relaxar restrições silenciosamente.
 - [x] Não implementar E420: E410 reduziu significativamente o retorno e falhou seu portão.
 - [x] Comparar pesos iguais e risco simples sob os mesmos custos.
 - [x] Não explorar lambda/gamma ou limites após observar a inviabilidade da especificação congelada.
@@ -214,8 +214,8 @@ Objetivo: estimar a força e os limites da evidência.
 
 - [x] Executar Newey-West sobre a série temporal de ICs.
 - [x] Executar bootstrap em blocos para métricas do portfólio.
-- [x] Executar permutação de scores preservando cada cross section temporal.
-- [x] Calcular Deflated Sharpe Ratio considerando as variantes testadas.
+- [x] Executar permutação transversal simplificada e teste conservador com deslocamentos circulares que preservam dependência temporal.
+- [x] Calcular Deflated Sharpe Ratio com inventário e sensibilidade ao número assumido de tentativas.
 - [x] Avaliar subperíodos, setores, liquidez e regimes de volatilidade; tamanho foi omitido sem market cap point-in-time.
 - [x] Avaliar sensibilidade a custos, borrow e frequência de rebalanceamento.
 - [x] Consolidar todos os experimentos tentados, inclusive resultados negativos.
@@ -241,18 +241,18 @@ O round terá, no mínimo, três revisões independentes e somente leitura:
 
 O agente principal não deve antecipar suas próprias conclusões nos prompts. Depois das revisões independentes, ele consolida achados duplicados, preserva discordâncias relevantes e coordena correções. Os subagentes não alteram código, resultados ou documentação durante o review.
 
-- [ ] Auditar causalidade, alinhamento temporal, universo, defasagens e possíveis canais de vazamento.
-- [ ] Verificar independência entre treino, calibração da confiança e teste.
-- [ ] Auditar múltiplos testes, graus de liberdade, seleção de variantes e uso correto do Deflated Sharpe Ratio.
-- [ ] Questionar tamanho amostral, dependência temporal/cross-sectional, erros-padrão e poder estatístico.
-- [ ] Tentar explicar o resultado por fatores, setores, tamanho, liquidez, concentração ou períodos isolados.
-- [ ] Estressar custos, slippage, borrow, turnover, capacidade e disponibilidade de shorts.
-- [ ] Procurar sensibilidade excessiva a janelas, hiperparâmetros, filtros, seeds e exclusão de observações.
-- [ ] Reproduzir uma amostra dos resultados a partir das configurações, sem depender de estado local oculto.
-- [ ] Confrontar cada afirmação do relatório com o artefato empírico que a sustenta.
-- [ ] Arquivar os prompts, pacotes de contexto e respostas dos subagentes para tornar o review auditável.
-- [ ] Registrar achados como bloqueantes, materiais ou menores, com evidência e ação recomendada.
-- [ ] Responder a todos os achados: corrigir, testar novamente, limitar a conclusão ou justificar a não adoção.
+- [x] Auditar causalidade, alinhamento temporal, universo, defasagens e possíveis canais de vazamento.
+- [x] Verificar independência entre treino, calibração da confiança e teste.
+- [x] Auditar múltiplos testes, graus de liberdade, seleção de variantes e uso correto do Deflated Sharpe Ratio.
+- [x] Questionar tamanho amostral, dependência temporal/cross-sectional, erros-padrão e poder estatístico.
+- [x] Tentar explicar o resultado por fatores, setores, tamanho, liquidez, concentração ou períodos isolados.
+- [x] Estressar custos, slippage, borrow, turnover, capacidade e disponibilidade de shorts.
+- [x] Procurar sensibilidade excessiva a janelas, hiperparâmetros, filtros, seeds e exclusão de observações.
+- [x] Reproduzir uma amostra dos resultados a partir das configurações, sem depender de estado local oculto.
+- [x] Confrontar cada afirmação do relatório com o artefato empírico que a sustenta.
+- [x] Arquivar os prompts, pacotes de contexto e respostas dos subagentes para tornar o review auditável.
+- [x] Registrar achados como bloqueantes, materiais ou menores, com evidência e ação recomendada.
+- [x] Responder a todos os achados: corrigir, testar novamente, limitar a conclusão ou justificar a não adoção.
 
 Experimento/revisão principal: `E550_adversarial_review`.
 
@@ -277,13 +277,13 @@ Critério de aceite: nenhum achado bloqueante aberto; achados materiais corrigid
 | 5 | `E300_shallow_tree` | Uma árvore encontra regiões melhores ou mais compactas? |
 | 6 | `E310_leaf_icir` | Estabilidade por folha agrega valor? |
 | 7 | `E320_random_leaves` | A estrutura econômica supera o acaso? |
-| 8 | `E400_equal_weight_costed` | O benchmark sobrevive a custos realistas? |
+| 8 | `E400_equal_weight_costed` | O benchmark mantém desempenho sob tarifas uniformes hipotéticas? |
 | 9 | `E410_risk_controlled` | Controle simples de risco melhora a carteira? |
 | 10 | `E420_optimized` | A otimização agrega valor incremental? |
 | 11 | `E500_final_validation` | O resultado é robusto e reproduzível? |
 | 12 | `E550_adversarial_review` | Revisores independentes conseguem invalidar o método, o resultado ou a narrativa? |
 
-Status: E000, E100, E110, E200, E210, E410 e E500 foram concluídos. E300–E320 e E420 foram encerrados sem execução pelos portões negativos anteriores; E400 está coberto pelos benchmarks de pesos iguais e custos de E100/E210. E550 permanece pendente.
+Status: E000, E100, E110, E200, E210, E410, E500 e E550 foram concluídos. E300–E320 e E420 foram encerrados sem execução pelos portões negativos anteriores; E400 está coberto pelos benchmarks de pesos iguais e custos de E100/E210. O resultado permanece exploratório pelas pendências de dados listadas na Fase 1.
 
 ## 7. Registro de cada experimento
 
@@ -386,9 +386,9 @@ Fonte de evidência: registro consolidado, testes negativos, `E550_adversarial_r
 - [x] Priorizar resultados líquidos e comparações incrementais.
 - [x] Dedicar espaço explícito a limitações e resultados negativos relevantes.
 - [x] Confirmar anonimato, português, cobertura dos sete critérios e ausência de dependência de links ou materiais externos.
-- [ ] Tratar um texto muito acima de 750 palavras como sinal de que a síntese precisa ser revista, não como limite formal.
+- [x] Revisar a extensão do texto; o rascunho consolidado tem cerca de 900 palavras antes da diagramação, sem limite formal de palavras.
 - [x] Revisar consistência entre texto, tabelas, configurações e artefatos antes do review adversarial.
-- [ ] Fazer a síntese final apenas quando `E500_final_validation` e `E550_adversarial_review` estiverem concluídos.
+- [x] Fazer a síntese final apenas quando `E500_final_validation` e `E550_adversarial_review` estiverem concluídos.
 
 ## 10. Registro do uso de IA generativa
 
@@ -411,12 +411,12 @@ O relatório deve usar poucos exemplos concretos e verificáveis, incluindo pelo
 O projeto estará pronto para o relatório quando:
 
 - [x] o pipeline retido for reconstruído por configuração;
-- [x] todos os dados e transformações respeitarem o tempo da decisão;
+- [x] features, labels e folds respeitarem o tempo da decisão; universo e setores retrospectivos estão declarados como limitação material;
 - [x] o benchmark de pesos iguais estiver documentado;
 - [x] cada camada executada tiver uma ablação comparável e ramificações rejeitadas estiverem registradas;
 - [x] custos e exposições forem reportados de forma consistente;
 - [x] a robustez estatística e econômica tiver sido avaliada;
-- [ ] pelo menos um review adversarial tiver sido concluído e não houver achados bloqueantes abertos;
+- [x] pelo menos um review adversarial tiver sido concluído e não houver achados bloqueantes abertos;
 - [x] resultados negativos e limitações estiverem registrados;
 - [x] cada afirmação empírica do relatório apontar para um experimento;
 - [x] o uso de IA estiver documentado com exemplos e validação humana;
@@ -424,4 +424,4 @@ O projeto estará pronto para o relatório quando:
 
 ## 12. Próxima ação
 
-Executar o **E550 adversarial review** com três subagentes read-only iniciados sem histórico, resolver achados e repetir E500 se alguma correção material alterar o pipeline ou a conclusão.
+O plano de implementação e relatório está concluído para uma entrega **exploratória**. O próximo ciclo empírico deve começar por universo/setores históricos e pré-registro de uma janela futura; a diagramação final de `docs/Relatório Final.md` fica com o responsável pelo projeto, conforme combinado.

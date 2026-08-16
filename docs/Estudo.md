@@ -1,6 +1,6 @@
 # Mosaico de Predizibilidade Condicional
 
-> **Status:** este documento é a especificação conceitual, não o relatório final. Tabelas numéricas deste arquivo continuam ilustrativas; resultados empíricos reproduzidos são registrados nas configurações `*_result_snapshot.toml` e sintetizados em `docs/Relatório Final.md`. Até E500, o Ridge global mostrou sinal exploratório, mas regiões fixas e confiança não melhoraram seu retorno; árvore e otimização condicional foram descartadas pelos portões definidos antes dos testes.
+> **Status:** este documento preserva a especificação conceitual original, não descreve o modelo empiricamente retido nem é o relatório final. Tabelas numéricas são ilustrativas; resultados estão em `*_result_snapshot.toml` e `docs/Relatório Final.md`. Após E550, o Ridge global mantém sinal exploratório, mas regiões fixas e confiança não melhoraram seu retorno; árvore e otimização foram descartadas pelos portões. Universo e setores de 2026 aplicados ao passado não são point-in-time.
 
 ## 1. Tese central
 
@@ -229,7 +229,7 @@ c_f
 \right)
 $$
 
-Exemplo:
+Exemplo conceitual (não corresponde à amostra confirmatória do piloto, que foi reutilizada durante a pesquisa):
 
 | Folha | ICIR ajustado | Confiança |
 |---|---:|---:|
@@ -571,7 +571,7 @@ O otimizador pode melhorar artificialmente o backtest se houver muitos parâmetr
 
 Uma folha que foi previsível no passado pode perder eficiência. O ICIR precisa ser atualizado apenas com dados anteriores à decisão.
 
-## 19. Especificação atual recomendada
+## 19. Especificação conceitual original — não retida
 
 | Componente | Decisão |
 |---|---|
@@ -592,10 +592,12 @@ Uma folha que foi previsível no passado pode perder eficiência. O ICIR precisa
 | Validação | Walk forward com treino, validação e teste separados |
 | Testes principais | Newey West, bootstrap, permutação e DSR |
 
-## 20. Formulação final da estratégia
+No estudo executado, o modelo retido é apenas o Ridge global com long/short de pesos iguais. Árvore, confiança por folha, covariância e otimizador permanecem propostas rejeitadas ou não executadas, não características da estratégia validada.
 
-> Uma árvore rasa divide o mercado em regiões economicamente interpretáveis. Um modelo Ridge produz previsões de retorno para os ativos. A capacidade preditiva de cada folha é medida pelo IC e pelo ICIR com shrinkage. O score individual é ajustado pela confiança da folha e utilizado como alpha em um otimizador que considera volatilidade, correlação, concentração, liquidez e custos. O portfólio resultante é long short, neutro a mercado e setor, com validação walk forward integralmente fora da amostra.
+## 20. Formulação da hipótese original — não resultado final
 
-## 21. Versão resumida para apresentação
+> A hipótese original propunha uma árvore rasa, ICIR com shrinkage e um otimizador. Os testes não validaram ganho de retorno pela camada condicional, e o controle estrito de risco foi inferior. O resultado disponível é um Ridge global de pesos iguais, algoritmicamente fora da amostra nos folds, porém sem confirmação de pesquisa independente e com universo/setores retrospectivos.
 
-A estratégia parte da ideia de que o mercado não é igualmente previsível em todas as regiões. Usamos uma árvore rasa para separar ativos em grupos interpretáveis e identificar onde a previsão historicamente funciona melhor. Dentro dessas regiões, um modelo Ridge gera um score de retorno esperado. A confiança nesse score é ajustada pelo ICIR da folha com shrinkage, evitando excesso de confiança em grupos pequenos ou instáveis. Por fim, um otimizador transforma o alpha ajustado em uma carteira long short, controlando risco, correlação, concentração, liquidez e custos. A validação é feita com walk forward, testes de robustez, benchmarks simples e controle de data mining.
+## 21. Versão resumida coerente com a evidência
+
+O Mosaico testou se o mercado é previsível de modo diferente entre regiões. Um Ridge global mostrou ranking exploratório; duas regiões tiveram IC positivo, mas nenhuma diferiu do global e usar confiança regional não aumentou o retorno médio. A neutralidade estrita também piorou a carteira. Assim, a contribuição é tanto o baseline simples quanto o resultado negativo: a arquitetura condicional proposta não foi validada. Survivorship bias, teste temporal limítrofe, capacidade não estimada e ausência de confirmação futura impedem uso como estratégia final.

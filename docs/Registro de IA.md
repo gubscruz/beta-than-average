@@ -57,7 +57,7 @@ Este documento registra contribuições relevantes de IA ao projeto. Ele não su
 - **Tarefa:** transformar o snapshot diário em features e labels mensais prontos para o benchmark Ridge.
 - **Contribuição:** ajuste de abertura por fator verificável, calendário SPY, liquidez, volatilidade, momentum, momentum residual, regras de elegibilidade e alvo executável na abertura seguinte.
 - **Validação:** testes de truncamento, ação corporativa sintética, ordem observação–execução–label, média zero do alvo e independência entre elegibilidade e disponibilidade futura; 25 testes totais aprovados.
-- **Decisão:** aceita e externalizada em `configs/features_v0.toml`. O painel resultou em 84.638 linhas utilizáveis, de 380 a 500 ativos por data.
+- **Decisão:** aceita e externalizada em `configs/features_v0.toml`. A execução inicial produziu 84.638 linhas; o review E550 encontrou uso incorreto de `close` na elegibilidade e a correção reduziu o total para 84.469.
 - **Valor agregado:** separação explícita entre decisão tomada com dados passados e label conhecido apenas no futuro, reduzindo uma fonte comum de viés de seleção.
 - **Limitação:** beta e momentum usam sessões observadas por ativo; ausências raras podem alterar levemente o horizonte efetivo. O universo estático continua sendo a principal limitação da v0.
 
@@ -73,7 +73,7 @@ Este documento registra contribuições relevantes de IA ao projeto. Ele não su
 ### 2026-08-16 — Ablações, regiões e confiança causal
 
 - **Tarefa:** tentar falsificar o Ridge e a hipótese de previsibilidade condicional sem selecionar variantes pelo teste.
-- **Contribuição:** nove ablações, duas grades fixas, correção de Holm e protocolo com treino, seleção, calibração e teste independentes.
+- **Contribuição:** oito ablações mais o modelo completo, duas grades fixas, correção de Holm e protocolo com treino, seleção, calibração e teste independentes.
 - **Validação:** configurações congeladas antes de cada execução; igualdade exata entre a reprodução do baseline E110 e E100; atualização da confiança somente após disponibilidade do label.
 - **Decisão:** manter o Ridge global e rejeitar as grades/confiança testadas, pois nenhuma elevou o retorno médio.
 - **Valor agregado:** impediu que Sharpe maior por meses em caixa fosse narrado como alpha condicional.
@@ -84,6 +84,15 @@ Este documento registra contribuições relevantes de IA ao projeto. Ele não su
 - **Tarefa:** testar neutralidade estrita, inferência temporal, resampling, data mining e sensibilidades econômicas.
 - **Contribuição:** carteira neutra a setor/beta, Newey-West, bootstrap em blocos, permutação, Deflated Sharpe, subperíodos, setores, liquidez, regimes, custos, borrow e frequência.
 - **Validação:** 49 testes e lint aprovados; painel e sete artefatos E210 reconstruídos byte a byte em diretório temporário; visuais SVG determinísticos ligados a hashes.
-- **Decisão:** rejeitar a carteira estrita e reter o Ridge global apenas como evidência exploratória. O Deflated Sharpe de 91,3% e o survivorship bias limitam a conclusão.
+- **Decisão:** rejeitar a carteira estrita e reter o Ridge global apenas como evidência exploratória. A execução original tinha DSR de 91,3%; após as correções E550, ficou em 94,0% sob 16 trilhas, ainda abaixo de 95% e sensível à contagem.
 - **Valor agregado:** a análise preservou resultados negativos e transformou limitações em critérios explícitos de conclusão.
 - **Limitação:** três falhas de implementação foram encontradas antes da aceitação — datas deslocadas com `zip(strict=True)`, setor duplicado em merge e solver excessivamente lento em meses inviáveis — e corrigidas com testes de regressão.
+
+### 2026-08-16 — Review adversarial E550 e correções materiais
+
+- **Tarefa:** tentar refutar metodologia, estatística, portfólio e narrativa com contexto limpo.
+- **Contribuição:** três subagentes read-only identificaram permutação estreita, contagem discricionária do DSR, reutilização da amostra, turnover sem deriva, divergência `close`/`adjusted close`, capacidade não estimada e atribuição fatorial ausente.
+- **Validação:** elegibilidade corrigida em 169 linhas; simulador passou a carregar pesos pós-retorno e pós-custo; E100–E500 foram reexecutados; 56 testes e lint passaram; painel e sete artefatos E210 foram reconstruídos byte a byte em diretório temporário, com log persistido.
+- **Decisão:** aceitar o baseline somente como evidência exploratória; substituir “rejeitada” por “não validada nas grades testadas”; publicar `p=0,0521` do deslocamento circular e sensibilidade do DSR.
+- **Valor agregado:** o review encontrou falhas que testes funcionais anteriores não cobriam e impediu que sensibilidades paramétricas fossem narradas como executabilidade.
+- **Limitação:** subagentes trabalharam com os mesmos dados e código; não criam universo histórico, custos observáveis ou amostra confirmatória futura.

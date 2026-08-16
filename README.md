@@ -2,18 +2,18 @@
 
 Pesquisa de uma estratégia quantitativa *cross-sectional long-short* baseada na hipótese de que a previsibilidade dos retornos não é homogênea no mercado. Em vez de aplicar a mesma convicção a todo o universo, a proposta identifica regiões interpretáveis, mede onde o ranking de retornos funciona de forma estável e dimensiona as posições de acordo com essa evidência.
 
-> **Estado atual:** a validação E500 foi concluída. O Ridge global aninhado apresentou IC médio 0,037 (`p_HAC=0,007`) e Sharpe líquido 1,09 em 96 meses, mas a probabilidade do Deflated Sharpe foi 91,3% após 16 tentativas. Regiões fixas, confiança condicional e controle estrito de risco não melhoraram o retorno e foram rejeitados pelos portões do plano. Toda evidência continua exploratória devido ao universo estático com survivorship bias; o review adversarial E550 é a etapa pendente.
+> **Estado atual:** E500 e o review adversarial E550 foram concluídos. Após corrigir preço ajustado na elegibilidade e deriva da carteira, o Ridge global aninhado tem IC médio 0,037 (`p_HAC=0,007`) e Sharpe líquido 1,14 em 96 meses. O teste temporal por deslocamentos circulares é limítrofe (`p=0,052`), o DSR é 94,0% sob 16 trilhas inventariadas e a camada condicional não melhorou o retorno. A evidência permanece exploratória por reutilização da amostra, universo estático e survivorship bias.
 
-## Hipótese e arquitetura
+## Hipótese e arquitetura proposta
 
-A estratégia separa três problemas:
+A hipótese original separa três problemas. O resultado empírico retido é apenas o Ridge global com pesos iguais; árvore, confiança e otimização abaixo descrevem o desenho que foi testado ou condicionado a portões:
 
 1. **Onde prever:** uma árvore rasa divide o universo em folhas economicamente interpretáveis.
 2. **O que prever:** uma regressão Ridge produz um ranking de retorno esperado dentro do universo elegível.
 3. **Como monetizar:** a qualidade histórica fora da amostra de cada folha ajusta o alpha, que é convertido em uma carteira neutra e controlada por risco.
 
 ```text
-Dados point-in-time
+Timestamps causais; universo piloto retrospectivo
 → features conhecidas na decisão
 → árvore rasa de regiões
 → score Ridge
@@ -42,21 +42,21 @@ $$
 
 sujeita a limites de exposição bruta, concentração, liquidez, turnover e neutralidade financeira, de mercado e setorial.
 
-## Decisões de pesquisa atuais
+## Decisões de pesquisa e resultado atual
 
 | Componente | Especificação inicial |
 |---|---|
 | Tipo | *Cross-sectional long-short* |
-| Árvore | Rasa, profundidade máxima 2 ou 3 |
-| Função da árvore | Formar regiões de previsibilidade, não prever diretamente o retorno |
-| Modelo preditivo | Uma regressão Ridge para as folhas elegíveis |
+| Regiões | Duas grades fixas testadas; árvore não executada após portão negativo |
+| Função proposta | Formar regiões de previsibilidade, não prever diretamente o retorno |
+| Modelo retido | Ridge global aninhado com pesos iguais |
 | Score | Retorno previsto padronizado transversalmente |
 | Qualidade por folha | IC de Spearman por período |
 | Confiança | ICIR com shrinkage, piso de volatilidade e limite entre 0 e 1 |
 | Benchmark principal | Long no decil superior e short no inferior, com pesos iguais |
-| Carteira principal | Mesma seleção, com pesos otimizados |
-| Risco | Covariância com shrinkage; modelo fatorial é uma extensão possível |
-| Rebalanceamento inicial | Mensal, sujeito a validação |
+| Carteira principal | Long D10, short D1, pesos iguais; otimização descartada pelo portão |
+| Risco | Controle estrito testado e rejeitado; atribuição fatorial ainda pendente |
+| Rebalanceamento | Mensal; trimestral é apenas sensibilidade |
 | Validação | Walk-forward com treino, validação e teste temporalmente separados |
 | Mercado piloto | Ações listadas nos EUA |
 | Dados piloto | `yfinance` 1.6.0, preço/volume e ações corporativas |
@@ -78,13 +78,13 @@ O uso do universo atual introduz survivorship bias e o `yfinance` não oferece g
 | Observação | Fechamento da última sessão mensal do calendário SPY |
 | Execução | Abertura ajustada da sessão seguinte |
 | Alvo | Retorno total até a abertura do rebalanceamento seguinte, menos média cross-sectional |
-| Elegibilidade | 252 sessões, preço ≥ US$ 5 e dollar volume mediano ≥ US$ 10 milhões |
+| Elegibilidade | 252 sessões, `adjusted close` ≥ US$ 5 e dollar volume mediano ≥ US$ 10 milhões |
 
 Os parâmetros exatos estão em `configs/features_v0.toml`. Elegibilidade é calculada apenas com informação disponível na decisão; disponibilidade posterior do label é registrada separadamente.
 
-## Comparações obrigatórias
+## Comparações e portões
 
-O modelo completo só será considerado útil se superar alternativas mais simples após custos:
+A arquitetura proposta só seria considerada útil se superasse alternativas mais simples após custos. Os portões encerraram árvore e otimização depois que as camadas anteriores falharam:
 
 | Variante | Pergunta respondida |
 |---|---|
@@ -96,13 +96,13 @@ O modelo completo só será considerado útil se superar alternativas mais simpl
 | ICIR com shrinkage | O modelo completo melhora o benchmark? |
 | Folhas aleatórias | As regiões econômicas são melhores que divisões arbitrárias? |
 
-A comparação central é **modelo completo versus pesos iguais nas folhas previsíveis**. A otimização não deve esconder a qualidade — ou a ausência de qualidade — do sinal.
+A comparação central proposta era **modelo completo versus pesos iguais nas folhas previsíveis**. Como a confiança regional não melhorou o retorno, o portão encerrou árvore e otimização antes dessa comparação final.
 
-## Validação mínima
+## Validação e lacunas
 
 Toda avaliação deve preservar a ordem temporal. A árvore, o Ridge, as transformações, o ICIR, a matriz de risco, os custos e os parâmetros da carteira devem ser ajustados apenas com informação disponível na data da decisão.
 
-A primeira evidência empírica deve incluir:
+A evidência executada inclui as métricas abaixo; fatores, tamanho, capacidade e custos observáveis permanecem lacunas explícitas:
 
 - IC de Spearman por período e por folha, IC médio, ICIR e *hit rate*;
 - retorno e Sharpe brutos e líquidos, drawdown, expected shortfall e turnover;
@@ -110,7 +110,7 @@ A primeira evidência empírica deve incluir:
 - comparação com todos os benchmarks relevantes;
 - estabilidade por subperíodo, liquidez, tamanho, setor e regime de volatilidade;
 - Newey-West para a série de ICs, bootstrap em blocos, permutação e Deflated Sharpe Ratio;
-- ablação separada de árvore, confiança, risco, custos e otimização.
+- ablação das camadas executadas e registro explícito de árvore/otimização não executadas pelos portões.
 
 ## Documentação
 
@@ -122,6 +122,8 @@ A primeira evidência empírica deve incluir:
 | [`docs/Relatório Final.md`](docs/Relatório%20Final.md) | Rascunho consolidado do conteúdo do relatório final |
 | [`docs/Registro de IA.md`](docs/Registro%20de%20IA.md) | Registro auditável do uso de IA durante pesquisa, implementação e redação |
 | [`configs/E500_result_snapshot.toml`](configs/E500_result_snapshot.toml) | Validação estatística, robustez, limitações e hashes finais |
+| [`configs/experiment_registry.toml`](configs/experiment_registry.toml) | Registro de todas as etapas executadas, cobertas ou puladas por portão |
+| [`docs/review/E550/`](docs/review/E550/) | Pareceres adversariais, respostas e reprodução pós-correção |
 | [`docs/assets/report-figures.manifest.json`](docs/assets/report-figures.manifest.json) | Proveniência dos visuais conceituais e empíricos |
 | [`AGENTS.md`](AGENTS.md) | Regras de trabalho e qualidade para colaboradores e agentes |
 | [`CLAUDE.md`](CLAUDE.md) | Symlink para `AGENTS.md`; edite sempre `AGENTS.md`, nunca o link |
@@ -141,15 +143,16 @@ O relatório também precisa:
 - priorizar síntese; muito mais de 750 palavras é um sinal de excesso;
 - omitir nomes, equipe, universidade, logotipos e qualquer elemento identificável.
 
-## Próximos passos
+## Próximos passos de maior valor
 
-1. Executar o review adversarial E550 com três subagentes de contexto limpo.
-2. Corrigir achados bloqueantes ou materiais e repetir E500 se necessário.
-3. Consolidar a conclusão e entregar o conteúdo para diagramação final.
+1. Substituir composição e setores retrospectivos por universo histórico com delistados.
+2. Pré-registrar a especificação e aguardar dados futuros realmente intocados.
+3. Obter custos/borrow observáveis e estimar capacidade e exposição a fatores.
+4. Diagramar `docs/Relatório Final.md` no formato final; o conteúdo e E550 já estão consolidados.
 
-## Estrutura prevista
+## Estrutura
 
-Os diretórios abaixo representam a arquitetura pretendida e devem ser criados conforme a implementação avançar:
+Os diretórios principais do repositório são:
 
 ```text
 .
@@ -158,22 +161,22 @@ Os diretórios abaixo representam a arquitetura pretendida e devem ser criados c
 ├── docs/
 ├── data/                 # não versionar dados brutos ou proprietários
 ├── configs/              # configurações reproduzíveis de experimentos
-├── notebooks/            # exploração; lógica final deve migrar para src/
-├── reports/              # artefatos pequenos e selecionados
-├── src/
-│   ├── data/
-│   ├── features/
-│   ├── models/
-│   ├── portfolio/
-│   ├── backtest/
-│   ├── validation/
-│   └── visualization/
+├── reports/              # artefatos locais e manifestos de execução
+├── src/beta_than_average/
+│   ├── data/             # ingestão, qualidade e snapshots
+│   ├── experiments/      # executores E100–E500
+│   ├── features/         # painel mensal causal
+│   ├── models/           # Ridge e walk-forward
+│   ├── portfolio/        # pesos iguais, custos e risco
+│   ├── regions/          # grades e confiança
+│   ├── validation/       # inferência e robustez
+│   └── visualization/    # visuais determinísticos
 └── tests/
 ```
 
 ## Reprodutibilidade
 
-Cada experimento deverá registrar versões de dados, universo, calendário, horizonte do alvo, defasagens, períodos de treino/validação/teste, features, transformações, hiperparâmetros, custos, restrições, seed, variantes comparadas e métricas. Até que essa trilha exista e o backtest seja executado, qualquer afirmação de desempenho deve ser tratada como hipótese.
+Cada experimento registra versões de dados, universo, calendário, horizonte do alvo, defasagens, períodos, features, hiperparâmetros, custos, restrições, seed, variantes e métricas. O registro consolidado está em `configs/experiment_registry.toml`; desempenho continua sendo evidência exploratória, não promessa de execução.
 
 ### Ambiente de desenvolvimento
 

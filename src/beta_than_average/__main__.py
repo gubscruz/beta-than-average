@@ -27,6 +27,7 @@ from beta_than_average.features.monthly import (
     build_monthly_panel_file,
     load_monthly_feature_config,
 )
+from beta_than_average.visualization.report import generate_report_figures
 
 
 def main() -> int:
@@ -99,6 +100,10 @@ def main() -> int:
     e500_parser.add_argument("--config", type=Path, required=True)
     e500_parser.add_argument("--output-dir", type=Path, required=True)
     e500_parser.add_argument("--overwrite", action="store_true")
+
+    figures_parser = subparsers.add_parser("build-report-figures")
+    figures_parser.add_argument("--output-dir", type=Path, required=True)
+    figures_parser.add_argument("--overwrite", action="store_true")
     args = parser.parse_args()
 
     if args.command == "check-contract":
@@ -144,6 +149,8 @@ def main() -> int:
         )
     if args.command == "run-e500":
         return _run_e500(args.config, args.output_dir, args.overwrite)
+    if args.command == "build-report-figures":
+        return _build_report_figures(args.output_dir, args.overwrite)
     return 1
 
 
@@ -355,6 +362,17 @@ def _run_e500(config: Path, output_dir: Path, overwrite: bool) -> int:
         f"{summary['deflated_sharpe']['deflated_sharpe_probability']:.6f}"
     )
     print(f"summary: {output_dir / 'summary.json'}")
+    return 0
+
+
+def _build_report_figures(output_dir: Path, overwrite: bool) -> int:
+    try:
+        result = generate_report_figures(output_dir, overwrite=overwrite)
+    except (OSError, ValueError) as error:
+        print(f"report figures failed: {error}")
+        return 2
+    print(f"figures: {len(result['outputs'])}")
+    print(f"manifest: {result['manifest']}")
     return 0
 
 

@@ -1,0 +1,40 @@
+{
+  "classification": {
+    "identity": "conceptual illustration",
+    "performance": "empirical evidence",
+    "regions": "empirical evidence",
+    "robustness": "empirical evidence"
+  },
+  "outputs": {
+    "identity": {
+      "path": "docs/assets/mosaico-identidade.svg",
+      "sha256": "97ee58c516d178f6a8f356f490d087dd6a36e599a3449d5ecf1b7fbba5bd3411"
+    },
+    "performance": {
+      "path": "docs/assets/e210-performance.svg",
+      "sha256": "1c957db9ed19da6c93b9ba1d2238ecde23cf375c7ce08939db02c28a872db259"
+    },
+    "regions": {
+      "path": "docs/assets/e200-regional-ic.svg",
+      "sha256": "a954d503a1b010d381e8ded85c6cdd1c4cc9ab3ac7fd5f748b616be5febe506a"
+    },
+    "robustness": {
+      "path": "docs/assets/e500-robustness.svg",
+      "sha256": "a543b5333455d8348b168f6bb20d09f17d4163007e0cce07316e04acdfdf9f5a"
+    }
+  },
+  "sources": {
+    "e200_regions": {
+      "path": "reports/experiments/E200_fixed_regions/regional_summary.csv",
+      "sha256": "928f6d2ef60bf2ed14770a67554d64a3e780812f83e6a82893c6cf3a62053607"
+    },
+    "e210_portfolio": {
+      "path": "reports/experiments/E210_fixed_regions_shrinkage/portfolio_strategies.csv",
+      "sha256": "411262c2613295850083ba29bd766f682c64ed35462507b0481e0d63b3cfa4ea"
+    },
+    "e500_sensitivity": {
+      "path": "reports/experiments/E500_final_validation/implementation_sensitivity.csv",
+      "sha256": "064858e9948fa3de5208c1b4688e3053e09551a014d3a8a059d811f3ad8397b1"
+    }
+  }
+}

@@ -1,0 +1,96 @@
+[experiment]
+id = "E500_final_validation"
+status = "completed_exploratory"
+executed_on = "2026-08-16"
+implementation_revision = "fe66178cf533be771a7b806d9252ba97689379e9"
+execution_revision = "f60173c9c947467a50fc811b2d7d785f36b43f14"
+configuration_sha256 = "416d9c77369ad72d4b13a1e3238cd1469a9b2dbde737cecabe58bf03ef2d6021"
+input_panel_file_sha256 = "2a105b2afb33807bfbde07ee5f5bb6992fd4209861dcd1c3e8d6116346157414"
+input_scores_file_sha256 = "912b8f90c4d905ce7836287540c372be15c53c747d5a67446d0784d94fd672ff"
+input_portfolio_file_sha256 = "411262c2613295850083ba29bd766f682c64ed35462507b0481e0d63b3cfa4ea"
+
+[primary_nested_global]
+months = 96
+mean_monthly_ic = 0.03739350586449223
+ic_hac_two_sided_p_value = 0.00729318080687511
+ic_hac_95pct_ci = [0.010078645778620395, 0.06470836595036406]
+mean_monthly_net_return_10bps = 0.008892774880732464
+net_return_hac_two_sided_p_value = 0.00024861342324443257
+net_return_hac_95pct_ci = [0.004135399997585812, 0.013650149763879115]
+net_annualized_arithmetic_return_10bps = 0.10671329856878956
+net_sharpe_10bps = 1.0923866386000969
+net_maximum_drawdown_10bps = -0.09220564625410765
+monthly_expected_shortfall_5pct = -0.045355591963621725
+
+[block_bootstrap]
+replications = 10000
+block_length_months = 6
+annualized_return_95pct_ci = [0.05306947075759242, 0.1659807713502843]
+sharpe_95pct_ci = [0.5661242724928259, 1.6969932566167374]
+maximum_drawdown_95pct_interval = [-0.1461503696988395, -0.04902833371023685]
+positive_annualized_return_probability = 1.0
+
+[permutation]
+replications = 5000
+observed_mean_ic = 0.03739350586449223
+null_95pct_interval = [-0.009112402122420545, 0.008882055346692022]
+one_sided_p_value = 0.0001999600079984003
+
+[deflated_sharpe]
+independent_trials_assumed = 16
+observed_annualized_sharpe = 1.0923866386000969
+annualized_deflation_benchmark_sharpe = 0.6224113166952228
+probability = 0.9130061215085502
+passes_95pct_threshold = false
+
+[stability]
+all_complete_two_year_subperiods_have_positive_arithmetic_return = true
+sector_positive_after_holm = ["Industrials"]
+low_liquidity_mean_ic = 0.05184420995246349
+low_liquidity_hac_p_value = 0.003987927967437229
+high_liquidity_mean_ic = 0.020712420526580535
+high_liquidity_hac_p_value = 0.2213418089925906
+
+[sensitivity]
+net_sharpe_25bps = 1.009763443351369
+net_sharpe_500bps_annual_borrow = 0.8364704001249257
+quarterly_rebalance_net_sharpe_10bps = 1.126953116208756
+quarterly_rebalance_mean_monthly_turnover = 0.2655444489216439
+
+[exposures]
+mean_beta_exposure = 0.193360
+minimum_beta_exposure = -0.406199
+maximum_beta_exposure = 0.602970
+mean_maximum_absolute_sector_exposure = 0.099572
+maximum_absolute_sector_exposure = 0.234694
+maximum_absolute_name_weight = 0.010870
+
+[reproduction]
+panel_rebuilt_byte_for_byte = true
+retained_E210_artifacts_rebuilt_byte_for_byte = true
+temporary_reproduction_date = "2026-08-16"
+
+[audit]
+bootstrap_data_sha256 = "7a4109b35ee759c9ba9e2e321c0d539ea9dd8fcd00d0812e28a0be81cf9a1228"
+sector_ic_data_sha256 = "a7c4f29cb572070b544387652d964d43ba9bc560598596020dff1cc22f082d0a"
+liquidity_ic_data_sha256 = "ad8bb0c4c9b76b8b1f120d68a297633a9376f58ed2c8af92c21562c6aec00ee6"
+subperiod_data_sha256 = "72444d9a9b520b0305c9cc40005c6ce5562248f1b5810d0c1542efad40a730a5"
+regime_data_sha256 = "f2896f953e4cb504d2853cf410bd9ea158a2323d02cf205bc872a1679b535d29"
+sensitivity_data_sha256 = "064858e9948fa3de5208c1b4688e3053e09551a014d3a8a059d811f3ad8397b1"
+exposure_data_sha256 = "18078540a922d3c736bcd408d7a27426fbe6d763dc3326cb9f2ef68f807ef16a"
+
+[decision]
+gate = "proceed_to_adversarial_review_with_qualified_claims"
+rationale = "HAC, block bootstrap and permutation support the global score, but Deflated Sharpe is below 95 percent and survivorship bias remains unresolved."
+retained_strategy = "nested_global_equal_weight"
+conditional_predictability_claim = "rejected_for_tested_fixed_grids"
+next_experiment = "E550_adversarial_review"
+
+[limitations]
+items = [
+    "Static current-index membership can materially inflate historical performance and is not corrected by resampling.",
+    "The Deflated Sharpe probability is 91.3 percent, below a 95 percent evidentiary threshold.",
+    "The equal-weight baseline is dollar neutral but has material beta and sector exposures.",
+    "Borrow sensitivity is parametric because historical borrow availability and fees are unavailable.",
+    "Only Industrials has sector IC positive after Holm correction.",
+]

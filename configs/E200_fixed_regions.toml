@@ -27,7 +27,7 @@ multiple_testing_adjustment = "holm"
 families = ["regional_mean_ic", "regional_ic_delta_vs_global"]
 
 [governance]
-code_revision = "6d3d7cf15ef008088e1d9db9363d2963c1786d90"
+code_revision = "7bd521b4dd768cc141de2c82b5476604a69e8d76"
 frozen_on = "2026-08-16"
 omitted_size_reason = "No point-in-time historical shares outstanding or market capitalization in the accepted public pilot data."
 omitted_sue_reason = "No accepted public point-in-time earnings-announcement dataset."

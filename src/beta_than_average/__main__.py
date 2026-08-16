@@ -18,6 +18,7 @@ from beta_than_average.data.yfinance_source import (
     download_prices,
 )
 from beta_than_average.experiments.e100 import run_e100_file
+from beta_than_average.experiments.e110 import run_e110_file
 from beta_than_average.features.monthly import (
     build_monthly_panel_file,
     load_monthly_feature_config,
@@ -63,6 +64,12 @@ def main() -> int:
     e100_parser.add_argument("--config", type=Path, required=True)
     e100_parser.add_argument("--output-dir", type=Path, required=True)
     e100_parser.add_argument("--overwrite", action="store_true")
+
+    e110_parser = subparsers.add_parser("run-e110")
+    e110_parser.add_argument("--panel", type=Path, required=True)
+    e110_parser.add_argument("--config", type=Path, required=True)
+    e110_parser.add_argument("--output-dir", type=Path, required=True)
+    e110_parser.add_argument("--overwrite", action="store_true")
     args = parser.parse_args()
 
     if args.command == "check-contract":
@@ -94,6 +101,8 @@ def main() -> int:
         )
     if args.command == "run-e100":
         return _run_e100(args.panel, args.config, args.output_dir, args.overwrite)
+    if args.command == "run-e110":
+        return _run_e110(args.panel, args.config, args.output_dir, args.overwrite)
     return 1
 
 
@@ -216,6 +225,20 @@ def _run_e100(panel: Path, config: Path, output_dir: Path, overwrite: bool) -> i
     print(f"folds: {summary['fold_count']}")
     print(f"test months: {summary['test_ic']['months']}")
     print(f"mean test IC: {summary['test_ic']['mean_ic']:.6f}")
+    print(f"summary: {output_dir / 'summary.json'}")
+    return 0
+
+
+def _run_e110(panel: Path, config: Path, output_dir: Path, overwrite: bool) -> int:
+    try:
+        summary = run_e110_file(panel, config, output_dir, overwrite=overwrite)
+    except (OSError, SnapshotExistsError, ValueError) as error:
+        print(f"E110 failed: {error}")
+        return 2
+    print(f"status: {summary['status']}")
+    print(f"variants: {summary['variant_count']}")
+    print(f"reference mean IC: {summary['reference_mean_ic']:.6f}")
+    print(f"reference HAC p-value: {summary['reference_ic_hac_p_value']:.6f}")
     print(f"summary: {output_dir / 'summary.json'}")
     return 0
 

@@ -1,5 +1,6 @@
 """Versioned experiment runners."""
 
 from beta_than_average.experiments.e100 import run_e100_file
+from beta_than_average.experiments.e110 import run_e110_file
 
-__all__ = ["run_e100_file"]
+__all__ = ["run_e100_file", "run_e110_file"]

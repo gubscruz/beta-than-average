@@ -49,5 +49,5 @@ annual_short_borrow_bps = [0.0, 100.0, 300.0, 500.0]
 expected_shortfall_probability = 0.05
 
 [governance]
-code_revision = "a6029b572cf887b7ae10583e87db678beca5c59b"
+code_revision = "fe66178cf533be771a7b806d9252ba97689379e9"
 frozen_on = "2026-08-16"

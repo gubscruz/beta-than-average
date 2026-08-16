@@ -59,3 +59,6 @@ paired_family = "net_return_delta_vs_nested_global"
 [governance]
 code_revision = "62ca8ff5a7a2d8ec6121861e34fbc14f29a056e6"
 frozen_on = "2026-08-16"
+corrective_code_revision = "59a958ca87998c626022b1e5d4b3b0a4ee345ba7"
+corrected_on = "2026-08-16"
+correction_reason = "E550 corrected adjusted-close eligibility and drift-aware turnover without changing the strategies."

@@ -38,9 +38,12 @@ cost_bps = [5.0, 10.0, 25.0]
 central_cost_bps = 10.0
 tail_count_rule = "floor of eligible assets times tail_fraction, minimum one"
 score_tie_break = "symbol ascending after score ascending"
-turnover_convention = "sum absolute target-weight changes; first portfolio is traded from cash"
+turnover_convention = "sum absolute trades versus post-return drift on the cost-specific capital path; first portfolio is traded from cash"
 cost_application = "turnover times one-way bps deducted from the same holding-period return"
 
 [governance]
 code_revision = "933ae210f39c2f44ac7a960442dd9e90cfa0dced"
 frozen_on = "2026-08-15"
+corrective_code_revision = "59a958ca87998c626022b1e5d4b3b0a4ee345ba7"
+corrected_on = "2026-08-16"
+correction_reason = "E550 corrected adjusted-close eligibility and drift-aware turnover without changing the model hypothesis."

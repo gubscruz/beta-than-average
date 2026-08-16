@@ -43,3 +43,6 @@ paired_comparison = "risk_controlled_minus_nested_global_net_return"
 [governance]
 code_revision = "2c078b0350b205cd767000c086d0b5a748e816a5"
 frozen_on = "2026-08-16"
+corrective_code_revision = "59a958ca87998c626022b1e5d4b3b0a4ee345ba7"
+corrected_on = "2026-08-16"
+correction_reason = "E550 corrected adjusted-close eligibility and drift-aware turnover without relaxing constraints."

@@ -1,0 +1,85 @@
+[registry]
+updated_on = "2026-08-16"
+path_count = 16
+purpose = "Inventory behind the diagnostic DSR count; paths are correlated and not claimed to be independent."
+
+[[paths]]
+number = 1
+experiment = "E100_ridge_global"
+variant = "full"
+
+[[paths]]
+number = 2
+experiment = "E110_ridge_ablation"
+variant = "full_rerun"
+note = "Correlated repeat of E100, retained because it was inspected again beside ablations."
+
+[[paths]]
+number = 3
+experiment = "E110_ridge_ablation"
+variant = "without_liquidity"
+
+[[paths]]
+number = 4
+experiment = "E110_ridge_ablation"
+variant = "without_volatility"
+
+[[paths]]
+number = 5
+experiment = "E110_ridge_ablation"
+variant = "without_momentum"
+
+[[paths]]
+number = 6
+experiment = "E110_ridge_ablation"
+variant = "without_residual_momentum"
+
+[[paths]]
+number = 7
+experiment = "E110_ridge_ablation"
+variant = "liquidity_only"
+
+[[paths]]
+number = 8
+experiment = "E110_ridge_ablation"
+variant = "volatility_only"
+
+[[paths]]
+number = 9
+experiment = "E110_ridge_ablation"
+variant = "momentum_only"
+
+[[paths]]
+number = 10
+experiment = "E110_ridge_ablation"
+variant = "residual_momentum_only"
+
+[[paths]]
+number = 11
+experiment = "E210_fixed_regions_shrinkage"
+variant = "nested_global"
+
+[[paths]]
+number = 12
+experiment = "E210_fixed_regions_shrinkage"
+variant = "liquidity_volatility_binary"
+
+[[paths]]
+number = 13
+experiment = "E210_fixed_regions_shrinkage"
+variant = "liquidity_volatility_continuous"
+
+[[paths]]
+number = 14
+experiment = "E210_fixed_regions_shrinkage"
+variant = "volatility_residual_momentum_binary"
+
+[[paths]]
+number = 15
+experiment = "E210_fixed_regions_shrinkage"
+variant = "volatility_residual_momentum_continuous"
+
+[[paths]]
+number = 16
+experiment = "E410_risk_controlled_global"
+variant = "sector_beta_neutral_inverse_volatility"

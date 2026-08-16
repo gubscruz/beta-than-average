@@ -33,7 +33,7 @@ alternative = "greater"
 
 [deflated_sharpe]
 independent_trials_assumed = 16
-trial_count_policy = "conservative count of score and portfolio variants inspected through E410"
+trial_count_policy = "diagnostic count of 16 inspected research paths listed in configs/multiple_testing_registry.toml; independence is not asserted"
 sensitivity_trial_counts = [1, 8, 9, 16, 32, 100]
 
 [subgroups]
@@ -52,3 +52,6 @@ expected_shortfall_probability = 0.05
 [governance]
 code_revision = "fe66178cf533be771a7b806d9252ba97689379e9"
 frozen_on = "2026-08-16"
+corrective_code_revision = "59a958ca87998c626022b1e5d4b3b0a4ee345ba7"
+corrected_on = "2026-08-16"
+correction_reason = "E550 added drift-aware implementation, circular time-shift inference and DSR sensitivity without strategy reselection."

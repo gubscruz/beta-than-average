@@ -1,0 +1,82 @@
+[registry]
+updated_on = "2026-08-16"
+primary_retained_strategy = "nested_global_equal_weight"
+evidence_status = "exploratory"
+
+[[experiments]]
+id = "E000_contract"
+status = "frozen"
+decision = "protocol_accepted"
+source = "configs/E000_contract.toml"
+
+[[experiments]]
+id = "E100_ridge_global"
+status = "completed"
+decision = "advance_with_caution"
+source = "configs/E100_result_snapshot.toml"
+
+[[experiments]]
+id = "E110_ridge_ablation"
+status = "completed"
+decision = "retain_full_ridge"
+source = "configs/E110_result_snapshot.toml"
+
+[[experiments]]
+id = "E200_fixed_regions"
+status = "completed"
+decision = "test_causal_shrinkage_without_claiming_heterogeneity"
+source = "configs/E200_result_snapshot.toml"
+
+[[experiments]]
+id = "E210_fixed_regions_shrinkage"
+status = "completed"
+decision = "reject_conditional_confidence"
+source = "configs/E210_result_snapshot.toml"
+
+[[experiments]]
+id = "E300_shallow_tree"
+status = "skipped"
+decision = "blocked_by_negative_E210_gate"
+source = "PLAN.md"
+
+[[experiments]]
+id = "E310_leaf_icir"
+status = "skipped"
+decision = "blocked_by_negative_E210_gate"
+source = "PLAN.md"
+
+[[experiments]]
+id = "E320_random_leaves"
+status = "skipped"
+decision = "blocked_by_negative_E210_gate"
+source = "PLAN.md"
+
+[[experiments]]
+id = "E400_equal_weight_costed"
+status = "covered"
+decision = "implemented_by_E100_and_E210_baselines"
+source = "configs/E210_result_snapshot.toml"
+
+[[experiments]]
+id = "E410_risk_controlled_global"
+status = "completed"
+decision = "reject_strict_risk_control"
+source = "configs/E410_result_snapshot.toml"
+
+[[experiments]]
+id = "E420_optimized"
+status = "skipped"
+decision = "blocked_by_negative_E410_gate"
+source = "PLAN.md"
+
+[[experiments]]
+id = "E500_final_validation"
+status = "completed"
+decision = "qualified_evidence_for_adversarial_review"
+source = "configs/E500_result_snapshot.toml"
+
+[[experiments]]
+id = "E550_adversarial_review"
+status = "in_review"
+decision = "pending"
+source = "docs/review/E550/context.md"

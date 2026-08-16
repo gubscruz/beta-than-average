@@ -2,25 +2,31 @@
 updated_on = "2026-08-16"
 market = "B3"
 primary_retained_strategy = "global_ridge_equal_weight"
-evidence_status = "not_run"
+evidence_status = "exploratory"
 
 [[experiments]]
 id = "E000_contract"
-status = "frozen"
-decision = "b3_protocol_accepted_before_results"
+status = "amended"
+decision = "calendar_and_prediction_universe_corrected_after_e560"
 source = "configs/E000_contract.toml"
 
 [[experiments]]
+id = "E001_b3_calendar_amendment"
+status = "frozen"
+decision = "accepted_before_clean_b3_rerun"
+source = "configs/E001_b3_calendar_amendment.toml"
+
+[[experiments]]
 id = "E100_ridge_global"
-status = "planned"
-decision = "pending_b3_results"
-source = "configs/E100_ridge_global.toml"
+status = "completed"
+decision = "retain_as_promising_exploratory_baseline"
+source = "configs/E100_result_snapshot.toml"
 
 [[experiments]]
 id = "E110_ridge_ablation"
-status = "planned"
-decision = "pending_b3_results"
-source = "configs/E110_ridge_ablation.toml"
+status = "completed"
+decision = "retain_full_model_without_test_driven_replacement"
+source = "configs/E110_result_snapshot.toml"
 
 [[experiments]]
 id = "E200_fixed_regions"
@@ -42,9 +48,9 @@ source = "PLAN.md"
 
 [[experiments]]
 id = "E500_final_validation"
-status = "planned"
-decision = "pending_b3_results"
-source = "configs/E500_final_validation.toml"
+status = "completed"
+decision = "promising_but_not_confirmed"
+source = "configs/E500_result_snapshot.toml"
 
 [[experiments]]
 id = "E550_adversarial_review"

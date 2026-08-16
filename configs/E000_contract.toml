@@ -1,6 +1,6 @@
 [experiment]
 id = "E000_contract"
-status = "frozen"
+status = "amended"
 created_on = "2026-08-16"
 purpose = "Freeze the B3 empirical protocol before observing its results."
 
@@ -62,7 +62,10 @@ reason = "Avoid extra degrees of freedom before the simple B3 baseline has credi
 
 [governance]
 result_registry = "reports/experiments"
-code_revision = "pending_b3_protocol_commit"
-data_fingerprint = "pending_b3_snapshot"
+code_revision = "66799fb93dade7a28f850dbbe10d7a5e0a86cef2"
+data_fingerprint = "see configs/E000_data_snapshot.toml"
 frozen_by = "project maintainer before B3 results"
 frozen_on = "2026-08-16"
+amendment = "configs/E001_b3_calendar_amendment.toml"
+amended_on = "2026-08-16"
+amendment_reason = "E560 found asset-only Yahoo dates and future-label filtering in the prediction universe."

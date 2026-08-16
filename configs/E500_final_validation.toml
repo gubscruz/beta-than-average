@@ -30,6 +30,7 @@ replications = 5000
 seed = 20260817
 statistic = "mean_monthly_cross_sectional_spearman_ic"
 alternative = "greater"
+circular_time_shift_role = "descriptive balanced-panel temporal placebo, not a calibrated formal test"
 
 [deflated_sharpe]
 independent_trials_assumed = 9
@@ -52,6 +53,7 @@ annual_short_borrow_bps = [0.0, 100.0, 300.0, 500.0]
 expected_shortfall_probability = 0.05
 
 [governance]
-code_revision = "pending_b3_protocol_commit"
+code_revision = "66799fb93dade7a28f850dbbe10d7a5e0a86cef2"
 frozen_on = "2026-08-16"
 market_revision = "Simplified B3 validation; no conditional or optimized strategy enters model selection."
+amendment = "configs/E001_b3_calendar_amendment.toml"

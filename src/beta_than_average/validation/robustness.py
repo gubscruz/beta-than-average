@@ -110,6 +110,11 @@ def circular_time_shift_score_test(
     target_matrix = predictions.pivot(
         index=symbol_column, columns=date_column, values=target_column
     ).reindex(columns=dates)
+    balanced = score_matrix.notna().all(axis=1) & target_matrix.notna().all(axis=1)
+    score_matrix = score_matrix.loc[balanced]
+    target_matrix = target_matrix.loc[balanced]
+    if len(score_matrix) < 3:
+        raise ValueError("Circular-shift placebo requires three balanced symbols.")
     targets = target_matrix.to_numpy(dtype="float64")
 
     def mean_ic(scores: np.ndarray) -> float:
@@ -136,6 +141,8 @@ def circular_time_shift_score_test(
     exceedances = int(np.count_nonzero(shifted >= observed))
     return {
         "date_count": len(dates),
+        "balanced_symbol_count": len(score_matrix),
+        "pairs_per_shift": len(score_matrix) * len(dates),
         "nonzero_shifts": len(shifted),
         "observed_mean_ic": observed,
         "exceedances": exceedances,

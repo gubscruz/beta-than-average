@@ -5,11 +5,11 @@ import pytest
 from beta_than_average.contracts import ContractError, ExperimentContract
 
 
-def test_versioned_contract_is_frozen_and_resolved() -> None:
+def test_versioned_contract_is_amended_and_resolved() -> None:
     contract = ExperimentContract.load("configs/E000_contract.toml")
 
     assert contract.experiment_id == "E000_contract"
-    assert contract.status == "frozen"
+    assert contract.status == "amended"
     assert contract.data["scope"]["market"] == "Brazilian equities in the current Ibovespa"
     assert contract.data["scope"]["data_source"].startswith("yfinance")
     assert contract.unresolved_paths() == ()

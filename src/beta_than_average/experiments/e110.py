@@ -127,8 +127,13 @@ def run_e110_file(
             tail_fraction=base.tail_fraction,
             gross_exposure=base.gross_exposure,
         )
+        selected = weighted.loc[weighted["weight"].ne(0)].copy()
+        if selected[base.realized_return].isna().any():
+            raise RidgeExperimentError(
+                "A selected ablation asset has no future return; define a delisting rule."
+            )
         portfolio = portfolio_returns_with_costs(
-            weighted,
+            selected,
             date_column="decision_date",
             symbol_column="symbol",
             return_column=base.realized_return,

@@ -70,6 +70,8 @@ def test_circular_shift_detects_only_contemporaneous_alignment() -> None:
     )
 
     assert result["date_count"] == 6
+    assert result["balanced_symbol_count"] == 20
+    assert result["pairs_per_shift"] == 120
     assert result["nonzero_shifts"] == 5
     assert np.isclose(result["observed_mean_ic"], 1.0)
     assert result["exceedances"] == 0

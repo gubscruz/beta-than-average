@@ -66,8 +66,17 @@ def run_e100_file(
         tail_fraction=config.tail_fraction,
         gross_exposure=config.gross_exposure,
     )
+    selected = weighted.loc[weighted["weight"].ne(0)].copy()
+    if selected[config.realized_return].isna().any():
+        missing = selected.loc[
+            selected[config.realized_return].isna(), ["symbol", "decision_date"]
+        ]
+        raise RidgeExperimentError(
+            "A selected test asset has no future return; define a delisting rule before "
+            f"portfolio evaluation: {missing.to_dict('records')}."
+        )
     portfolio = portfolio_returns_with_costs(
-        weighted,
+        selected,
         date_column="decision_date",
         symbol_column="symbol",
         return_column=config.realized_return,

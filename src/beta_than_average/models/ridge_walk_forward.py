@@ -123,6 +123,8 @@ def run_ridge_walk_forward(
         "execution_date",
         "label_end_date",
         "sector",
+        "eligible_at_decision",
+        "label_available",
         "usable_for_training",
         config.target,
         config.realized_return,
@@ -132,30 +134,36 @@ def run_ridge_walk_forward(
     if missing:
         raise RidgeExperimentError(f"Panel is missing columns: {', '.join(missing)}.")
 
-    usable = panel.loc[panel["usable_for_training"].astype(bool)].copy()
-    cross_section_sizes = usable.groupby("decision_date", observed=True).size()
+    modeling = panel.loc[panel["eligible_at_decision"].astype(bool)].copy()
+    cross_section_sizes = modeling.groupby("decision_date", observed=True).size()
     valid_dates = cross_section_sizes.loc[
         cross_section_sizes.ge(config.minimum_assets_per_ic)
     ].index
-    usable = usable.loc[usable["decision_date"].isin(valid_dates)].copy()
+    modeling = modeling.loc[modeling["decision_date"].isin(valid_dates)].copy()
     for column in ("decision_date", "execution_date", "label_end_date"):
-        usable[column] = pd.to_datetime(usable[column], errors="raise", utc=True)
-    if usable.empty:
-        raise RidgeExperimentError("Panel contains no usable rows.")
+        modeling[column] = pd.to_datetime(modeling[column], errors="raise", utc=True)
+    if modeling.empty:
+        raise RidgeExperimentError("Panel contains no eligible cross sections.")
 
     transformed_features = _cross_sectional_zscore(
-        usable, config.features, clip=config.cross_sectional_clip
+        modeling, config.features, clip=config.cross_sectional_clip
     )
     feature_columns = tuple(f"model_{feature}" for feature in config.features)
-    usable[list(feature_columns)] = transformed_features.to_numpy()
+    modeling[list(feature_columns)] = transformed_features.to_numpy()
 
-    dates = tuple(sorted(usable["decision_date"].unique()))
+    dates = tuple(sorted(modeling["decision_date"].unique()))
     predictions: list[pd.DataFrame] = []
     fold_rows: list[dict[str, object]] = []
     for fold_index, split in enumerate(walk_forward_splits(dates, config.split_config), start=1):
-        train = usable.loc[usable["decision_date"].isin(split.train)]
-        validation = usable.loc[usable["decision_date"].isin(split.validation)]
-        test = usable.loc[usable["decision_date"].isin(split.test)]
+        train = modeling.loc[
+            modeling["decision_date"].isin(split.train)
+            & modeling["usable_for_training"].astype(bool)
+        ]
+        validation = modeling.loc[
+            modeling["decision_date"].isin(split.validation)
+            & modeling["usable_for_training"].astype(bool)
+        ]
+        test = modeling.loc[modeling["decision_date"].isin(split.test)]
         _assert_role_boundary(train, validation["decision_date"].min(), "train", "validation")
         _assert_role_boundary(validation, test["decision_date"].min(), "validation", "test")
 

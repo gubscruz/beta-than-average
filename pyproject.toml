@@ -1,7 +1,7 @@
 [project]
 name = "beta-than-average"
 version = "0.1.0"
-description = "Pesquisa do Mosaico de Predizibilidade Condicional"
+description = "Pesquisa de ranking mensal para ações do Ibovespa"
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [

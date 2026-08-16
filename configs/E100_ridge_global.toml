@@ -30,6 +30,9 @@ step_periods = 12
 embargo_periods = 1
 expanding = true
 minimum_assets_per_ic = 20
+prediction_universe = "eligible_at_decision"
+fit_universe = "usable_for_training"
+selected_missing_return_policy = "hard failure"
 
 [portfolio]
 tail_fraction = 0.10
@@ -42,6 +45,7 @@ turnover_convention = "sum absolute trades versus post-return drift on the cost-
 cost_application = "turnover times one-way bps deducted from the same holding-period return"
 
 [governance]
-code_revision = "pending_b3_protocol_commit"
+code_revision = "66799fb93dade7a28f850dbbe10d7a5e0a86cef2"
 frozen_on = "2026-08-16"
 market_revision = "B3 pilot; minimum monthly cross-section reduced from 30 to 20 before observing B3 results."
+amendment = "configs/E001_b3_calendar_amendment.toml"

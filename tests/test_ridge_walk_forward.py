@@ -50,6 +50,8 @@ def _panel() -> pd.DataFrame:
                     "decision_date": decision_date,
                     "execution_date": decision_date + pd.Timedelta(days=1),
                     "label_end_date": decision_date + pd.offsets.MonthEnd(1),
+                    "eligible_at_decision": True,
+                    "label_available": True,
                     "usable_for_training": True,
                     "feature_one": feature_one,
                     "feature_two": feature_two,

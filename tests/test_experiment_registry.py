@@ -9,6 +9,7 @@ def test_experiment_registry_covers_planned_sequence() -> None:
     experiments = {item["id"]: item for item in registry["experiments"]}
     expected = {
         "E000_contract",
+        "E001_b3_calendar_amendment",
         "E100_ridge_global",
         "E110_ridge_ablation",
         "E200_fixed_regions",
@@ -20,7 +21,7 @@ def test_experiment_registry_covers_planned_sequence() -> None:
     assert set(experiments) == expected
     assert experiments["E200_fixed_regions"]["status"] == "deferred"
     assert experiments["E410_risk_controlled_global"]["status"] == "deferred"
-    assert experiments["E500_final_validation"]["status"] == "planned"
+    assert experiments["E500_final_validation"]["status"] == "completed"
     assert experiments["E550_adversarial_review"]["status"] == "planned"
 
 

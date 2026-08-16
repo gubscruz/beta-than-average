@@ -106,6 +106,17 @@ def test_daily_features_are_invariant_to_future_truncation() -> None:
     pd.testing.assert_frame_equal(expected, truncated[columns].reset_index(drop=True))
 
 
+def test_daily_features_use_only_benchmark_calendar_sessions() -> None:
+    prices, benchmark = _synthetic_prices()
+    extra = prices.loc[prices["session_date"].eq(prices["session_date"].min())].copy()
+    extra["session_date"] = pd.Timestamp("2019-12-31")
+
+    result = build_daily_features(pd.concat([prices, extra]), benchmark, config=TEST_CONFIG)
+
+    assert pd.Timestamp("2019-12-31") not in set(result["session_date"])
+    assert result.groupby("symbol").size().eq(len(benchmark)).all()
+
+
 def test_adjusted_open_removes_split_jump() -> None:
     prices, benchmark = _synthetic_prices(60)
     asset_a = prices["symbol"].eq("A")

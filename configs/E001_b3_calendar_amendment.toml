@@ -1,0 +1,25 @@
+[experiment]
+id = "E001_b3_calendar_amendment"
+status = "frozen"
+created_on = "2026-08-16"
+purpose = "Correct calendar alignment and prediction-universe causality before the accepted B3 rerun."
+
+[calendar]
+session_source = "dates present in the ^BVSP yfinance snapshot"
+asset_rows_outside_calendar = "discard before rolling calculations"
+missing_asset_session = "explicit missing row on the benchmark calendar"
+rolling_policy = "calendar-aligned windows require the configured number of finite observations"
+
+[prediction]
+score_universe = "all assets eligible at the decision timestamp"
+fit_universe = "eligible assets with an available label"
+evaluation_policy = "missing labels never remove an asset before scoring"
+selected_missing_return = "hard failure until a point-in-time delisting return rule is available"
+
+[robustness]
+circular_shift_policy = "descriptive placebo on symbols observed in every test month"
+
+[governance]
+trigger = "E560 clean-context adversarial review"
+frozen_before_accepted_rerun = true
+supersedes = "B3 executions generated before this amendment"

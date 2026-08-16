@@ -85,11 +85,6 @@ def build_daily_features(
     _require_columns(prices, required, "prices")
     _require_columns(benchmark_prices, required, "benchmark_prices")
 
-    daily = prices.copy()
-    daily["session_date"] = pd.to_datetime(daily["session_date"], errors="raise")
-    daily = daily.sort_values(["symbol", "session_date"], kind="stable").reset_index(drop=True)
-    _require_unique_keys(daily, ["symbol", "session_date"], "prices")
-
     benchmark = benchmark_prices.copy()
     benchmark["session_date"] = pd.to_datetime(benchmark["session_date"], errors="raise")
     benchmark = benchmark.sort_values("session_date", kind="stable").reset_index(drop=True)
@@ -97,13 +92,32 @@ def build_daily_features(
         raise FeatureConstructionError("benchmark_prices must contain exactly one symbol.")
     _require_unique_keys(benchmark, ["session_date"], "benchmark_prices")
 
+    raw_daily = prices.copy()
+    raw_daily["session_date"] = pd.to_datetime(raw_daily["session_date"], errors="raise")
+    _require_unique_keys(raw_daily, ["symbol", "session_date"], "prices")
+    raw_daily = raw_daily.loc[
+        raw_daily["session_date"].isin(benchmark["session_date"])
+    ].copy()
+    symbols = raw_daily["symbol"].drop_duplicates().sort_values()
+    calendar = benchmark["session_date"].drop_duplicates().sort_values()
+    grid = pd.MultiIndex.from_product(
+        [symbols, calendar], names=["symbol", "session_date"]
+    ).to_frame(index=False)
+    daily = grid.merge(
+        raw_daily,
+        on=["symbol", "session_date"],
+        how="left",
+        validate="one_to_one",
+    ).sort_values(["symbol", "session_date"], kind="stable", ignore_index=True)
+
     daily["adjustment_factor"] = daily["adj_close"] / daily["close"]
     daily["adjusted_open"] = daily["open"] * daily["adjustment_factor"]
-    if (~np.isfinite(daily[["adjustment_factor", "adjusted_open"]])).any().any():
+    observed = daily["close"].notna() | daily["adj_close"].notna() | daily["open"].notna()
+    if (~np.isfinite(daily.loc[observed, ["adjustment_factor", "adjusted_open"]])).any().any():
         raise FeatureConstructionError("Adjusted prices contain non-finite values.")
 
     grouped = daily.groupby("symbol", sort=False, observed=True)
-    daily["history_sessions"] = grouped.cumcount() + 1
+    daily["history_sessions"] = grouped["close"].transform(lambda values: values.notna().cumsum())
     daily["asset_return_1d"] = grouped["adj_close"].pct_change(fill_method=None)
     daily["dollar_volume"] = daily["close"] * daily["volume"]
     daily["median_dollar_volume_20d"] = grouped["dollar_volume"].transform(
@@ -281,6 +295,9 @@ def build_monthly_panel_file(
     prices = pd.read_csv(prices_path)
     benchmark = pd.read_csv(benchmark_path)
     universe = pd.read_csv(universe_path)
+    price_dates = pd.to_datetime(prices["session_date"], errors="raise")
+    benchmark_dates = pd.to_datetime(benchmark["session_date"], errors="raise")
+    outside_calendar = ~price_dates.isin(benchmark_dates)
     panel = build_monthly_model_panel(prices, benchmark, universe, config=config)
     usable = panel.loc[panel["usable_for_training"]]
     manifest = {
@@ -289,6 +306,11 @@ def build_monthly_panel_file(
         "benchmark_file_sha256": sha256_file(benchmark_path),
         "universe_file_sha256": sha256_file(universe_path),
         "configuration": asdict(config),
+        "calendar_source": "benchmark session dates",
+        "asset_rows_outside_calendar_excluded": int(outside_calendar.sum()),
+        "asset_dates_outside_calendar_excluded": sorted(
+            price_dates.loc[outside_calendar].dt.strftime("%Y-%m-%d").unique().tolist()
+        ),
         "row_count": len(panel),
         "symbol_count": panel["symbol"].nunique(),
         "decision_count": panel["decision_date"].nunique(),

@@ -278,6 +278,45 @@ class ShallowTreeExperimentConfig:
         self.tree.validate(self.base)
 
 
+@dataclass(frozen=True)
+class RandomLeavesConfig:
+    simulations: int
+    random_seed: int
+    parallel_jobs: int
+    permute_target_within_date: bool
+    significance_level: float
+    primary_metric: str
+    secondary_metric: str
+
+    def validate(self) -> None:
+        if self.simulations < 99:
+            raise ValueError("E320 exige ao menos 99 simulações")
+        if self.parallel_jobs == 0 or self.parallel_jobs < -1:
+            raise ValueError("parallel_jobs deve ser -1 ou um inteiro positivo")
+        if not self.permute_target_within_date:
+            raise ValueError("O nulo deve preservar a distribuição temporal do alvo")
+        if not 0 < self.significance_level < 0.5:
+            raise ValueError("significance_level deve estar entre zero e 0,5")
+        if self.primary_metric != "leaf_test_ic_spread":
+            raise ValueError("Métrica primária E320 inesperada")
+        if self.secondary_metric != "filter_sharpe_increment":
+            raise ValueError("Métrica secundária E320 inesperada")
+
+
+@dataclass(frozen=True)
+class RandomLeavesExperimentConfig:
+    experiment_id: str
+    tree_config_path: Path
+    tree_experiment: ShallowTreeExperimentConfig
+    random_leaves: RandomLeavesConfig
+
+    def validate(self) -> None:
+        if self.experiment_id != "E320_random_leaves":
+            raise ValueError("O experimento deve usar id=E320_random_leaves")
+        self.tree_experiment.validate()
+        self.random_leaves.validate()
+
+
 def _as_date(value: Any) -> date:
     if isinstance(value, date):
         return value
@@ -414,6 +453,23 @@ def load_shallow_tree_config(path: str | Path) -> ShallowTreeExperimentConfig:
         base_config_path=base_path,
         base=load_config(base_path),
         tree=ShallowTreeConfig(**tree_raw),
+    )
+    config.validate()
+    return config
+
+
+def load_random_leaves_config(path: str | Path) -> RandomLeavesExperimentConfig:
+    config_path = Path(path)
+    raw = yaml.safe_load(config_path.read_text(encoding="utf-8"))
+    if not isinstance(raw, dict):
+        raise ValueError("Configuração YAML deve ser um mapeamento")
+    experiment = raw["experiment"]
+    tree_path = config_path.parent / Path(str(experiment["tree_config"]))
+    config = RandomLeavesExperimentConfig(
+        experiment_id=str(experiment["id"]),
+        tree_config_path=tree_path,
+        tree_experiment=load_shallow_tree_config(tree_path),
+        random_leaves=RandomLeavesConfig(**raw["random_leaves"]),
     )
     config.validate()
     return config

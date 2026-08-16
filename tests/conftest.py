@@ -10,9 +10,11 @@ import pytest
 from mosaico.config.schemas import (
     ExperimentConfig,
     FixedRegionExperimentConfig,
+    RandomLeavesExperimentConfig,
     ShallowTreeExperimentConfig,
     load_config,
     load_fixed_region_config,
+    load_random_leaves_config,
     load_shallow_tree_config,
 )
 
@@ -95,6 +97,22 @@ def shallow_tree_config(small_config: ExperimentConfig) -> ShallowTreeExperiment
             minimum_periods=3,
             shrinkage_strength=2.0,
             minimum_eligible_assets=4,
+        ),
+    )
+
+
+@pytest.fixture
+def random_leaves_config(
+    shallow_tree_config: ShallowTreeExperimentConfig,
+) -> RandomLeavesExperimentConfig:
+    loaded = load_random_leaves_config(Path("configs/E320_random_leaves.yaml"))
+    return replace(
+        loaded,
+        tree_experiment=shallow_tree_config,
+        random_leaves=replace(
+            loaded.random_leaves,
+            simulations=4,
+            parallel_jobs=1,
         ),
     )
 

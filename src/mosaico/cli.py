@@ -7,6 +7,7 @@ from mosaico.config import (
     load_config,
     load_diagnostic_config,
     load_fixed_region_config,
+    load_random_leaves_config,
     load_shallow_tree_config,
 )
 from mosaico.experiments.runner import ExperimentRunner
@@ -48,6 +49,15 @@ def build_parser() -> argparse.ArgumentParser:
         type=Path,
         default=Path("configs/E300_shallow_tree.yaml"),
     )
+    random_leaves = subparsers.add_parser(
+        "run-random-leaves",
+        help="Compara a árvore econômica com árvores placebo",
+    )
+    random_leaves.add_argument(
+        "--random-config",
+        type=Path,
+        default=Path("configs/E320_random_leaves.yaml"),
+    )
     subparsers.add_parser("run-all", help="Reconstrói dados e executa o benchmark")
     return parser
 
@@ -77,6 +87,15 @@ def main() -> None:
         runner = ExperimentRunner(tree_config.base, tree_config.base_config_path)
         metrics = runner.run_shallow_tree(tree_config, args.tree_config)
         print(metrics.to_string(float_format=lambda value: f"{value:.4f}"))
+        return
+    if args.command == "run-random-leaves":
+        random_config = load_random_leaves_config(args.random_config)
+        runner = ExperimentRunner(
+            random_config.tree_experiment.base,
+            random_config.tree_experiment.base_config_path,
+        )
+        summary = runner.run_random_leaves(random_config, args.random_config)
+        print(summary.to_string(float_format=lambda value: f"{value:.4f}"))
         return
 
     config = load_config(args.config)

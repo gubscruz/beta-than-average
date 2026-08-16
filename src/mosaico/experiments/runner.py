@@ -13,6 +13,7 @@ from mosaico.config.schemas import (
     DiagnosticExperimentConfig,
     ExperimentConfig,
     FixedRegionExperimentConfig,
+    RandomLeavesExperimentConfig,
     ShallowTreeExperimentConfig,
 )
 from mosaico.data.panel import PointInTimePanelBuilder
@@ -28,6 +29,7 @@ from mosaico.validation.metrics import (
     multi_strategy_performance_table,
     performance_table,
 )
+from mosaico.validation.random_leaves import RandomLeavesTester
 from mosaico.validation.tree_diagnostics import TreeDiagnosticSuite
 
 DATE_COLUMNS = [
@@ -410,6 +412,7 @@ class ExperimentRunner:
         )
         e310_outputs = {
             "validation_leaf_ic": e310_directory / "validation_leaf_ic.csv",
+            "validation_predictions": e310_directory / "validation_predictions.csv",
             "confidence": e310_directory / "confidence_history.csv",
             "predictions": e310_directory / "test_predictions.csv",
             "weights": e310_directory / "weights.csv",
@@ -418,6 +421,9 @@ class ExperimentRunner:
         }
         result.validation_period_ic.to_csv(
             e310_outputs["validation_leaf_ic"], index=False
+        )
+        result.validation_predictions.to_csv(
+            e310_outputs["validation_predictions"], index=False
         )
         result.confidence_history.to_csv(e310_outputs["confidence"], index=False)
         result.test_predictions.to_csv(e310_outputs["predictions"], index=False)
@@ -441,6 +447,39 @@ class ExperimentRunner:
             config_paths=config_paths,
         )
         return metrics
+
+    def run_random_leaves(
+        self,
+        random_config: RandomLeavesExperimentConfig,
+        random_config_path: Path,
+    ) -> pd.DataFrame:
+        panel_path = self.config.outputs.processed_directory / "model_panel.csv"
+        if not panel_path.exists():
+            panel = self.build_data()
+        else:
+            panel = pd.read_csv(panel_path, parse_dates=DATE_COLUMNS)
+        actual = ShallowTreeBacktester(random_config.tree_experiment).run(panel)
+        result = RandomLeavesTester(random_config).run(actual)
+        directory = self.config.outputs.artifacts_directory / "E320_random_leaves"
+        directory.mkdir(parents=True, exist_ok=True)
+        outputs = {
+            "null_distribution": directory / "null_distribution.csv",
+            "empirical_summary": directory / "empirical_summary.csv",
+        }
+        result.null_distribution.to_csv(outputs["null_distribution"], index=False)
+        result.empirical_summary.to_csv(outputs["empirical_summary"], index=False)
+        self._write_manifest(
+            "run-random-leaves",
+            outputs,
+            directory=directory,
+            experiment_id=random_config.experiment_id,
+            config_paths={
+                "base": random_config.tree_experiment.base_config_path,
+                "tree": random_config.tree_config_path,
+                "random_leaves": random_config_path,
+            },
+        )
+        return result.empirical_summary.set_index("metric")
 
     def _write_candidate_artifacts(
         self,

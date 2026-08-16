@@ -22,6 +22,7 @@ O desenvolvimento será orientado ao relatório: cada etapa deve produzir uma de
 - [x] Ridge diagnosticado por feature, efeito entre/dentro, perdas e subperíodos (`E120`).
 - [x] Momentum materializado como candidato pós-diagnóstico, sem alegação de validação (`E130`).
 - [x] Árvore rasa causal e confiança por folha executadas (`E300/E310`).
+- [x] Árvore econômica comparada com 1.000 árvores placebo (`E320`).
 - [ ] Relatório final redigido com resultados reproduzíveis.
 
 ## 3. Princípios de execução
@@ -170,7 +171,7 @@ Objetivo: aprender regiões interpretáveis sem contaminar sua avaliação.
 - [x] Calcular IC das folhas usando previsões fora da amostra.
 - [x] Implementar ICIR com shrinkage, piso no denominador e confiança entre 0 e 1.
 - [x] Comparar IC médio, ICIR bruto e ICIR com shrinkage.
-- [ ] Comparar árvores econômicas com folhas aleatórias de tamanhos semelhantes.
+- [x] Comparar árvores econômicas com folhas aleatórias de tamanhos semelhantes.
 - [x] Avaliar estabilidade dos splits e das folhas entre janelas.
 
 Experimentos principais:
@@ -181,7 +182,8 @@ Experimentos principais:
 
 Critério de aceite: a árvore deve produzir regiões compreensíveis e melhorar o momentum
 global ou oferecer síntese semelhante com estabilidade comparável. O filtro passou de
-forma preliminar; a ponderação contínua falhou e o teste contra folhas aleatórias permanece.
+forma preliminar; a ponderação contínua falhou. A separação de IC superou 96,2% das
+árvores placebo, mas o incremento de Sharpe não foi significativo.
 
 ### Fase 5 — Custos, risco e construção da carteira
 
@@ -422,8 +424,7 @@ O projeto estará pronto para o relatório quando:
 
 ## 12. Próxima ação
 
-Executar `E320_random_leaves` para verificar se a separação validação→teste da árvore
-supera divisões aleatórias de tamanhos semelhantes. O filtro binário de folhas avança;
-a ponderação contínua pelo ICIR não. Em paralelo, buscar amostra realmente intocada ou
-correção formal por múltiplos testes e conciliar retornos Yahoo com eventos B3/CVM antes
-de promover qualquer resultado a evidência institucional.
+Avançar para `E400/E410`, mantendo a árvore congelada. A camada de regiões passou no
+placebo de IC (`p=0,039`), mas o ganho de Sharpe do filtro não (`p=0,270`); portanto a
+próxima pergunta é como monetizar o sinal com risco, custos e concentração controlados.
+Em paralelo, buscar amostra intocada e conciliar retornos Yahoo com eventos B3/CVM.

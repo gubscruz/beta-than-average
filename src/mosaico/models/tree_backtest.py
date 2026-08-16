@@ -22,6 +22,7 @@ class ShallowTreeBacktestResult:
     oof_predictions: pd.DataFrame
     tree_structure: pd.DataFrame
     leaf_training_summary: pd.DataFrame
+    validation_predictions: pd.DataFrame
     validation_period_ic: pd.DataFrame
     confidence_history: pd.DataFrame
     test_predictions: pd.DataFrame
@@ -47,6 +48,7 @@ class ShallowTreeBacktester:
         structure_frames: list[pd.DataFrame] = []
         training_summary_frames: list[pd.DataFrame] = []
         validation_ic_frames: list[pd.DataFrame] = []
+        validation_prediction_frames: list[pd.DataFrame] = []
         confidence_frames: list[pd.DataFrame] = []
         prediction_frames: list[pd.DataFrame] = []
         test_ic_frames: list[pd.DataFrame] = []
@@ -75,6 +77,9 @@ class ShallowTreeBacktester:
                 self.config.tree, region_tree.leaf_names
             )
             confidence_result = confidence_estimator.estimate(validation)
+            validation_prediction_frames.append(
+                validation.assign(fold_id=fold.fold_id, outer_test_date=test_date)
+            )
             validation_ic_frames.append(
                 confidence_result.period_ic.assign(
                     fold_id=fold.fold_id, test_date=test_date
@@ -173,6 +178,9 @@ class ShallowTreeBacktester:
             oof_predictions=pd.concat(oof_frames, ignore_index=True),
             tree_structure=pd.concat(structure_frames, ignore_index=True),
             leaf_training_summary=pd.concat(training_summary_frames, ignore_index=True),
+            validation_predictions=pd.concat(
+                validation_prediction_frames, ignore_index=True
+            ),
             validation_period_ic=pd.concat(validation_ic_frames, ignore_index=True),
             confidence_history=pd.concat(confidence_frames, ignore_index=True),
             test_predictions=pd.concat(prediction_frames, ignore_index=True),

@@ -1,8 +1,8 @@
 # Mosaico de Predizibilidade Condicional — rascunho orientado a evidências
 
-> **Status:** `E000` a `E310` foram concluídos. A árvore apresentou evidência
-> preliminar favorável ao filtro de folhas, ainda sem permutação ou validação final.
-> Este texto ainda não contém resultados de otimização.
+> **Status:** `E000` a `E320` foram concluídos. A árvore superou o placebo na separação
+> de IC, mas não no incremento de Sharpe. A validação final e a otimização permanecem
+> pendentes.
 
 ## Evidência inicial — benchmark Ridge global
 
@@ -69,3 +69,8 @@ A magnitude da confiança não transferiu com a mesma força: score × ICIR prod
 0,590 e turnover maior. A melhora do filtro também se concentrou em 2024–2025. Portanto,
 a evidência favorece a existência de regiões de previsibilidade, mas ainda requer o teste
 contra folhas aleatórias, robustez estatística e amostra intocada antes da conclusão.
+
+O placebo com 1.000 árvores confirmou a separação das folhas: o spread de IC observado
+foi **0,1238**, percentil **96,2%** do nulo e p-valor **0,039**. O incremento de Sharpe,
+porém, ficou no percentil 73,1% (`p=0,270`). A evidência sustenta a árvore como mecanismo
+de localização da previsibilidade, não a superioridade estatística da carteira atual.

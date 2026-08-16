@@ -2,10 +2,11 @@
 
 Pesquisa de uma estratégia quantitativa *cross-sectional long-short* baseada na hipótese de que a previsibilidade dos retornos não é homogênea no mercado. Em vez de aplicar a mesma convicção a todo o universo, a proposta identifica regiões interpretáveis, mede onde o ranking de retornos funciona de forma estável e dimensiona as posições de acordo com essa evidência.
 
-> **Estado atual:** `E000` a `E310` estão implementados. Os grupos fixos foram
+> **Estado atual:** `E000` a `E320` estão implementados. Os grupos fixos foram
 > rejeitados; a árvore rasa sobre momentum encontrou transferência positiva de IC e o
-> filtro de folhas melhorou o baseline. A ponderação contínua pelo ICIR não agregou.
-> Permutação, otimização e validação final ainda não foram executadas.
+> teste com 1.000 placebos confirmou a separação das folhas (`p=0,039`). O ganho de
+> Sharpe do filtro não superou o acaso (`p=0,270`). Otimização e validação final ainda
+> não foram executadas.
 
 ## Primeiro baseline reproduzível
 
@@ -53,6 +54,14 @@ Sharpe líquido de `0,586` para `0,651` e reduziu o drawdown de `−41,79%` para
 A ponderação contínua pela confiança teve Sharpe `0,590` e turnover maior; por isso não
 foi promovida. A melhora do filtro concentrou-se em 2024–2025 e ainda precisa superar
 folhas aleatórias, múltiplos testes e um período realmente intocado.
+
+## Teste contra folhas aleatórias
+
+No `E320`, a separação de IC entre folhas aprovadas e rejeitadas foi `0,1238`, acima de
+96,2% das 1.000 árvores placebo (`p=0,039`). Já o incremento de Sharpe foi apenas o
+percentil 73,1% do nulo (`p=0,270`). A evidência valida a função da árvore como
+segmentadora de previsibilidade, mas não confirma que o filtro atual seja uma
+monetização superior.
 
 ## Hipótese e arquitetura
 
@@ -150,6 +159,7 @@ A primeira evidência empírica deve incluir:
 | [`docs/E200_fixed_regions.md`](docs/E200_fixed_regions.md) | Protocolo, IC por região, confiança e decisão do portão E200/E210 |
 | [`docs/E120_ridge_diagnostics.md`](docs/E120_ridge_diagnostics.md) | Ablações, IC entre/dentro, perdas, estabilidade e decisão sobre a árvore |
 | [`docs/E300_shallow_tree.md`](docs/E300_shallow_tree.md) | Protocolo nested walk-forward, transferência das folhas e decisão E300/E310 |
+| [`docs/E320_random_leaves.md`](docs/E320_random_leaves.md) | Permutação contra árvores placebo, p-valores e decisão sobre a segmentação |
 | [`docs/Estudo.md`](docs/Estudo.md) | Especificação conceitual detalhada, fórmulas, riscos e plano de validação |
 | [`docs/Diretrizes Relatório FInal.md`](docs/Diretrizes%20Relatório%20FInal.md) | Transcrição das regras oficiais do relatório final |
 | [`docs/Relatório Final.md`](docs/Relatório%20Final.md) | Fonte do relatório final em Markdown; atualmente vazia |
@@ -174,7 +184,7 @@ O relatório também precisa:
 1. Congelar o candidato momentum e obter uma avaliação realmente intocada ou corrigida
    pelos seis testes de `E120`.
 2. Substituir/conciliar retornos Yahoo com eventos B3/CVM e incorporar setor PIT e borrow.
-3. Comparar a árvore com folhas aleatórias de tamanho semelhante (`E320`).
+3. Separar monetização e risco da árvore validada no nível de IC (`E400/E410`).
 4. Implementar risco, restrições e otimização somente sobre sinal validado.
 5. Executar robustez; registrar resultados positivos e negativos.
 6. Substituir o universo ex post por cadastro/composições históricas quando disponível.

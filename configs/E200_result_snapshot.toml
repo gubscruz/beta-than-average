@@ -1,0 +1,46 @@
+[experiment]
+id = "E200_fixed_regions"
+status = "completed_exploratory"
+executed_on = "2026-08-16"
+implementation_revision = "7bd521b4dd768cc141de2c82b5476604a69e8d76"
+execution_revision = "76376d11c89ab9c5042a17cffebeed3689bbf02b"
+configuration_sha256 = "c495dd7a71dfff606169e25c0eeeed3a9ac404db050ea2928813b18ee16619c5"
+input_panel_file_sha256 = "2a105b2afb33807bfbde07ee5f5bb6992fd4209861dcd1c3e8d6116346157414"
+input_predictions_file_sha256 = "085f0594fd89747d5bedba37a48b34a94fddbd79b90bb41a61d60507a5cec723"
+
+[coverage]
+grid_count = 2
+region_count = 8
+test_months = 96
+minimum_assets_per_region_month = 30
+
+[positive_regions_after_holm]
+liquidity_low_volatility_high_mean_ic = 0.04996669306296448
+liquidity_low_volatility_high_icir = 1.224146716290739
+liquidity_low_volatility_high_holm_p_value = 0.001378825823363076
+volatility_high_residual_momentum_high_mean_ic = 0.05129566333943158
+volatility_high_residual_momentum_high_icir = 1.1698959063217786
+volatility_high_residual_momentum_high_holm_p_value = 0.00008824677605940292
+
+[heterogeneity]
+regions_with_holm_significant_delta_vs_global = []
+mean_monthly_transition_rate_liquidity_x_volatility = 0.187289
+mean_monthly_transition_rate_volatility_x_residual_momentum = 0.232331
+
+[audit]
+assignments_data_sha256 = "fa8ba1b2c6206a5096fb4596b834e50088b78cad487367fb2033ccb360471bd6"
+regional_monthly_ic_data_sha256 = "2e267e65e2b02bd74430f9c788503302942fbca6c11922a244a72c6ffb2a748c"
+regional_summary_data_sha256 = "928f6d2ef60bf2ed14770a67554d64a3e780812f83e6a82893c6cf3a62053607"
+region_transitions_data_sha256 = "2f292f9fdb6b20e31f8711848cef90e25f15067ca44ce1d850f51056ff9fa0c5"
+
+[decision]
+gate = "test_causal_shrinkage_without_claiming_heterogeneity"
+rationale = "Two regions have positive adjusted IC, but no region differs significantly from the global IC after Holm correction."
+next_experiment = "E210_fixed_regions_shrinkage"
+
+[limitations]
+items = [
+    "Region tests reuse the already observed E100 test period and are exploratory.",
+    "Positive regional means do not establish a significant difference from the global signal.",
+    "Size and SUE grids were omitted because no accepted public point-in-time inputs were available.",
+]

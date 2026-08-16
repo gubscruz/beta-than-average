@@ -1,0 +1,61 @@
+[experiment]
+id = "E210_fixed_regions_shrinkage"
+status = "draft"
+parent = "E200_fixed_regions"
+purpose = "Test whether causally calibrated fixed-region confidence improves equal weights."
+
+[input]
+base_model_config = "configs/E100_ridge_global.toml"
+reference_strategy = "nested_global"
+retain_reference_model = true
+
+[walk_forward]
+training_periods = 60
+alpha_selection_periods = 11
+confidence_calibration_periods = 12
+test_periods = 12
+step_periods = 12
+embargo_periods_between_roles = 1
+expanding = true
+
+[grids.liquidity_x_volatility]
+first_feature = "log_median_dollar_volume_20d"
+second_feature = "volatility_63d"
+
+[grids.volatility_x_residual_momentum]
+first_feature = "volatility_63d"
+second_feature = "residual_momentum_12_1"
+
+[confidence]
+minimum_assets_per_region_month = 30
+minimum_history_periods = 12
+prior_strength_periods = 12.0
+ic_standard_deviation_floor = 0.05
+confidence_icir_scale = 1.0
+lower_bound = 0.0
+upper_bound = 1.0
+test_history_update = "only regional labels with label_end_date strictly before decision_date"
+
+[portfolio]
+strategies = [
+    "nested_global",
+    "liquidity_x_volatility_binary",
+    "liquidity_x_volatility_continuous",
+    "volatility_x_residual_momentum_binary",
+    "volatility_x_residual_momentum_continuous",
+]
+zero_confidence_policy = "cash"
+tail_fraction = 0.10
+gross_exposure = 1.0
+cost_bps = [5.0, 10.0, 25.0]
+central_cost_bps = 10.0
+
+[statistics]
+hac_lags = 4
+two_sided_alpha = 0.05
+multiple_testing_adjustment = "holm"
+paired_family = "net_return_delta_vs_nested_global"
+
+[governance]
+code_revision = "TBD"
+frozen_on = "TBD"

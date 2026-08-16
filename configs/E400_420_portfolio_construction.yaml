@@ -1,0 +1,52 @@
+experiment:
+  id: E400_420_portfolio_construction
+  tree_config: E300_shallow_tree.yaml
+
+portfolio_construction:
+  # Versão 2 congelada após a auditoria estrutural da primeira execução: caudas
+  # pequenas não conseguiam zerar beta só redistribuindo ações. A correção usa
+  # overlay de mercado + caixa; nenhum parâmetro foi escolhido por retorno.
+  # A árvore, o Ridge e a regra de confiança vêm integralmente do E300/E310.
+  tail_fraction: 0.10
+  minimum_holdings_per_side: 2
+  minimum_liquidity_zscore: -2.0
+  gross_exposure: 2.0
+  maximum_position: 0.60
+  maximum_leaf_gross_exposure: 1.50
+  maximum_leaf_gross_exposure_levels:
+    - 1.50
+    - 1.75
+    - 2.00
+  maximum_market_hedge: 1.00
+
+  # Retornos mensais já realizados, mas somente após label_end_date <= decisão.
+  covariance_lookback_months: 36
+  covariance_minimum_observations: 12
+  covariance_variance_floor: 0.0001
+
+  # O beta final é zerado por um overlay explícito de mercado + caixa.
+  # A hierarquia abaixo governa os demais relaxamentos e é sempre registrada.
+  turnover_limit_levels:
+    - 2.50
+    - 3.00
+    - 4.00
+
+  # Única especificação E420, sem busca de parâmetros no teste.
+  optimizer_alpha_scale: 0.01
+  optimizer_risk_aversion: 1.0
+  optimizer_turnover_penalty: 0.002
+
+  primary_cost_scenario: base
+  cost_scenarios:
+    - name: optimistic
+      transaction_cost_bps: 5.0
+      annual_short_borrow_bps: 0.0
+    - name: base
+      transaction_cost_bps: 10.0
+      annual_short_borrow_bps: 300.0
+    - name: stressed
+      transaction_cost_bps: 25.0
+      annual_short_borrow_bps: 600.0
+    - name: severe
+      transaction_cost_bps: 50.0
+      annual_short_borrow_bps: 1200.0

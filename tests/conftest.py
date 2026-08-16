@@ -10,10 +10,12 @@ import pytest
 from mosaico.config.schemas import (
     ExperimentConfig,
     FixedRegionExperimentConfig,
+    PortfolioExperimentConfig,
     RandomLeavesExperimentConfig,
     ShallowTreeExperimentConfig,
     load_config,
     load_fixed_region_config,
+    load_portfolio_experiment_config,
     load_random_leaves_config,
     load_shallow_tree_config,
 )
@@ -118,6 +120,27 @@ def random_leaves_config(
 
 
 @pytest.fixture
+def portfolio_experiment_config(
+    shallow_tree_config: ShallowTreeExperimentConfig,
+) -> PortfolioExperimentConfig:
+    loaded = load_portfolio_experiment_config(
+        Path("configs/E400_420_portfolio_construction.yaml")
+    )
+    return replace(
+        loaded,
+        tree_experiment=shallow_tree_config,
+        portfolio_construction=replace(
+            loaded.portfolio_construction,
+            covariance_lookback_months=12,
+            covariance_minimum_observations=6,
+            maximum_leaf_gross_exposure=2.0,
+            maximum_leaf_gross_exposure_levels=(2.0,),
+            turnover_limit_levels=(4.0,),
+        ),
+    )
+
+
+@pytest.fixture
 def synthetic_prices(small_config: ExperimentConfig) -> pd.DataFrame:
     rng = np.random.default_rng(2026)
     dates = pd.bdate_range("2017-01-02", periods=1_100)
@@ -178,10 +201,12 @@ def synthetic_model_panel() -> pd.DataFrame:
                     + pd.offsets.MonthEnd(1)
                     + pd.Timedelta(days=1),
                     "volatility_63d": volatility,
+                    "beta_252d": 0.65 + asset_index * 0.02,
                     "residual_momentum_12_1": momentum,
                     "log_median_traded_value_63d": liquidity,
                     "target_residual_return": target,
                     "realized_return": target + rng.normal(0, 0.005),
+                    "realized_market_return": 0.0,
                 }
             )
     return pd.DataFrame(rows)

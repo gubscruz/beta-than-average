@@ -189,13 +189,14 @@ forma preliminar; a ponderação contínua falhou. A separação de IC superou 9
 
 Objetivo: testar se a monetização sofisticada acrescenta valor ao sinal validado.
 
-- [ ] Refinar custos por liquidez, spread, impacto e borrow conforme os dados.
-- [ ] Implementar covariância com shrinkage.
-- [ ] Implementar limites de exposição bruta, ativo, setor, liquidez, short e turnover.
-- [ ] Implementar neutralidade financeira, de mercado e setorial.
-- [ ] Registrar infeasibilidade e relaxamentos de restrições.
-- [ ] Implementar o otimizador com penalizações de risco e turnover.
-- [ ] Comparar pesos iguais, risco simples e otimização completa sob os mesmos custos.
+- [x] Implementar cenários explícitos de negociação e borrow; calibração histórica segue pendente.
+- [x] Implementar covariância com shrinkage.
+- [x] Implementar limites de exposição bruta, ativo, folha, liquidez, short e turnover.
+- [ ] Implementar limite e neutralidade setorial quando houver classificação PIT.
+- [x] Implementar neutralidade financeira e de mercado; beta usa overlay de índice + caixa.
+- [x] Registrar infeasibilidade e relaxamentos de restrições.
+- [x] Implementar o otimizador com penalizações de risco e turnover.
+- [x] Comparar pesos iguais, risco simples e otimização completa sob os mesmos custos.
 - [ ] Avaliar sensibilidade a lambda, gamma e limites sem escolher parâmetros pelo teste final.
 
 Experimentos principais:
@@ -212,6 +213,10 @@ Artefatos para o relatório:
 - fronteira entre retorno líquido, risco e giro.
 
 Critério de aceite: o otimizador só integra o modelo principal se melhorar o perfil líquido de risco sem depender de posições extremas ou parâmetros frágeis.
+
+Resultado: **não passou**. E400 teve Sharpe 0,556; E410, 0,468; E420, 0,426 no cenário
+primário. E410/E420 reduziram volatilidade e E420 reduziu drawdown/turnover, mas não
+melhoraram a eficiência líquida. Pesos iguais permanecem como especificação principal.
 
 ### Fase 6 — Validação final e robustez
 
@@ -424,7 +429,8 @@ O projeto estará pronto para o relatório quando:
 
 ## 12. Próxima ação
 
-Avançar para `E400/E410`, mantendo a árvore congelada. A camada de regiões passou no
-placebo de IC (`p=0,039`), mas o ganho de Sharpe do filtro não (`p=0,270`); portanto a
-próxima pergunta é como monetizar o sinal com risco, custos e concentração controlados.
-Em paralelo, buscar amostra intocada e conciliar retornos Yahoo com eventos B3/CVM.
+Avançar para `E500_final_validation` sem retunar E400–E420. A árvore passou no placebo de
+IC (`p=0,039`), mas nem o ganho de Sharpe do filtro (`p=0,270`) nem a otimização de
+carteira foram confirmados. Aplicar Newey–West, bootstrap em blocos, Deflated Sharpe,
+subperíodos e custos; em paralelo, buscar amostra intocada, setor PIT, borrow e conciliar
+retornos Yahoo com eventos B3/CVM.

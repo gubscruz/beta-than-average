@@ -2,11 +2,11 @@
 
 Pesquisa de uma estratégia quantitativa *cross-sectional long-short* baseada na hipótese de que a previsibilidade dos retornos não é homogênea no mercado. Em vez de aplicar a mesma convicção a todo o universo, a proposta identifica regiões interpretáveis, mede onde o ranking de retornos funciona de forma estável e dimensiona as posições de acordo com essa evidência.
 
-> **Estado atual:** `E000` a `E320` estão implementados. Os grupos fixos foram
+> **Estado atual:** `E000` a `E420` estão implementados. Os grupos fixos foram
 > rejeitados; a árvore rasa sobre momentum encontrou transferência positiva de IC e o
 > teste com 1.000 placebos confirmou a separação das folhas (`p=0,039`). O ganho de
-> Sharpe do filtro não superou o acaso (`p=0,270`). Otimização e validação final ainda
-> não foram executadas.
+> Sharpe do filtro não superou o acaso (`p=0,270`). O E400 sobreviveu ao cenário-base,
+> mas risco e otimização reduziram o Sharpe; a validação final ainda está pendente.
 
 ## Primeiro baseline reproduzível
 
@@ -62,6 +62,18 @@ No `E320`, a separação de IC entre folhas aprovadas e rejeitadas foi `0,1238`,
 percentil 73,1% do nulo (`p=0,270`). A evidência valida a função da árvore como
 segmentadora de previsibilidade, mas não confirma que o filtro atual seja uma
 monetização superior.
+
+## Custos, risco e otimização
+
+O `E400–E420` congelou o alpha do E300/E310 e comparou pesos iguais, risco Ledoit–Wolf e
+otimização alpha-risco-turnover sob o mesmo cenário de 10 bps por turnover mais 300 bps
+ao ano de borrow. O E400 obteve retorno anualizado de `12,55%`, volatilidade de `29,05%`
+e Sharpe `0,556`. E410 reduziu a volatilidade para `24,00%`, mas o Sharpe caiu para
+`0,468`; E420 reduziu turnover e drawdown, porém caiu para Sharpe `0,426`.
+
+Beta foi zerado por overlay de mercado e caixa. Setor PIT e disponibilidade histórica de
+short continuam ausentes. Pelo critério congelado, a otimização foi rejeitada e pesos
+iguais permanecem como carteira principal até `E500`.
 
 ## Hipótese e arquitetura
 
@@ -160,6 +172,7 @@ A primeira evidência empírica deve incluir:
 | [`docs/E120_ridge_diagnostics.md`](docs/E120_ridge_diagnostics.md) | Ablações, IC entre/dentro, perdas, estabilidade e decisão sobre a árvore |
 | [`docs/E300_shallow_tree.md`](docs/E300_shallow_tree.md) | Protocolo nested walk-forward, transferência das folhas e decisão E300/E310 |
 | [`docs/E320_random_leaves.md`](docs/E320_random_leaves.md) | Permutação contra árvores placebo, p-valores e decisão sobre a segmentação |
+| [`docs/E400_E420_portfolio_construction.md`](docs/E400_E420_portfolio_construction.md) | Custos, covariância, restrições, overlay de beta, otimização e decisão E400–E420 |
 | [`docs/Estudo.md`](docs/Estudo.md) | Especificação conceitual detalhada, fórmulas, riscos e plano de validação |
 | [`docs/Diretrizes Relatório FInal.md`](docs/Diretrizes%20Relatório%20FInal.md) | Transcrição das regras oficiais do relatório final |
 | [`docs/Relatório Final.md`](docs/Relatório%20Final.md) | Fonte do relatório final em Markdown; atualmente vazia |
@@ -184,9 +197,9 @@ O relatório também precisa:
 1. Congelar o candidato momentum e obter uma avaliação realmente intocada ou corrigida
    pelos seis testes de `E120`.
 2. Substituir/conciliar retornos Yahoo com eventos B3/CVM e incorporar setor PIT e borrow.
-3. Separar monetização e risco da árvore validada no nível de IC (`E400/E410`).
-4. Implementar risco, restrições e otimização somente sobre sinal validado.
-5. Executar robustez; registrar resultados positivos e negativos.
+3. Executar `E500`: Newey–West, bootstrap em blocos, DSR e robustez por subperíodo.
+4. Calibrar custos, borrow, hedge negociável e setor com fontes históricas PIT.
+5. Preservar E410/E420 como resultado negativo, sem retunar no mesmo teste.
 6. Substituir o universo ex post por cadastro/composições históricas quando disponível.
 7. Produzir o relatório final apenas com resultados reproduzíveis e revisados.
 

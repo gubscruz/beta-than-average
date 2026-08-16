@@ -7,6 +7,7 @@ from mosaico.config import (
     load_config,
     load_diagnostic_config,
     load_fixed_region_config,
+    load_portfolio_experiment_config,
     load_random_leaves_config,
     load_shallow_tree_config,
 )
@@ -58,6 +59,15 @@ def build_parser() -> argparse.ArgumentParser:
         type=Path,
         default=Path("configs/E320_random_leaves.yaml"),
     )
+    portfolios = subparsers.add_parser(
+        "run-portfolios",
+        help="Executa E400-E420 com custos, risco e otimização",
+    )
+    portfolios.add_argument(
+        "--portfolio-config",
+        type=Path,
+        default=Path("configs/E400_420_portfolio_construction.yaml"),
+    )
     subparsers.add_parser("run-all", help="Reconstrói dados e executa o benchmark")
     return parser
 
@@ -96,6 +106,17 @@ def main() -> None:
         )
         summary = runner.run_random_leaves(random_config, args.random_config)
         print(summary.to_string(float_format=lambda value: f"{value:.4f}"))
+        return
+    if args.command == "run-portfolios":
+        portfolio_config = load_portfolio_experiment_config(args.portfolio_config)
+        runner = ExperimentRunner(
+            portfolio_config.tree_experiment.base,
+            portfolio_config.tree_experiment.base_config_path,
+        )
+        metrics = runner.run_portfolio_construction(
+            portfolio_config, args.portfolio_config
+        )
+        print(metrics.to_string(float_format=lambda value: f"{value:.4f}"))
         return
 
     config = load_config(args.config)

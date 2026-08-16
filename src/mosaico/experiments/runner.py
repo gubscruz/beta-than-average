@@ -13,6 +13,7 @@ from mosaico.config.schemas import (
     DiagnosticExperimentConfig,
     ExperimentConfig,
     FixedRegionExperimentConfig,
+    PortfolioExperimentConfig,
     RandomLeavesExperimentConfig,
     ShallowTreeExperimentConfig,
 )
@@ -23,6 +24,8 @@ from mosaico.models.confidence import RegionConfidenceEstimator
 from mosaico.models.fixed_regions import FixedRegionBacktester
 from mosaico.models.ridge import RidgeBenchmarkBacktester
 from mosaico.models.tree_backtest import ShallowTreeBacktester
+from mosaico.portfolio.construction import PortfolioConstructionBacktester
+from mosaico.reporting.portfolio_charts import PortfolioChartBuilder
 from mosaico.validation.diagnostics import FeatureAblationResult, RidgeDiagnosticSuite
 from mosaico.validation.metrics import (
     comparative_performance_table,
@@ -480,6 +483,134 @@ class ExperimentRunner:
             },
         )
         return result.empirical_summary.set_index("metric")
+
+    def run_portfolio_construction(
+        self,
+        portfolio_config: PortfolioExperimentConfig,
+        portfolio_config_path: Path,
+    ) -> pd.DataFrame:
+        panel_path = self.config.outputs.processed_directory / "model_panel.csv"
+        if not panel_path.exists():
+            panel = self.build_data()
+        else:
+            panel = pd.read_csv(panel_path, parse_dates=DATE_COLUMNS)
+        tree_result = ShallowTreeBacktester(portfolio_config.tree_experiment).run(panel)
+        result = PortfolioConstructionBacktester(portfolio_config).run(panel, tree_result)
+        metrics = multi_strategy_performance_table(
+            result.monthly_returns,
+            {
+                "alpha_equal_weight": "E400 alpha D10-D1 pesos iguais",
+                "risk_controlled": "E410 controle de risco",
+                "optimized": "E420 alpha-risco-turnover",
+            },
+        )
+
+        root = self.config.outputs.artifacts_directory
+        directories = {
+            "E400": root / "E400_equal_weight_costed",
+            "E410": root / "E410_risk_controlled",
+            "E420": root / "E420_optimized",
+        }
+        for directory in directories.values():
+            directory.mkdir(parents=True, exist_ok=True)
+
+        e400_outputs = {
+            "weights": directories["E400"] / "weights.csv",
+            "monthly_returns": directories["E400"] / "monthly_returns.csv",
+            "cost_sensitivity": directories["E400"] / "cost_sensitivity.csv",
+            "selection_audit": directories["E400"] / "selection_audit.csv",
+        }
+        result.weights.loc[result.weights["strategy"] == "alpha_equal_weight"].to_csv(
+            e400_outputs["weights"], index=False
+        )
+        self._strategy_columns(result.monthly_returns, "alpha_equal_weight").to_csv(
+            e400_outputs["monthly_returns"], index=False
+        )
+        result.cost_sensitivity.loc[
+            result.cost_sensitivity["strategy"] == "alpha_equal_weight"
+        ].to_csv(e400_outputs["cost_sensitivity"], index=False)
+        result.selection_audit.to_csv(e400_outputs["selection_audit"], index=False)
+
+        e410_outputs = {
+            "weights": directories["E410"] / "weights.csv",
+            "monthly_returns": directories["E410"] / "monthly_returns.csv",
+            "covariance_diagnostics": (
+                directories["E410"] / "covariance_diagnostics.csv"
+            ),
+            "constraint_summary": directories["E410"] / "constraint_summary.csv",
+        }
+        result.weights.loc[result.weights["strategy"] == "risk_controlled"].to_csv(
+            e410_outputs["weights"], index=False
+        )
+        self._strategy_columns(result.monthly_returns, "risk_controlled").to_csv(
+            e410_outputs["monthly_returns"], index=False
+        )
+        result.covariance_diagnostics.to_csv(
+            e410_outputs["covariance_diagnostics"], index=False
+        )
+        result.constraint_summary.loc[
+            result.constraint_summary["strategy"] == "risk_controlled"
+        ].to_csv(e410_outputs["constraint_summary"], index=False)
+
+        e420_outputs = {
+            "weights": directories["E420"] / "weights.csv",
+            "monthly_returns": directories["E420"] / "monthly_returns.csv",
+            "performance_comparison": directories["E420"] / "performance_comparison.csv",
+            "cost_sensitivity": directories["E420"] / "cost_sensitivity.csv",
+            "constraint_summary": directories["E420"] / "constraint_summary.csv",
+        }
+        figure_outputs = PortfolioChartBuilder().build_all(
+            result.monthly_returns,
+            metrics,
+            result.cost_sensitivity,
+            directories["E420"],
+        )
+        e420_outputs.update(figure_outputs)
+        result.weights.loc[result.weights["strategy"] == "optimized"].to_csv(
+            e420_outputs["weights"], index=False
+        )
+        result.monthly_returns.to_csv(e420_outputs["monthly_returns"], index=False)
+        metrics.to_csv(e420_outputs["performance_comparison"])
+        result.cost_sensitivity.to_csv(e420_outputs["cost_sensitivity"], index=False)
+        result.constraint_summary.to_csv(
+            e420_outputs["constraint_summary"], index=False
+        )
+
+        config_paths = {
+            "base": portfolio_config.tree_experiment.base_config_path,
+            "tree": portfolio_config.tree_config_path,
+            "portfolio": portfolio_config_path,
+        }
+        self._write_manifest(
+            "run-equal-weight-costed",
+            e400_outputs,
+            directory=directories["E400"],
+            experiment_id="E400_equal_weight_costed",
+            config_paths=config_paths,
+        )
+        self._write_manifest(
+            "run-risk-controlled",
+            e410_outputs,
+            directory=directories["E410"],
+            experiment_id="E410_risk_controlled",
+            config_paths=config_paths,
+        )
+        self._write_manifest(
+            "run-optimized",
+            e420_outputs,
+            directory=directories["E420"],
+            experiment_id="E420_optimized",
+            config_paths=config_paths,
+        )
+        return metrics
+
+    @staticmethod
+    def _strategy_columns(frame: pd.DataFrame, strategy: str) -> pd.DataFrame:
+        common = ["fold_id", "decision_date"]
+        strategy_columns = [
+            column for column in frame.columns if column.startswith(f"{strategy}_")
+        ]
+        return frame.loc[:, [*common, *strategy_columns]]
 
     def _write_candidate_artifacts(
         self,

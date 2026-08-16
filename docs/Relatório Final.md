@@ -1,8 +1,8 @@
 # Mosaico de Predizibilidade Condicional — rascunho orientado a evidências
 
-> **Status:** `E000` a `E320` foram concluídos. A árvore superou o placebo na separação
-> de IC, mas não no incremento de Sharpe. A validação final e a otimização permanecem
-> pendentes.
+> **Status:** `E000` a `E420` foram concluídos. A árvore superou o placebo na separação
+> de IC, mas não no incremento de Sharpe; a otimização reduziu risco, porém não superou
+> pesos iguais. A validação final permanece pendente.
 
 ## Evidência inicial — benchmark Ridge global
 
@@ -74,3 +74,21 @@ O placebo com 1.000 árvores confirmou a separação das folhas: o spread de IC 
 foi **0,1238**, percentil **96,2%** do nulo e p-valor **0,039**. O incremento de Sharpe,
 porém, ficou no percentil 73,1% (`p=0,270`). A evidência sustenta a árvore como mecanismo
 de localização da previsibilidade, não a superioridade estatística da carteira atual.
+
+## Construção da carteira — simplicidade venceu
+
+Mantendo Ridge, árvore e confiança congelados, comparamos o alpha D10–D1 em pesos iguais,
+controle de risco Ledoit–Wolf e otimização alpha-risco-turnover. O cenário-base desconta
+10 bps por turnover e 300 bps a.a. de borrow. E410/E420 zeram beta por overlay de mercado
+e caixa; neutralidade setorial não foi aplicada por falta de classificação PIT.
+
+| Carteira líquida | Retorno anualizado | Volatilidade | Sharpe | Max drawdown |
+|---|---:|---:|---:|---:|
+| E400 pesos iguais | 12,55% | 29,05% | 0,556 | −35,83% |
+| E410 risco | 8,67% | 24,00% | 0,468 | −37,95% |
+| E420 otimizada | 7,65% | 24,33% | 0,426 | −33,19% |
+
+O risco caiu, mas o retorno caiu ainda mais. Pelo portão definido, E410/E420 foram
+rejeitados e E400 permanece como carteira principal. Essa ablação negativa impede que a
+sofisticação do otimizador esconda a qualidade real do sinal. Borrow e custos são
+cenários, o hedge de índice é uma proxy e ainda faltam setor PIT e instrumento negociável.

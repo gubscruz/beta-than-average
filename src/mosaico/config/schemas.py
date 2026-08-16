@@ -317,6 +317,102 @@ class RandomLeavesExperimentConfig:
         self.random_leaves.validate()
 
 
+@dataclass(frozen=True)
+class CostScenarioConfig:
+    name: str
+    transaction_cost_bps: float
+    annual_short_borrow_bps: float
+
+    def validate(self) -> None:
+        if not self.name:
+            raise ValueError("Cenário de custo deve ter nome")
+        if self.transaction_cost_bps < 0 or self.annual_short_borrow_bps < 0:
+            raise ValueError("Custos e borrow não podem ser negativos")
+
+
+@dataclass(frozen=True)
+class PortfolioConstructionConfig:
+    tail_fraction: float
+    minimum_holdings_per_side: int
+    minimum_liquidity_zscore: float
+    gross_exposure: float
+    maximum_position: float
+    maximum_leaf_gross_exposure: float
+    maximum_leaf_gross_exposure_levels: tuple[float, ...]
+    maximum_market_hedge: float
+    covariance_lookback_months: int
+    covariance_minimum_observations: int
+    covariance_variance_floor: float
+    turnover_limit_levels: tuple[float, ...]
+    optimizer_alpha_scale: float
+    optimizer_risk_aversion: float
+    optimizer_turnover_penalty: float
+    primary_cost_scenario: str
+    cost_scenarios: tuple[CostScenarioConfig, ...]
+
+    def validate(self) -> None:
+        if not 0 < self.tail_fraction < 0.5:
+            raise ValueError("tail_fraction deve estar entre zero e 0,5")
+        if self.minimum_holdings_per_side < 2:
+            raise ValueError("São necessários ao menos dois ativos por lado")
+        if self.gross_exposure <= 0:
+            raise ValueError("gross_exposure deve ser positiva")
+        if not 0 < self.maximum_position <= self.gross_exposure / 2.0:
+            raise ValueError("maximum_position incompatível com a exposição")
+        if self.maximum_leaf_gross_exposure <= 0:
+            raise ValueError("Limite por folha deve ser positivo")
+        if (
+            not self.maximum_leaf_gross_exposure_levels
+            or self.maximum_leaf_gross_exposure_levels[0]
+            != self.maximum_leaf_gross_exposure
+            or tuple(sorted(self.maximum_leaf_gross_exposure_levels))
+            != self.maximum_leaf_gross_exposure_levels
+        ):
+            raise ValueError("Hierarquia de limites por folha inválida")
+        if self.maximum_market_hedge <= 0:
+            raise ValueError("Limite do hedge de mercado deve ser positivo")
+        if self.covariance_lookback_months < 12:
+            raise ValueError("Covariância exige pelo menos 12 meses")
+        if not 3 <= self.covariance_minimum_observations <= self.covariance_lookback_months:
+            raise ValueError("Observações mínimas incompatíveis com o lookback")
+        if self.covariance_variance_floor <= 0:
+            raise ValueError("Piso de variância deve ser positivo")
+        if not self.turnover_limit_levels or min(self.turnover_limit_levels) <= 0:
+            raise ValueError("Limites de turnover inválidos")
+        if tuple(sorted(self.turnover_limit_levels)) != self.turnover_limit_levels:
+            raise ValueError("Limites de turnover devem estar em ordem crescente")
+        if min(
+            self.optimizer_alpha_scale,
+            self.optimizer_risk_aversion,
+            self.optimizer_turnover_penalty,
+        ) < 0:
+            raise ValueError("Parâmetros do otimizador não podem ser negativos")
+        names = [scenario.name for scenario in self.cost_scenarios]
+        if len(names) != len(set(names)):
+            raise ValueError("Nomes de cenários de custo duplicados")
+        if self.primary_cost_scenario not in names:
+            raise ValueError("Cenário de custo primário não foi definido")
+        for scenario in self.cost_scenarios:
+            scenario.validate()
+        side_exposure = self.gross_exposure / 2.0
+        if self.minimum_holdings_per_side * self.maximum_position < side_exposure:
+            raise ValueError("Limite por ativo torna a exposição lateral inviável")
+
+
+@dataclass(frozen=True)
+class PortfolioExperimentConfig:
+    experiment_id: str
+    tree_config_path: Path
+    tree_experiment: ShallowTreeExperimentConfig
+    portfolio_construction: PortfolioConstructionConfig
+
+    def validate(self) -> None:
+        if self.experiment_id != "E400_420_portfolio_construction":
+            raise ValueError("O bloco deve usar id=E400_420_portfolio_construction")
+        self.tree_experiment.validate()
+        self.portfolio_construction.validate()
+
+
 def _as_date(value: Any) -> date:
     if isinstance(value, date):
         return value
@@ -470,6 +566,39 @@ def load_random_leaves_config(path: str | Path) -> RandomLeavesExperimentConfig:
         tree_config_path=tree_path,
         tree_experiment=load_shallow_tree_config(tree_path),
         random_leaves=RandomLeavesConfig(**raw["random_leaves"]),
+    )
+    config.validate()
+    return config
+
+
+def load_portfolio_experiment_config(path: str | Path) -> PortfolioExperimentConfig:
+    config_path = Path(path)
+    raw = yaml.safe_load(config_path.read_text(encoding="utf-8"))
+    if not isinstance(raw, dict):
+        raise ValueError("Configuração YAML deve ser um mapeamento")
+    experiment = raw["experiment"]
+    tree_path = config_path.parent / Path(str(experiment["tree_config"]))
+    portfolio_raw = dict(raw["portfolio_construction"])
+    portfolio_raw["turnover_limit_levels"] = tuple(
+        float(value) for value in portfolio_raw["turnover_limit_levels"]
+    )
+    portfolio_raw["maximum_leaf_gross_exposure_levels"] = tuple(
+        float(value)
+        for value in portfolio_raw["maximum_leaf_gross_exposure_levels"]
+    )
+    portfolio_raw["cost_scenarios"] = tuple(
+        CostScenarioConfig(
+            name=str(scenario["name"]),
+            transaction_cost_bps=float(scenario["transaction_cost_bps"]),
+            annual_short_borrow_bps=float(scenario["annual_short_borrow_bps"]),
+        )
+        for scenario in portfolio_raw["cost_scenarios"]
+    )
+    config = PortfolioExperimentConfig(
+        experiment_id=str(experiment["id"]),
+        tree_config_path=tree_path,
+        tree_experiment=load_shallow_tree_config(tree_path),
+        portfolio_construction=PortfolioConstructionConfig(**portfolio_raw),
     )
     config.validate()
     return config

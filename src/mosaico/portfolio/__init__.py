@@ -1,1 +1,1 @@
-"""Construção de carteiras e custos."""
+"""Portfolio construction, costs, and causal risk estimation."""

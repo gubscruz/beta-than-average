@@ -10,7 +10,7 @@ def test_versioned_contract_is_frozen_and_resolved() -> None:
 
     assert contract.experiment_id == "E000_contract"
     assert contract.status == "frozen"
-    assert contract.data["scope"]["market"] == "United States listed equities"
+    assert contract.data["scope"]["market"] == "Brazilian equities in the current Ibovespa"
     assert contract.data["scope"]["data_source"].startswith("yfinance")
     assert contract.unresolved_paths() == ()
 

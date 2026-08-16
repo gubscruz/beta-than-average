@@ -33,8 +33,8 @@ class MonthlyFeatureConfig:
     momentum_skip_lag: int = 21
     beta_window: int = 231
     minimum_history: int = 252
-    minimum_price: float = 5.0
-    minimum_median_dollar_volume: float = 10_000_000.0
+    minimum_price: float = 2.0
+    minimum_median_dollar_volume: float = 5_000_000.0
     annualization_sessions: int = 252
 
     def __post_init__(self) -> None:
@@ -193,7 +193,7 @@ def build_monthly_model_panel(
 ) -> pd.DataFrame:
     """Build features and labels while separating eligibility from label availability."""
 
-    _require_columns(universe, {"symbol", "security", "gics_sector"}, "universe")
+    _require_columns(universe, {"symbol", "security", "sector"}, "universe")
     if universe["symbol"].duplicated().any():
         raise FeatureConstructionError("Universe contains duplicate symbols.")
 
@@ -211,6 +211,7 @@ def build_monthly_model_panel(
         "symbol",
         "session_date",
         "history_sessions",
+        "close",
         "adj_close",
         "median_dollar_volume_20d",
         "beta_231d_lag21",
@@ -238,7 +239,7 @@ def build_monthly_model_panel(
     features_available = np.isfinite(panel[list(_MODEL_FEATURES)]).all(axis=1)
     panel["eligible_at_decision"] = (
         panel["history_sessions"].ge(config.minimum_history)
-        & panel["adj_close"].ge(config.minimum_price)
+        & panel["close"].ge(config.minimum_price)
         & panel["median_dollar_volume_20d"].ge(config.minimum_median_dollar_volume)
         & features_available
     )
@@ -253,7 +254,7 @@ def build_monthly_model_panel(
     panel["as_of_date"] = panel["decision_date"]
     panel["feature_available_at"] = panel["decision_date"]
     panel = panel.merge(
-        universe[["symbol", "security", "gics_sector"]],
+        universe[["symbol", "security", "sector"]],
         on="symbol",
         how="left",
         validate="many_to_one",
@@ -345,7 +346,7 @@ def _decision_exclusion_reason(
         [
             panel["history_sessions"].isna(),
             panel["history_sessions"].lt(config.minimum_history),
-            panel["adj_close"].lt(config.minimum_price),
+            panel["close"].lt(config.minimum_price),
             panel["median_dollar_volume_20d"].lt(config.minimum_median_dollar_volume),
             ~features_available,
         ],

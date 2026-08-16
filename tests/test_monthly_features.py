@@ -63,7 +63,7 @@ def _universe() -> pd.DataFrame:
         {
             "symbol": ["A", "B"],
             "security": ["Asset A", "Asset B"],
-            "gics_sector": ["One", "Two"],
+            "sector": ["One", "Two"],
         }
     )
 
@@ -151,15 +151,15 @@ def test_decision_eligibility_does_not_depend_on_future_label() -> None:
     assert not bool(row["usable_for_training"])
 
 
-def test_minimum_price_uses_adjusted_close_from_the_frozen_contract() -> None:
+def test_minimum_price_uses_traded_close_without_future_split_adjustments() -> None:
     prices, benchmark = _synthetic_prices()
-    prices.loc[prices["symbol"].eq("A"), "close"] = (
-        prices.loc[prices["symbol"].eq("A"), "adj_close"] * 10.0
+    prices.loc[prices["symbol"].eq("A"), "adj_close"] = (
+        prices.loc[prices["symbol"].eq("A"), "close"] * 0.1
     )
-    adjusted_price = TEST_CONFIG.minimum_price * 0.5
+    traded_price = TEST_CONFIG.minimum_price * 0.5
     last_decision = build_rebalance_schedule(benchmark)["observation_date"].iloc[-1]
-    prices.loc[prices["symbol"].eq("A") & prices["session_date"].eq(last_decision), "adj_close"] = (
-        adjusted_price
+    prices.loc[prices["symbol"].eq("A") & prices["session_date"].eq(last_decision), "close"] = (
+        traded_price
     )
 
     panel = build_monthly_model_panel(prices, benchmark, _universe(), config=TEST_CONFIG)
@@ -167,6 +167,6 @@ def test_minimum_price_uses_adjusted_close_from_the_frozen_contract() -> None:
         panel["symbol"].eq("A") & panel["decision_date"].eq(pd.Timestamp(last_decision, tz="UTC"))
     ].iloc[0]
 
-    assert np.isclose(row["adj_close"], adjusted_price)
+    assert np.isclose(row["close"], traded_price)
     assert not bool(row["eligible_at_decision"])
     assert row["exclusion_reason"] == "price_below_minimum"

@@ -145,7 +145,7 @@ def run_e100_file(
             "portfolio_manifest": str(portfolio_manifest),
         },
         "limitations": [
-            "Current S&P 500 membership creates survivorship bias.",
+            "Current Ibovespa membership creates survivorship bias.",
             "yfinance is an exploratory source without a point-in-time service guarantee.",
             "No statistical inference or multiple-testing correction is included in E100.",
         ],

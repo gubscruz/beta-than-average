@@ -29,7 +29,7 @@ test_periods = 12
 step_periods = 12
 embargo_periods = 1
 expanding = true
-minimum_assets_per_ic = 30
+minimum_assets_per_ic = 20
 
 [portfolio]
 tail_fraction = 0.10
@@ -42,8 +42,6 @@ turnover_convention = "sum absolute trades versus post-return drift on the cost-
 cost_application = "turnover times one-way bps deducted from the same holding-period return"
 
 [governance]
-code_revision = "933ae210f39c2f44ac7a960442dd9e90cfa0dced"
-frozen_on = "2026-08-15"
-corrective_code_revision = "59a958ca87998c626022b1e5d4b3b0a4ee345ba7"
-corrected_on = "2026-08-16"
-correction_reason = "E550 corrected adjusted-close eligibility and drift-aware turnover without changing the model hypothesis."
+code_revision = "pending_b3_protocol_commit"
+frozen_on = "2026-08-16"
+market_revision = "B3 pilot; minimum monthly cross-section reduced from 30 to 20 before observing B3 results."

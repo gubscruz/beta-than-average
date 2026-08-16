@@ -102,7 +102,7 @@ def download_prices(
         "known_limitations": [
             "Unofficial source without a service-level guarantee.",
             "Vendor history can be revised after this immutable local snapshot.",
-            "The current static universe creates survivorship bias.",
+            "The current static index universe creates survivorship bias.",
         ],
     }
     return write_csv_snapshot(panel, output, manifest, compress=True, overwrite=overwrite)

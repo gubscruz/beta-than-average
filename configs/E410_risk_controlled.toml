@@ -11,7 +11,7 @@ score_column = "score_z"
 realized_return = "forward_total_return_1m"
 beta_column = "beta_231d_lag21"
 volatility_column = "volatility_63d"
-sector_column = "gics_sector"
+sector_column = "sector"
 
 [selection]
 within_sector_tail_fraction = 0.10

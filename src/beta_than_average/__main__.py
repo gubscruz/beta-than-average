@@ -11,7 +11,7 @@ import pandas as pd
 from beta_than_average.contracts import ContractError, ExperimentContract
 from beta_than_average.data.quality import assess_price_file
 from beta_than_average.data.snapshots import SnapshotExistsError
-from beta_than_average.data.universe import UniverseSourceError, snapshot_sp500_universe
+from beta_than_average.data.universe import UniverseSourceError, snapshot_ibovespa_universe
 from beta_than_average.data.yfinance_source import (
     PriceDownloadConfig,
     PriceSourceError,
@@ -36,7 +36,7 @@ def main() -> int:
     contract_parser = subparsers.add_parser("check-contract")
     contract_parser.add_argument("path", type=Path)
 
-    universe_parser = subparsers.add_parser("snapshot-sp500")
+    universe_parser = subparsers.add_parser("snapshot-ibovespa")
     universe_parser.add_argument("--output", type=Path, required=True)
     universe_parser.add_argument("--as-of", type=date.fromisoformat)
     universe_parser.add_argument("--overwrite", action="store_true")
@@ -108,8 +108,8 @@ def main() -> int:
 
     if args.command == "check-contract":
         return _check_contract(args.path)
-    if args.command == "snapshot-sp500":
-        return _snapshot_sp500(args.output, args.as_of, args.overwrite)
+    if args.command == "snapshot-ibovespa":
+        return _snapshot_ibovespa(args.output, args.as_of, args.overwrite)
     if args.command == "download-prices":
         return _download_prices(
             args.universe,
@@ -167,9 +167,9 @@ def _check_contract(path: Path) -> int:
     return 0
 
 
-def _snapshot_sp500(output: Path, as_of: date | None, overwrite: bool) -> int:
+def _snapshot_ibovespa(output: Path, as_of: date | None, overwrite: bool) -> int:
     try:
-        snapshot_path, manifest_path = snapshot_sp500_universe(
+        snapshot_path, manifest_path = snapshot_ibovespa_universe(
             output, as_of=as_of, overwrite=overwrite
         )
     except (OSError, SnapshotExistsError, UniverseSourceError, ValueError) as error:

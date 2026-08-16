@@ -57,6 +57,8 @@ class FinalValidationConfig:
     permutation_seed: int
     independent_trials: int
     dsr_sensitivity_trials: tuple[int, ...]
+    minimum_global_assets: int
+    minimum_subgroup_assets: int
     minimum_sector_assets: int
     regime_minimum_history: int
     subperiod_years: int
@@ -116,6 +118,8 @@ def load_final_validation_config(path: Path) -> FinalValidationConfig:
         permutation_seed=int(permutation["seed"]),
         independent_trials=int(dsr["independent_trials_assumed"]),
         dsr_sensitivity_trials=tuple(int(value) for value in dsr["sensitivity_trial_counts"]),
+        minimum_global_assets=int(subgroups["minimum_assets_per_month"]),
+        minimum_subgroup_assets=int(subgroups["minimum_assets_per_subgroup_month"]),
         minimum_sector_assets=int(subgroups["minimum_assets_per_sector_month"]),
         regime_minimum_history=int(subgroups["volatility_regime_minimum_history_months"]),
         subperiod_years=int(subgroups["subperiod_years"]),
@@ -156,11 +160,27 @@ def run_e500_file(
     panel = pd.read_csv(panel_path, low_memory=False)
     for frame in (scores, portfolio, panel):
         frame["decision_date"] = pd.to_datetime(frame["decision_date"], utc=True)
-    primary = portfolio.loc[portfolio["strategy"].eq(config.primary_strategy)].sort_values(
-        "decision_date"
-    )
+    if "strategy" in portfolio:
+        primary = portfolio.loc[portfolio["strategy"].eq(config.primary_strategy)].copy()
+    else:
+        primary = portfolio.copy()
+        primary["strategy"] = config.primary_strategy
+    primary = primary.sort_values("decision_date")
     if primary.empty:
         raise RidgeExperimentError("E500 primary strategy is absent from portfolio input.")
+
+    score_attributes = ("log_median_dollar_volume_20d", "volatility_63d")
+    missing_attributes = [column for column in score_attributes if column not in scores]
+    if missing_attributes:
+        attributes = panel[["symbol", "decision_date", *missing_attributes]]
+        scores = scores.merge(
+            attributes,
+            on=["symbol", "decision_date"],
+            how="left",
+            validate="one_to_one",
+        )
+    if scores[list(score_attributes)].isna().any().any():
+        raise RidgeExperimentError("E500 could not match subgroup attributes for every score.")
 
     hac_ic = newey_west_mean_test(
         cross_sectional_spearman(
@@ -168,7 +188,7 @@ def run_e500_file(
             date_column="decision_date",
             score_column=config.score_column,
             target_column=config.target_column,
-            minimum_assets=30,
+            minimum_assets=config.minimum_global_assets,
         )["ic"],
         lags=config.hac_lags,
         alpha=config.alpha,
@@ -273,7 +293,7 @@ def run_e500_file(
         },
         "sector_positive_after_holm": sector_ic.loc[
             (sector_ic["mean_ic"] > 0) & (sector_ic["holm_p_value"] < config.alpha),
-            "gics_sector",
+            "sector",
         ].tolist(),
         "artifacts": artifacts,
     }
@@ -289,7 +309,7 @@ def run_e500_file(
 
 def _sector_ic(scores: pd.DataFrame, config: FinalValidationConfig) -> pd.DataFrame:
     rows: list[dict[str, Any]] = []
-    for sector, group in scores.groupby("gics_sector", sort=True, observed=True):
+    for sector, group in scores.groupby("sector", sort=True, observed=True):
         monthly = cross_sectional_spearman(
             group,
             date_column="decision_date",
@@ -301,7 +321,7 @@ def _sector_ic(scores: pd.DataFrame, config: FinalValidationConfig) -> pd.DataFr
         inference = newey_west_mean_test(finite, lags=config.hac_lags, alpha=config.alpha)
         rows.append(
             {
-                "gics_sector": sector,
+                "sector": sector,
                 "mean_assets": float(monthly["asset_count"].mean()),
                 **ic_summary(finite),
                 "hac_p_value": inference["two_sided_p_value"],
@@ -332,7 +352,7 @@ def _liquidity_ic(scores: pd.DataFrame, config: FinalValidationConfig) -> pd.Dat
             date_column="decision_date",
             score_column=config.score_column,
             target_column=config.target_column,
-            minimum_assets=30,
+            minimum_assets=config.minimum_subgroup_assets,
         )
         inference = newey_west_mean_test(monthly["ic"], lags=config.hac_lags, alpha=config.alpha)
         rows.append(
@@ -472,7 +492,7 @@ def _baseline_exposures(weights: pd.DataFrame, panel: pd.DataFrame) -> pd.DataFr
                 "gross_exposure": float(group["weight"].abs().sum()),
                 "beta_exposure": float((group["weight"] * group["beta_231d_lag21"]).sum()),
                 "maximum_absolute_sector_exposure": float(
-                    group.groupby("gics_sector", observed=True)["weight"].sum().abs().max()
+                    group.groupby("sector", observed=True)["weight"].sum().abs().max()
                 ),
                 "maximum_absolute_name_weight": float(group["weight"].abs().max()),
             }

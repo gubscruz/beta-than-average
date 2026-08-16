@@ -122,7 +122,7 @@ def run_ridge_walk_forward(
         "decision_date",
         "execution_date",
         "label_end_date",
-        "gics_sector",
+        "sector",
         "usable_for_training",
         config.target,
         config.realized_return,
@@ -165,7 +165,7 @@ def run_ridge_walk_forward(
                 "decision_date",
                 "execution_date",
                 "label_end_date",
-                "gics_sector",
+                "sector",
                 config.target,
                 config.realized_return,
             ]

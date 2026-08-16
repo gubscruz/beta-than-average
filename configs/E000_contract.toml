@@ -1,66 +1,68 @@
 [experiment]
 id = "E000_contract"
 status = "frozen"
-created_on = "2026-08-15"
-purpose = "Freeze the empirical protocol before interpreting any backtest."
+created_on = "2026-08-16"
+purpose = "Freeze the B3 empirical protocol before observing its results."
 
 [scope]
-market = "United States listed equities"
-data_source = "yfinance price-volume pilot; current S&P 500 membership snapshot from Wikipedia"
+market = "Brazilian equities in the current Ibovespa"
+data_source = "yfinance price-volume data; current Ibovespa membership and sectors from B3"
 data_version = "configs/E000_data_snapshot.toml"
-currency = "USD"
-timezone = "America/New_York"
+currency = "BRL"
+timezone = "America/Sao_Paulo"
 
 [universe]
-membership_source = "static snapshot of current S&P 500 constituents"
-liquidity_rule = "adjusted close >= USD 5 and trailing 20-session median dollar volume >= USD 10 million at decision"
+membership_source = "static snapshot of the current Ibovespa portfolio"
+liquidity_rule = "unadjusted close >= BRL 2 and trailing 20-session median traded value >= BRL 5 million at decision"
 minimum_history = "252 valid trading sessions before first eligibility"
-delisting_policy = "unavailable in static-current pilot; survivorship bias explicitly accepted and reported"
-corporate_action_policy = "store unadjusted OHLCV and Yahoo actions; derive adjusted series in a separate audited step"
+delisting_policy = "unavailable in the static-current pilot; survivorship bias is accepted and reported"
+corporate_action_policy = "use unadjusted close and volume for eligibility; use adjusted close for returns and features"
 
 [timing]
 frequency = "monthly"
-observation_timestamp = "close of the last US trading session of each month"
+observation_timestamp = "close of the last B3 trading session of each month"
 decision_timestamp = "after the observation-session close"
-execution_timestamp = "next US trading session open"
+execution_timestamp = "next B3 trading session open"
 label_end_timestamp = "open of the following rebalance execution session"
-publication_lag_policy = "v0 uses only price-volume data available by observation close"
+publication_lag_policy = "the pilot uses only price-volume data available by observation close"
 
 [data_quality]
 missing_core_prices = "hard failure"
 duplicate_symbol_session_keys = "hard failure"
 nonpositive_prices_or_negative_volume = "hard failure"
-invalid_ohlc = "retain raw row, report warning, and exclude from any OHLC-dependent feature"
+invalid_ohlc = "retain the raw row, report a warning and exclude it from OHLC-dependent features"
 incomplete_history = "ineligible until 252 valid sessions"
-incomplete_final_session = "exclude sessions without full cross-sectional coverage from rebalance dates"
 
 [signal]
 target = "one_month_forward_total_return_cross_sectionally_demeaned"
-target_status = "pilot decision"
 features_v0 = ["liquidity", "volatility", "momentum", "residual_momentum"]
-feature_status = "pilot decision; no fundamentals or shares-outstanding size"
 model = "ridge"
 score_transform = "cross_sectional_zscore"
 
 [validation]
-method = "walk_forward"
+method = "expanding_walk_forward"
 training_periods = 60
 validation_periods = 24
 test_periods = 12
 embargo_periods = 1
-hyperparameter_policy = "predefined Ridge grid selected by validation mean Spearman IC; test remains untouched"
+hyperparameter_policy = "select Ridge alpha by validation mean Spearman IC; never select on test"
+inference = "Newey-West mean tests, circular time shifts, cross-sectional permutations and moving-block bootstrap"
 
 [portfolio]
 baseline = "equal_weight_top_bottom_decile_long_short"
 cost_model = "one-way cost sensitivity at 5, 10 and 25 bps per dollar traded; 10 bps central"
-borrow_model = "not available in v0; report as limitation and add sensitivity before final claims"
+borrow_model = "annual short-borrow sensitivity at 0, 100, 300 and 500 bps"
 gross_exposure = 1.0
-single_name_limit = 0.02
-turnover_limit = "no hard limit in equal-weight baseline; turnover reported and costed"
+turnover_limit = "no hard limit; turnover is reported and costed"
+
+[research_scope]
+included = ["global Ridge", "feature ablations", "statistical and implementation robustness"]
+deferred = ["conditional regions", "sector and beta constrained optimization", "tree models"]
+reason = "Avoid extra degrees of freedom before the simple B3 baseline has credible evidence."
 
 [governance]
 result_registry = "reports/experiments"
-code_revision = "d9ff8c06fae6a73e1b5a3738314d91960f69516a"
-data_fingerprint = "universe:95e8ce50ddd2a0ab37f224aba566a12814b4a4d2c1adaa5f977da06b6635c68e; prices:8135b275a81faa9c27f8f321a4dea9d960edec19620d86d70a5a7fa4a9a46f31; benchmark:a0d3496526a055fa5eb0ae75044eb6c60aa75eb238917514ebf4bf580aa066fd; features:c8d6150bdbcabdc637d4289d3ef9e874275d25100228027329f44306a0731ef3"
-frozen_by = "project maintainer after data-quality review"
-frozen_on = "2026-08-15"
+code_revision = "pending_b3_protocol_commit"
+data_fingerprint = "pending_b3_snapshot"
+frozen_by = "project maintainer before B3 results"
+frozen_on = "2026-08-16"

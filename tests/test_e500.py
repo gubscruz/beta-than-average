@@ -14,7 +14,7 @@ def test_versioned_final_validation_configuration_is_fully_seeded() -> None:
     assert config.bootstrap_replications == 10_000
     assert config.permutation_replications == 5_000
     assert config.block_length == 6
-    assert config.independent_trials == 16
+    assert config.independent_trials == 9
 
 
 def test_baseline_exposure_merge_preserves_existing_sector() -> None:
@@ -22,7 +22,7 @@ def test_baseline_exposure_merge_preserves_existing_sector() -> None:
         {
             "symbol": ["A", "B"],
             "decision_date": ["2024-01-31", "2024-01-31"],
-            "gics_sector": ["One", "Two"],
+            "sector": ["One", "Two"],
             "weight": [0.5, -0.5],
         }
     )

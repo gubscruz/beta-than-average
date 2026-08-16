@@ -54,7 +54,7 @@ def _panel() -> pd.DataFrame:
             rows.append(
                 {
                     "symbol": f"S{asset:02d}",
-                    "gics_sector": "Synthetic",
+                    "sector": "Synthetic",
                     "decision_date": date,
                     "execution_date": date + pd.Timedelta(days=1),
                     "label_end_date": date + pd.offsets.MonthEnd(1),

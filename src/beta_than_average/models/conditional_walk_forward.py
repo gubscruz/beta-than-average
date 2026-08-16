@@ -93,7 +93,7 @@ def run_conditional_ridge_walk_forward(
 
     required = {
         "symbol",
-        "gics_sector",
+        "sector",
         "decision_date",
         "execution_date",
         "label_end_date",
@@ -178,7 +178,7 @@ def _predict_role(
 ) -> pd.DataFrame:
     columns = [
         "symbol",
-        "gics_sector",
+        "sector",
         "decision_date",
         "execution_date",
         "label_end_date",

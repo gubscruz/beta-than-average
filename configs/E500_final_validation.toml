@@ -1,14 +1,14 @@
 [experiment]
 id = "E500_final_validation"
 status = "frozen"
-parent = "E410_risk_controlled_global"
-purpose = "Quantify robustness and limits of the retained nested global equal-weight Ridge."
+parent = "E110_ridge_ablation"
+purpose = "Quantify robustness and limits of the simple B3 global Ridge baseline."
 
 [inputs]
-scores = "reports/experiments/E210_fixed_regions_shrinkage/test_scores_with_confidence.csv.gz"
-portfolio = "reports/experiments/E210_fixed_regions_shrinkage/portfolio_strategies.csv"
+scores = "reports/experiments/E100_ridge_global/predictions.csv.gz"
+portfolio = "reports/experiments/E100_ridge_global/portfolio.csv"
 panel = "data/processed/monthly_model_panel_v0.csv.gz"
-primary_strategy = "nested_global"
+primary_strategy = "global_ridge_equal_weight"
 score_column = "score"
 score_z_column = "score_z"
 target_column = "target_return_1m_cs_demeaned"
@@ -32,12 +32,14 @@ statistic = "mean_monthly_cross_sectional_spearman_ic"
 alternative = "greater"
 
 [deflated_sharpe]
-independent_trials_assumed = 16
-trial_count_policy = "diagnostic count of 16 inspected research paths listed in configs/multiple_testing_registry.toml; independence is not asserted"
-sensitivity_trial_counts = [1, 8, 9, 16, 32, 100]
+independent_trials_assumed = 9
+trial_count_policy = "diagnostic count of the global Ridge and eight ablations; independence is not asserted"
+sensitivity_trial_counts = [1, 9, 18, 50]
 
 [subgroups]
-minimum_assets_per_sector_month = 10
+minimum_assets_per_month = 20
+minimum_assets_per_subgroup_month = 10
+minimum_assets_per_sector_month = 5
 liquidity_split = "cross_sectional_median_with_symbol_tie_break"
 volatility_regime = "current cross-sectional median volatility versus expanding past median"
 volatility_regime_minimum_history_months = 24
@@ -50,8 +52,6 @@ annual_short_borrow_bps = [0.0, 100.0, 300.0, 500.0]
 expected_shortfall_probability = 0.05
 
 [governance]
-code_revision = "fe66178cf533be771a7b806d9252ba97689379e9"
+code_revision = "pending_b3_protocol_commit"
 frozen_on = "2026-08-16"
-corrective_code_revision = "59a958ca87998c626022b1e5d4b3b0a4ee345ba7"
-corrected_on = "2026-08-16"
-correction_reason = "E550 added drift-aware implementation, circular time-shift inference and DSR sensitivity without strategy reselection."
+market_revision = "Simplified B3 validation; no conditional or optimized strategy enters model selection."

@@ -10,8 +10,10 @@ import pytest
 from mosaico.config.schemas import (
     ExperimentConfig,
     FixedRegionExperimentConfig,
+    ShallowTreeExperimentConfig,
     load_config,
     load_fixed_region_config,
+    load_shallow_tree_config,
 )
 
 
@@ -64,6 +66,31 @@ def fixed_region_config(small_config: ExperimentConfig) -> FixedRegionExperiment
         ),
         regions=replace(
             loaded.regions,
+            minimum_assets_per_group=4,
+            minimum_periods=3,
+            shrinkage_strength=2.0,
+            minimum_eligible_assets=4,
+        ),
+    )
+
+
+@pytest.fixture
+def shallow_tree_config(small_config: ExperimentConfig) -> ShallowTreeExperimentConfig:
+    loaded = load_shallow_tree_config(Path("configs/E300_shallow_tree.yaml"))
+    return replace(
+        loaded,
+        base=replace(
+            small_config,
+            walk_forward=replace(
+                small_config.walk_forward,
+                train_months=18,
+                validation_months=6,
+            ),
+        ),
+        tree=replace(
+            loaded.tree,
+            inner_min_train_months=12,
+            min_samples_leaf_fraction=0.20,
             minimum_assets_per_group=4,
             minimum_periods=3,
             shrinkage_strength=2.0,

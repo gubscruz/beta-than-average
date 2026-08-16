@@ -1,8 +1,8 @@
 # Mosaico de Predizibilidade Condicional — rascunho orientado a evidências
 
-> **Status:** `E000`, `E100`, `E200/E210` e `E120` foram concluídos. `E130` é um
-> candidato pós-diagnóstico, não uma validação final. Este texto ainda não contém
-> resultados de árvore ou otimização.
+> **Status:** `E000` a `E310` foram concluídos. A árvore apresentou evidência
+> preliminar favorável ao filtro de folhas, ainda sem permutação ou validação final.
+> Este texto ainda não contém resultados de otimização.
 
 ## Evidência inicial — benchmark Ridge global
 
@@ -56,3 +56,16 @@ Preços Yahoo também exigem ressalva: PCAR3 atravessou a segregação do Grupo 
 retorno total auditável, e HAPV3 caiu 42,2% no dia do resultado 3T25 enquanto a candidata
 estava vendida. A sensibilidade sem esse mês ainda produziu 11,29% a.a. e Sharpe 0,488.
 Dados de setor point-in-time e aluguel histórico continuam indisponíveis no MVP.
+
+## Primeira prova da segmentação aprendida
+
+A árvore rasa foi ajustada em scores Ridge produzidos por um walk-forward interno, sem
+reutilizar os retornos que treinaram o score. Folhas aprovadas na validação apresentaram
+IC médio de **0,0956** no teste, enquanto folhas rejeitadas tiveram **−0,0282**. O filtro
+binário elevou o retorno líquido de 15,23% para **17,38%**, o Sharpe de 0,586 para
+**0,651** e reduziu o drawdown de −41,79% para **−34,11%**.
+
+A magnitude da confiança não transferiu com a mesma força: score × ICIR produziu Sharpe
+0,590 e turnover maior. A melhora do filtro também se concentrou em 2024–2025. Portanto,
+a evidência favorece a existência de regiões de previsibilidade, mas ainda requer o teste
+contra folhas aleatórias, robustez estatística e amostra intocada antes da conclusão.

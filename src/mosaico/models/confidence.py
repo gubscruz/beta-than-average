@@ -1,13 +1,30 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from typing import Protocol
 
 import numpy as np
 import pandas as pd
 from scipy.stats import spearmanr
 
-from mosaico.config.schemas import FixedRegionConfig
 from mosaico.models.regions import REGION_NAMES
+
+
+class ConfidenceConfig(Protocol):
+    @property
+    def minimum_assets_per_group(self) -> int: ...
+
+    @property
+    def minimum_periods(self) -> int: ...
+
+    @property
+    def shrinkage_strength(self) -> float: ...
+
+    @property
+    def ic_standard_deviation_floor(self) -> float: ...
+
+    @property
+    def icir_reference(self) -> float: ...
 
 
 @dataclass(frozen=True)
@@ -19,8 +36,13 @@ class RegionConfidenceResult:
 class RegionConfidenceEstimator:
     """Estimate bounded region confidence from validation-only Spearman ICs."""
 
-    def __init__(self, config: FixedRegionConfig) -> None:
+    def __init__(
+        self,
+        config: ConfidenceConfig,
+        region_names: tuple[str, ...] = REGION_NAMES,
+    ) -> None:
         self.config = config
+        self.region_names = region_names
 
     def estimate(self, validation: pd.DataFrame) -> RegionConfidenceResult:
         period_ic = self.calculate_period_ic(validation)
@@ -63,7 +85,7 @@ class RegionConfidenceEstimator:
 
     def summarize(self, period_ic: pd.DataFrame) -> pd.DataFrame:
         rows: list[dict[str, object]] = []
-        for region in REGION_NAMES:
+        for region in self.region_names:
             values = period_ic.loc[
                 period_ic["region"] == region, "ic_spearman"
             ].dropna()
@@ -120,4 +142,3 @@ class RegionConfidenceEstimator:
                 }
             )
         return pd.DataFrame(rows)
-

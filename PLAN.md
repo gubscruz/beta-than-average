@@ -21,6 +21,7 @@ O desenvolvimento será orientado ao relatório: cada etapa deve produzir uma de
 - [x] Primeira hipótese de previsibilidade condicional testada; regiões fixas não foram suportadas.
 - [x] Ridge diagnosticado por feature, efeito entre/dentro, perdas e subperíodos (`E120`).
 - [x] Momentum materializado como candidato pós-diagnóstico, sem alegação de validação (`E130`).
+- [x] Árvore rasa causal e confiança por folha executadas (`E300/E310`).
 - [ ] Relatório final redigido com resultados reproduzíveis.
 
 ## 3. Princípios de execução
@@ -163,14 +164,14 @@ Portão de decisão:
 
 Objetivo: aprender regiões interpretáveis sem contaminar sua avaliação.
 
-- [ ] Definir formalmente o objetivo usado para construir a árvore.
-- [ ] Restringir profundidade, variáveis candidatas e tamanho mínimo das folhas.
-- [ ] Ajustar a árvore apenas no treino e congelá-la durante validação/teste de cada rodada.
-- [ ] Calcular IC das folhas usando previsões fora da amostra.
-- [ ] Implementar ICIR com shrinkage, piso no denominador e confiança entre 0 e 1.
-- [ ] Comparar IC médio, ICIR bruto e ICIR com shrinkage.
+- [x] Definir formalmente o objetivo usado para construir a árvore.
+- [x] Restringir profundidade, variáveis candidatas e tamanho mínimo das folhas.
+- [x] Ajustar a árvore apenas no treino e congelá-la durante validação/teste de cada rodada.
+- [x] Calcular IC das folhas usando previsões fora da amostra.
+- [x] Implementar ICIR com shrinkage, piso no denominador e confiança entre 0 e 1.
+- [x] Comparar IC médio, ICIR bruto e ICIR com shrinkage.
 - [ ] Comparar árvores econômicas com folhas aleatórias de tamanhos semelhantes.
-- [ ] Avaliar estabilidade dos splits e das folhas entre janelas.
+- [x] Avaliar estabilidade dos splits e das folhas entre janelas.
 
 Experimentos principais:
 
@@ -178,7 +179,9 @@ Experimentos principais:
 - `E310_leaf_icir`;
 - `E320_random_leaves`.
 
-Critério de aceite: a árvore deve produzir regiões compreensíveis e melhorar as regiões fixas ou oferecer síntese semelhante com estabilidade comparável. Caso contrário, regiões fixas permanecem como modelo principal.
+Critério de aceite: a árvore deve produzir regiões compreensíveis e melhorar o momentum
+global ou oferecer síntese semelhante com estabilidade comparável. O filtro passou de
+forma preliminar; a ponderação contínua falhou e o teste contra folhas aleatórias permanece.
 
 ### Fase 5 — Custos, risco e construção da carteira
 
@@ -419,8 +422,8 @@ O projeto estará pronto para o relatório quando:
 
 ## 12. Próxima ação
 
-Congelar o `E130_momentum_candidate` e buscar evidência realmente intocada ou aplicar
-correção formal pelos seis testes do `E120`. A árvore permanece suspensa: não houve
-ranking estável dentro dos grupos. Em paralelo, substituir ou conciliar o retorno total
-Yahoo com eventos B3/CVM, obter setor point-in-time e disponibilidade histórica de
-aluguel antes de promover qualquer resultado a evidência institucional.
+Executar `E320_random_leaves` para verificar se a separação validação→teste da árvore
+supera divisões aleatórias de tamanhos semelhantes. O filtro binário de folhas avança;
+a ponderação contínua pelo ICIR não. Em paralelo, buscar amostra realmente intocada ou
+correção formal por múltiplos testes e conciliar retornos Yahoo com eventos B3/CVM antes
+de promover qualquer resultado a evidência institucional.

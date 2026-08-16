@@ -2,10 +2,10 @@
 
 Pesquisa de uma estratégia quantitativa *cross-sectional long-short* baseada na hipótese de que a previsibilidade dos retornos não é homogênea no mercado. Em vez de aplicar a mesma convicção a todo o universo, a proposta identifica regiões interpretáveis, mede onde o ranking de retornos funciona de forma estável e dimensiona as posições de acordo com essa evidência.
 
-> **Estado atual:** `E000`, `E100`, `E200/E210` e o diagnóstico `E120` estão
-> implementados. A segmentação fixa foi rejeitada; momentum sozinho emergiu como
-> `E130_momentum_candidate`, ainda não confirmado porque foi escolhido após observar o
-> teste. Árvore, otimização e validação final ainda não foram executadas.
+> **Estado atual:** `E000` a `E310` estão implementados. Os grupos fixos foram
+> rejeitados; a árvore rasa sobre momentum encontrou transferência positiva de IC e o
+> filtro de folhas melhorou o baseline. A ponderação contínua pelo ICIR não agregou.
+> Permutação, otimização e validação final ainda não foram executadas.
 
 ## Primeiro baseline reproduzível
 
@@ -42,6 +42,17 @@ Não apareceu ranking estável dentro dos grupos: o IC residual interno foi `0,0
 média ponderada dos ICs por grupo foi `−0,0024`. Portanto, a árvore está suspensa e a
 correção é simplificar o Ridge para momentum sozinho. Como essa escolha utilizou o teste
 de diagnóstico, o `E130` é candidato de pesquisa, não resultado final validado.
+
+## Primeira evidência da árvore rasa
+
+O `E300/E310` treinou uma árvore de profundidade 2 usando apenas scores Ridge
+out-of-fold no treino. Folhas classificadas como elegíveis na validação mantiveram IC
+médio de `0,0956` no teste, contra `−0,0282` nas folhas rejeitadas. O filtro elevou o
+Sharpe líquido de `0,586` para `0,651` e reduziu o drawdown de `−41,79%` para `−34,11%`.
+
+A ponderação contínua pela confiança teve Sharpe `0,590` e turnover maior; por isso não
+foi promovida. A melhora do filtro concentrou-se em 2024–2025 e ainda precisa superar
+folhas aleatórias, múltiplos testes e um período realmente intocado.
 
 ## Hipótese e arquitetura
 
@@ -138,6 +149,7 @@ A primeira evidência empírica deve incluir:
 | [`docs/E000_contract.md`](docs/E000_contract.md) | Contrato executável, relógio causal, features e testes do MVP |
 | [`docs/E200_fixed_regions.md`](docs/E200_fixed_regions.md) | Protocolo, IC por região, confiança e decisão do portão E200/E210 |
 | [`docs/E120_ridge_diagnostics.md`](docs/E120_ridge_diagnostics.md) | Ablações, IC entre/dentro, perdas, estabilidade e decisão sobre a árvore |
+| [`docs/E300_shallow_tree.md`](docs/E300_shallow_tree.md) | Protocolo nested walk-forward, transferência das folhas e decisão E300/E310 |
 | [`docs/Estudo.md`](docs/Estudo.md) | Especificação conceitual detalhada, fórmulas, riscos e plano de validação |
 | [`docs/Diretrizes Relatório FInal.md`](docs/Diretrizes%20Relatório%20FInal.md) | Transcrição das regras oficiais do relatório final |
 | [`docs/Relatório Final.md`](docs/Relatório%20Final.md) | Fonte do relatório final em Markdown; atualmente vazia |
@@ -162,7 +174,7 @@ O relatório também precisa:
 1. Congelar o candidato momentum e obter uma avaliação realmente intocada ou corrigida
    pelos seis testes de `E120`.
 2. Substituir/conciliar retornos Yahoo com eventos B3/CVM e incorporar setor PIT e borrow.
-3. Manter a árvore suspensa até existir evidência de heterogeneidade previamente definida.
+3. Comparar a árvore com folhas aleatórias de tamanho semelhante (`E320`).
 4. Implementar risco, restrições e otimização somente sobre sinal validado.
 5. Executar robustez; registrar resultados positivos e negativos.
 6. Substituir o universo ex post por cadastro/composições históricas quando disponível.

@@ -61,3 +61,36 @@ def comparative_performance_table(monthly_returns: pd.DataFrame) -> pd.DataFrame
             }
         )
     return pd.DataFrame(rows).set_index("portfolio")
+
+
+def multi_strategy_performance_table(
+    monthly_returns: pd.DataFrame,
+    strategies: dict[str, str],
+) -> pd.DataFrame:
+    rows: list[dict[str, float | int | str]] = []
+    for prefix, label in strategies.items():
+        returns = monthly_returns[f"{prefix}_net_return"].dropna().astype(float)
+        annualized_return = float((1.0 + returns).prod() ** (12.0 / len(returns)) - 1.0)
+        annualized_volatility = float(returns.std(ddof=1) * np.sqrt(12.0))
+        sharpe = (
+            float(returns.mean() / returns.std(ddof=1) * np.sqrt(12.0))
+            if returns.std(ddof=1) > 0
+            else np.nan
+        )
+        wealth = (1.0 + returns).cumprod()
+        drawdown = wealth / wealth.cummax() - 1.0
+        rows.append(
+            {
+                "portfolio": label,
+                "annualized_return": annualized_return,
+                "annualized_volatility": annualized_volatility,
+                "sharpe": sharpe,
+                "max_drawdown": float(drawdown.min()),
+                "average_monthly_turnover": float(
+                    monthly_returns[f"{prefix}_turnover"].mean()
+                ),
+                "mean_ic": float(monthly_returns[f"{prefix}_ic"].mean()),
+                "months": len(returns),
+            }
+        )
+    return pd.DataFrame(rows).set_index("portfolio")

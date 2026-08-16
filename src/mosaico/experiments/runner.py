@@ -13,6 +13,7 @@ from mosaico.config.schemas import (
     DiagnosticExperimentConfig,
     ExperimentConfig,
     FixedRegionExperimentConfig,
+    ShallowTreeExperimentConfig,
 )
 from mosaico.data.panel import PointInTimePanelBuilder
 from mosaico.data.quality import DataQualityAuditor
@@ -20,8 +21,14 @@ from mosaico.data.sources import YFinancePriceSource
 from mosaico.models.confidence import RegionConfidenceEstimator
 from mosaico.models.fixed_regions import FixedRegionBacktester
 from mosaico.models.ridge import RidgeBenchmarkBacktester
+from mosaico.models.tree_backtest import ShallowTreeBacktester
 from mosaico.validation.diagnostics import FeatureAblationResult, RidgeDiagnosticSuite
-from mosaico.validation.metrics import comparative_performance_table, performance_table
+from mosaico.validation.metrics import (
+    comparative_performance_table,
+    multi_strategy_performance_table,
+    performance_table,
+)
+from mosaico.validation.tree_diagnostics import TreeDiagnosticSuite
 
 DATE_COLUMNS = [
     "decision_date",
@@ -337,6 +344,103 @@ class ExperimentRunner:
             held_discontinuities,
         )
         return ablation.summary, between_within_summary, subperiods
+
+    def run_shallow_tree(
+        self,
+        tree_config: ShallowTreeExperimentConfig,
+        tree_config_path: Path,
+    ) -> pd.DataFrame:
+        panel_path = self.config.outputs.processed_directory / "model_panel.csv"
+        if not panel_path.exists():
+            panel = self.build_data()
+        else:
+            panel = pd.read_csv(panel_path, parse_dates=DATE_COLUMNS)
+
+        result = ShallowTreeBacktester(tree_config).run(panel)
+        diagnostics = TreeDiagnosticSuite().run(
+            result.monthly_returns,
+            result.confidence_history,
+            result.test_leaf_ic,
+            result.tree_structure,
+        )
+        e300_directory = self.config.outputs.artifacts_directory / "E300_shallow_tree"
+        e310_directory = self.config.outputs.artifacts_directory / "E310_leaf_icir"
+        e300_directory.mkdir(parents=True, exist_ok=True)
+        e310_directory.mkdir(parents=True, exist_ok=True)
+        e300_outputs = {
+            "oof_predictions": e300_directory / "inner_oof_predictions.csv",
+            "tree_structure": e300_directory / "tree_structure_history.csv",
+            "leaf_training_summary": e300_directory / "leaf_training_summary.csv",
+            "test_leaf_ic": e300_directory / "test_leaf_ic.csv",
+            "leaf_transfer_detail": e300_directory / "leaf_transfer_detail.csv",
+            "leaf_transfer_summary": e300_directory / "leaf_transfer_summary.csv",
+            "split_stability": e300_directory / "split_stability.csv",
+            "subperiod_performance": e300_directory / "subperiod_performance.csv",
+            "incremental_summary": e300_directory / "incremental_summary.csv",
+        }
+        result.oof_predictions.to_csv(e300_outputs["oof_predictions"], index=False)
+        result.tree_structure.to_csv(e300_outputs["tree_structure"], index=False)
+        result.leaf_training_summary.to_csv(
+            e300_outputs["leaf_training_summary"], index=False
+        )
+        result.test_leaf_ic.to_csv(e300_outputs["test_leaf_ic"], index=False)
+        diagnostics.leaf_transfer_detail.to_csv(
+            e300_outputs["leaf_transfer_detail"], index=False
+        )
+        diagnostics.leaf_transfer_summary.to_csv(
+            e300_outputs["leaf_transfer_summary"], index=False
+        )
+        diagnostics.split_stability.to_csv(
+            e300_outputs["split_stability"], index=False
+        )
+        diagnostics.subperiod_performance.to_csv(
+            e300_outputs["subperiod_performance"], index=False
+        )
+        diagnostics.incremental_summary.to_csv(
+            e300_outputs["incremental_summary"], index=False
+        )
+
+        metrics = multi_strategy_performance_table(
+            result.monthly_returns,
+            {
+                "momentum_global": "Momentum global D10-D1",
+                "tree_filter": "Folhas elegíveis pesos iguais",
+                "tree_confidence": "Árvore + confiança ICIR",
+            },
+        )
+        e310_outputs = {
+            "validation_leaf_ic": e310_directory / "validation_leaf_ic.csv",
+            "confidence": e310_directory / "confidence_history.csv",
+            "predictions": e310_directory / "test_predictions.csv",
+            "weights": e310_directory / "weights.csv",
+            "returns": e310_directory / "monthly_returns.csv",
+            "metrics": e310_directory / "performance_comparison.csv",
+        }
+        result.validation_period_ic.to_csv(
+            e310_outputs["validation_leaf_ic"], index=False
+        )
+        result.confidence_history.to_csv(e310_outputs["confidence"], index=False)
+        result.test_predictions.to_csv(e310_outputs["predictions"], index=False)
+        result.weights.to_csv(e310_outputs["weights"], index=False)
+        result.monthly_returns.to_csv(e310_outputs["returns"], index=False)
+        metrics.to_csv(e310_outputs["metrics"])
+
+        config_paths = {"base": tree_config.base_config_path, "tree": tree_config_path}
+        self._write_manifest(
+            "run-shallow-tree",
+            e300_outputs,
+            directory=e300_directory,
+            experiment_id="E300_shallow_tree",
+            config_paths=config_paths,
+        )
+        self._write_manifest(
+            "run-leaf-confidence",
+            e310_outputs,
+            directory=e310_directory,
+            experiment_id="E310_leaf_icir",
+            config_paths=config_paths,
+        )
+        return metrics
 
     def _write_candidate_artifacts(
         self,

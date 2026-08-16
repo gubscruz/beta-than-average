@@ -3,7 +3,12 @@ from __future__ import annotations
 import argparse
 from pathlib import Path
 
-from mosaico.config import load_config, load_diagnostic_config, load_fixed_region_config
+from mosaico.config import (
+    load_config,
+    load_diagnostic_config,
+    load_fixed_region_config,
+    load_shallow_tree_config,
+)
 from mosaico.experiments.runner import ExperimentRunner
 
 
@@ -34,6 +39,15 @@ def build_parser() -> argparse.ArgumentParser:
         type=Path,
         default=Path("configs/E120_ridge_diagnostics.yaml"),
     )
+    shallow_tree = subparsers.add_parser(
+        "run-shallow-tree",
+        help="Executa árvore rasa causal e confiança ICIR por folha",
+    )
+    shallow_tree.add_argument(
+        "--tree-config",
+        type=Path,
+        default=Path("configs/E300_shallow_tree.yaml"),
+    )
     subparsers.add_parser("run-all", help="Reconstrói dados e executa o benchmark")
     return parser
 
@@ -57,6 +71,12 @@ def main() -> None:
         print("\nABLAÇÕES\n" + ablation.to_string(index=False))
         print("\nENTRE × DENTRO\n" + decomposition.to_string(index=False))
         print("\nSUBPERÍODOS\n" + subperiods.to_string(index=False))
+        return
+    if args.command == "run-shallow-tree":
+        tree_config = load_shallow_tree_config(args.tree_config)
+        runner = ExperimentRunner(tree_config.base, tree_config.base_config_path)
+        metrics = runner.run_shallow_tree(tree_config, args.tree_config)
+        print(metrics.to_string(float_format=lambda value: f"{value:.4f}"))
         return
 
     config = load_config(args.config)

@@ -223,6 +223,61 @@ class DiagnosticExperimentConfig:
         self.diagnostics.validate(set(self.base.model.feature_columns))
 
 
+@dataclass(frozen=True)
+class ShallowTreeConfig:
+    ridge_feature_columns: tuple[str, ...]
+    region_feature_columns: tuple[str, ...]
+    max_depth: int
+    min_samples_leaf_fraction: float
+    inner_min_train_months: int
+    random_state: int
+    minimum_assets_per_group: int
+    minimum_periods: int
+    shrinkage_strength: float
+    ic_standard_deviation_floor: float
+    icir_reference: float
+    minimum_eligible_assets: int
+
+    def validate(self, base: ExperimentConfig) -> None:
+        available = set(base.model.feature_columns)
+        requested = set(self.ridge_feature_columns) | set(self.region_feature_columns)
+        missing = sorted(requested - available)
+        if missing:
+            raise ValueError(f"Features ausentes para a árvore: {missing}")
+        if not self.ridge_feature_columns or not self.region_feature_columns:
+            raise ValueError("Ridge e árvore exigem ao menos uma feature")
+        if not 1 <= self.max_depth <= 3:
+            raise ValueError("A árvore rasa deve ter profundidade entre 1 e 3")
+        if not 0 < self.min_samples_leaf_fraction < 0.5:
+            raise ValueError("min_samples_leaf_fraction deve estar entre zero e 0,5")
+        if not 12 <= self.inner_min_train_months < base.walk_forward.train_months - 1:
+            raise ValueError("inner_min_train_months incompatível com o treino externo")
+        if self.minimum_assets_per_group < 3:
+            raise ValueError("IC de Spearman exige ao menos três ativos por folha")
+        if self.minimum_periods < 2:
+            raise ValueError("minimum_periods deve ser pelo menos dois")
+        if self.shrinkage_strength < 0:
+            raise ValueError("shrinkage_strength não pode ser negativa")
+        if self.ic_standard_deviation_floor <= 0 or self.icir_reference <= 0:
+            raise ValueError("Pisos de confiança devem ser positivos")
+        if self.minimum_eligible_assets < 2:
+            raise ValueError("minimum_eligible_assets deve ser pelo menos dois")
+
+
+@dataclass(frozen=True)
+class ShallowTreeExperimentConfig:
+    experiment_id: str
+    base_config_path: Path
+    base: ExperimentConfig
+    tree: ShallowTreeConfig
+
+    def validate(self) -> None:
+        if self.experiment_id != "E300_shallow_tree":
+            raise ValueError("O experimento deve usar id=E300_shallow_tree")
+        self.base.validate()
+        self.tree.validate(self.base)
+
+
 def _as_date(value: Any) -> date:
     if isinstance(value, date):
         return value
@@ -335,6 +390,30 @@ def load_diagnostic_config(path: str | Path) -> DiagnosticExperimentConfig:
         base=load_config(base_path),
         fixed_regions=load_fixed_region_config(fixed_path),
         diagnostics=diagnostics,
+    )
+    config.validate()
+    return config
+
+
+def load_shallow_tree_config(path: str | Path) -> ShallowTreeExperimentConfig:
+    config_path = Path(path)
+    raw = yaml.safe_load(config_path.read_text(encoding="utf-8"))
+    if not isinstance(raw, dict):
+        raise ValueError("Configuração YAML deve ser um mapeamento")
+    experiment = raw["experiment"]
+    base_path = config_path.parent / Path(str(experiment["base_config"]))
+    tree_raw = dict(raw["shallow_tree"])
+    tree_raw["ridge_feature_columns"] = tuple(
+        str(item) for item in tree_raw["ridge_feature_columns"]
+    )
+    tree_raw["region_feature_columns"] = tuple(
+        str(item) for item in tree_raw["region_feature_columns"]
+    )
+    config = ShallowTreeExperimentConfig(
+        experiment_id=str(experiment["id"]),
+        base_config_path=base_path,
+        base=load_config(base_path),
+        tree=ShallowTreeConfig(**tree_raw),
     )
     config.validate()
     return config

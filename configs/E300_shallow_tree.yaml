@@ -1,0 +1,23 @@
+experiment:
+  id: E300_shallow_tree
+  base_config: E000_contract.yaml
+
+shallow_tree:
+  # Especificação congelada antes da primeira execução do E300.
+  ridge_feature_columns:
+    - residual_momentum_12_1
+  region_feature_columns:
+    - volatility_63d
+    - log_median_traded_value_63d
+  max_depth: 2
+  min_samples_leaf_fraction: 0.15
+  inner_min_train_months: 24
+  random_state: 2026
+
+  # Mesma regra de confiança do E210, aplicada a folhas dinâmicas.
+  minimum_assets_per_group: 8
+  minimum_periods: 12
+  shrinkage_strength: 12.0
+  ic_standard_deviation_floor: 0.05
+  icir_reference: 0.50
+  minimum_eligible_assets: 10

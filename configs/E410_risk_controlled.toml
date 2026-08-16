@@ -41,5 +41,5 @@ two_sided_alpha = 0.05
 paired_comparison = "risk_controlled_minus_nested_global_net_return"
 
 [governance]
-code_revision = "73acbe818693d5ae9289dc1ac4d9449b06c7d39e"
+code_revision = "2c078b0350b205cd767000c086d0b5a748e816a5"
 frozen_on = "2026-08-16"

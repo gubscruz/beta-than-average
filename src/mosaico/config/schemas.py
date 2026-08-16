@@ -65,6 +65,35 @@ class OutputConfig:
 
 
 @dataclass(frozen=True)
+class FixedRegionConfig:
+    liquidity_column: str
+    volatility_column: str
+    split_quantile: float
+    minimum_assets_per_group: int
+    minimum_periods: int
+    shrinkage_strength: float
+    ic_standard_deviation_floor: float
+    icir_reference: float
+    minimum_eligible_assets: int
+
+    def validate(self) -> None:
+        if not 0 < self.split_quantile < 1:
+            raise ValueError("split_quantile deve estar entre zero e um")
+        if self.minimum_assets_per_group < 3:
+            raise ValueError("IC de Spearman exige ao menos três ativos por grupo")
+        if self.minimum_periods < 2:
+            raise ValueError("minimum_periods deve ser pelo menos dois")
+        if self.shrinkage_strength < 0:
+            raise ValueError("shrinkage_strength não pode ser negativa")
+        if self.ic_standard_deviation_floor <= 0:
+            raise ValueError("O piso do desvio-padrão deve ser positivo")
+        if self.icir_reference <= 0:
+            raise ValueError("icir_reference deve ser positivo")
+        if self.minimum_eligible_assets < 2:
+            raise ValueError("minimum_eligible_assets deve ser pelo menos dois")
+
+
+@dataclass(frozen=True)
 class ExperimentConfig:
     experiment_id: str
     seed: int
@@ -107,6 +136,91 @@ class ExperimentConfig:
             raise ValueError("tail_fraction deve estar entre zero e 0,5")
         if self.portfolio.gross_exposure <= 0:
             raise ValueError("gross_exposure deve ser positiva")
+
+
+@dataclass(frozen=True)
+class FixedRegionExperimentConfig:
+    experiment_id: str
+    base_config_path: Path
+    base: ExperimentConfig
+    regions: FixedRegionConfig
+
+    def validate(self) -> None:
+        if self.experiment_id != "E200_fixed_regions":
+            raise ValueError("O experimento deve usar id=E200_fixed_regions")
+        self.base.validate()
+        self.regions.validate()
+        available = set(self.base.model.feature_columns)
+        required = {self.regions.liquidity_column, self.regions.volatility_column}
+        missing = sorted(required - available)
+        if missing:
+            raise ValueError(f"Features de segmentação ausentes do painel: {missing}")
+
+
+@dataclass(frozen=True)
+class FeatureVariantConfig:
+    name: str
+    features: tuple[str, ...]
+
+
+@dataclass(frozen=True)
+class SubperiodConfig:
+    name: str
+    start: date
+    end: date
+
+
+@dataclass(frozen=True)
+class DiagnosticConfig:
+    candidate_variant: str
+    variants: tuple[FeatureVariantConfig, ...]
+    subperiods: tuple[SubperiodConfig, ...]
+    worst_months: int
+    detractors_per_month: int
+    extreme_monthly_return: float
+    extreme_daily_return: float
+    extreme_overnight_gap: float
+
+    def validate(self, available_features: set[str]) -> None:
+        names = [variant.name for variant in self.variants]
+        if len(names) != len(set(names)):
+            raise ValueError("Nomes de variantes duplicados")
+        if self.candidate_variant not in names:
+            raise ValueError("candidate_variant deve identificar uma variante existente")
+        for variant in self.variants:
+            if not variant.features:
+                raise ValueError(f"Variante sem features: {variant.name}")
+            missing = sorted(set(variant.features) - available_features)
+            if missing:
+                raise ValueError(f"Features ausentes em {variant.name}: {missing}")
+        for subperiod in self.subperiods:
+            if subperiod.start > subperiod.end:
+                raise ValueError(f"Subperíodo inválido: {subperiod.name}")
+        if self.worst_months <= 0 or self.detractors_per_month <= 0:
+            raise ValueError("Quantidades da auditoria devem ser positivas")
+        if min(
+            self.extreme_monthly_return,
+            self.extreme_daily_return,
+            self.extreme_overnight_gap,
+        ) <= 0:
+            raise ValueError("Limites de extremos devem ser positivos")
+
+
+@dataclass(frozen=True)
+class DiagnosticExperimentConfig:
+    experiment_id: str
+    base_config_path: Path
+    fixed_regions_config_path: Path
+    base: ExperimentConfig
+    fixed_regions: FixedRegionExperimentConfig
+    diagnostics: DiagnosticConfig
+
+    def validate(self) -> None:
+        if self.experiment_id != "E120_ridge_diagnostics":
+            raise ValueError("O diagnóstico deve usar id=E120_ridge_diagnostics")
+        self.base.validate()
+        self.fixed_regions.validate()
+        self.diagnostics.validate(set(self.base.model.feature_columns))
 
 
 def _as_date(value: Any) -> date:
@@ -157,6 +271,70 @@ def load_config(path: str | Path) -> ExperimentConfig:
             processed_directory=Path(outputs["processed_directory"]),
             artifacts_directory=Path(outputs["artifacts_directory"]),
         ),
+    )
+    config.validate()
+    return config
+
+
+def load_fixed_region_config(path: str | Path) -> FixedRegionExperimentConfig:
+    config_path = Path(path)
+    raw = yaml.safe_load(config_path.read_text(encoding="utf-8"))
+    if not isinstance(raw, dict):
+        raise ValueError("Configuração YAML deve ser um mapeamento")
+    experiment = raw["experiment"]
+    base_config_path = config_path.parent / Path(str(experiment["base_config"]))
+    regions = FixedRegionConfig(**raw["fixed_regions"])
+    config = FixedRegionExperimentConfig(
+        experiment_id=str(experiment["id"]),
+        base_config_path=base_config_path,
+        base=load_config(base_config_path),
+        regions=regions,
+    )
+    config.validate()
+    return config
+
+
+def load_diagnostic_config(path: str | Path) -> DiagnosticExperimentConfig:
+    config_path = Path(path)
+    raw = yaml.safe_load(config_path.read_text(encoding="utf-8"))
+    if not isinstance(raw, dict):
+        raise ValueError("Configuração YAML deve ser um mapeamento")
+    experiment = raw["experiment"]
+    base_path = config_path.parent / Path(str(experiment["base_config"]))
+    fixed_path = config_path.parent / Path(str(experiment["fixed_regions_config"]))
+    diagnostic_raw = raw["diagnostics"]
+    variants = tuple(
+        FeatureVariantConfig(
+            name=str(variant["name"]),
+            features=tuple(str(feature) for feature in variant["features"]),
+        )
+        for variant in diagnostic_raw["variants"]
+    )
+    subperiods = tuple(
+        SubperiodConfig(
+            name=str(subperiod["name"]),
+            start=_as_date(subperiod["start"]),
+            end=_as_date(subperiod["end"]),
+        )
+        for subperiod in diagnostic_raw["subperiods"]
+    )
+    diagnostics = DiagnosticConfig(
+        candidate_variant=str(diagnostic_raw["candidate_variant"]),
+        variants=variants,
+        subperiods=subperiods,
+        worst_months=int(diagnostic_raw["worst_months"]),
+        detractors_per_month=int(diagnostic_raw["detractors_per_month"]),
+        extreme_monthly_return=float(diagnostic_raw["extreme_monthly_return"]),
+        extreme_daily_return=float(diagnostic_raw["extreme_daily_return"]),
+        extreme_overnight_gap=float(diagnostic_raw["extreme_overnight_gap"]),
+    )
+    config = DiagnosticExperimentConfig(
+        experiment_id=str(experiment["id"]),
+        base_config_path=base_path,
+        fixed_regions_config_path=fixed_path,
+        base=load_config(base_path),
+        fixed_regions=load_fixed_region_config(fixed_path),
+        diagnostics=diagnostics,
     )
     config.validate()
     return config

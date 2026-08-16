@@ -1,0 +1,42 @@
+experiment:
+  id: E120_ridge_diagnostics
+  base_config: E000_contract.yaml
+  fixed_regions_config: E200_fixed_regions.yaml
+
+diagnostics:
+  # Lista congelada antes da execução; todas usam os mesmos folds, Ridge alpha e custos.
+  # Candidato pós-diagnóstico: não constitui uma nova validação fora da amostra.
+  candidate_variant: momentum
+  variants:
+    - name: momentum
+      features: [residual_momentum_12_1]
+    - name: volatility
+      features: [volatility_63d]
+    - name: liquidity
+      features: [log_median_traded_value_63d]
+    - name: momentum_volatility
+      features: [residual_momentum_12_1, volatility_63d]
+    - name: momentum_liquidity
+      features: [residual_momentum_12_1, log_median_traded_value_63d]
+    - name: all_features
+      features:
+        - volatility_63d
+        - residual_momentum_12_1
+        - log_median_traded_value_63d
+
+  subperiods:
+    - name: 2020_2021
+      start: "2020-01-01"
+      end: "2021-12-31"
+    - name: 2022_2023
+      start: "2022-01-01"
+      end: "2023-12-31"
+    - name: 2024_2025
+      start: "2024-01-01"
+      end: "2025-12-31"
+
+  worst_months: 8
+  detractors_per_month: 5
+  extreme_monthly_return: 0.50
+  extreme_daily_return: 0.35
+  extreme_overnight_gap: 0.35

@@ -18,7 +18,9 @@ O desenvolvimento será orientado ao relatório: cada etapa deve produzir uma de
 - [x] Mercado, dados, universo, horizonte e custos definidos para o MVP em `E000_contract`.
 - [x] Infraestrutura mínima de pesquisa implementada.
 - [x] Primeiro benchmark executado (`E100_ridge_global`).
-- [ ] Hipótese de previsibilidade condicional testada.
+- [x] Primeira hipótese de previsibilidade condicional testada; regiões fixas não foram suportadas.
+- [x] Ridge diagnosticado por feature, efeito entre/dentro, perdas e subperíodos (`E120`).
+- [x] Momentum materializado como candidato pós-diagnóstico, sem alegação de validação (`E130`).
 - [ ] Relatório final redigido com resultados reproduzíveis.
 
 ## 3. Princípios de execução
@@ -107,8 +109,8 @@ Objetivo: verificar se existe sinal antes de procurar regiões de previsibilidad
 - [ ] Calcular IC de Spearman por período no universo inteiro.
 - [ ] Formar long D10 e short D1 com pesos iguais.
 - [ ] Calcular retorno bruto, retorno líquido e turnover.
-- [ ] Comparar com sinais individuais simples, quando aplicável.
-- [ ] Executar ablação das features v0.
+- [x] Comparar com sinais individuais simples, quando aplicável.
+- [x] Executar ablação das features v0.
 
 Experimento principal: `E100_ridge_global`.
 
@@ -129,14 +131,14 @@ Portão de decisão:
 
 Objetivo: testar a hipótese central sem permitir que uma árvore escolha cortes oportunistas.
 
-- [ ] Definir poucas grades econômicas antes de medir seus resultados.
-- [ ] Começar por tamanho × liquidez e volatilidade × momentum residual.
+- [x] Definir uma grade econômica antes de medir seus resultados.
+- [x] Testar liquidez × volatilidade com quatro regiões e cortes na mediana.
 - [ ] Adicionar SUE × liquidez somente com datas de publicação confiáveis.
-- [ ] Calcular IC por região e período usando scores fora da amostra.
-- [ ] Impor número mínimo de ativos e períodos por região.
-- [ ] Estimar IC médio, dispersão, hit rate e ICIR.
-- [ ] Aplicar shrinkage simples à confiança das regiões.
-- [ ] Comparar Ridge global, regiões elegíveis e confiança contínua, todos com pesos iguais.
+- [x] Calcular IC por região e período usando scores fora da amostra.
+- [x] Impor número mínimo de ativos e períodos por região.
+- [x] Estimar IC médio, dispersão, hit rate e ICIR.
+- [x] Aplicar shrinkage simples à confiança das regiões.
+- [ ] Comparar Ridge global, regiões elegíveis e confiança contínua, todos com pesos iguais. Global e confiança contínua concluídos; filtro puro permanece pendente e não será ajustado pelo teste.
 - [ ] Medir transição dos ativos entre regiões.
 
 Experimentos principais:
@@ -417,7 +419,8 @@ O projeto estará pronto para o relatório quando:
 
 ## 12. Próxima ação
 
-Executar a **Fase 3**, começando por `E200_fixed_regions`. O `E000_contract` e o
-`E100_ridge_global` estão reproduzidos; o baseline líquido tem baixa eficiência de risco,
-portanto a segmentação precisa demonstrar melhora incremental sem alterar custos ou usar
-o teste para selecionar regiões.
+Congelar o `E130_momentum_candidate` e buscar evidência realmente intocada ou aplicar
+correção formal pelos seis testes do `E120`. A árvore permanece suspensa: não houve
+ranking estável dentro dos grupos. Em paralelo, substituir ou conciliar o retorno total
+Yahoo com eventos B3/CVM, obter setor point-in-time e disponibilidade histórica de
+aluguel antes de promover qualquer resultado a evidência institucional.

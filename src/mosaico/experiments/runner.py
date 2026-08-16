@@ -9,12 +9,19 @@ from typing import Any
 
 import pandas as pd
 
-from mosaico.config.schemas import ExperimentConfig
+from mosaico.config.schemas import (
+    DiagnosticExperimentConfig,
+    ExperimentConfig,
+    FixedRegionExperimentConfig,
+)
 from mosaico.data.panel import PointInTimePanelBuilder
 from mosaico.data.quality import DataQualityAuditor
 from mosaico.data.sources import YFinancePriceSource
+from mosaico.models.confidence import RegionConfidenceEstimator
+from mosaico.models.fixed_regions import FixedRegionBacktester
 from mosaico.models.ridge import RidgeBenchmarkBacktester
-from mosaico.validation.metrics import performance_table
+from mosaico.validation.diagnostics import FeatureAblationResult, RidgeDiagnosticSuite
+from mosaico.validation.metrics import comparative_performance_table, performance_table
 
 DATE_COLUMNS = [
     "decision_date",
@@ -71,11 +78,13 @@ class ExperimentRunner:
         weights_path = artifact_dir / "weights.csv"
         returns_path = artifact_dir / "monthly_returns.csv"
         metrics_path = artifact_dir / "performance_metrics.csv"
+        coefficients_path = artifact_dir / "coefficient_history.csv"
         result.predictions.to_csv(predictions_path, index=False)
         result.weights.to_csv(weights_path, index=False)
         result.monthly_returns.to_csv(returns_path, index=False)
         metrics = performance_table(result.monthly_returns)
         metrics.to_csv(metrics_path)
+        result.coefficients.to_csv(coefficients_path, index=False)
         self._write_manifest(
             "run-benchmark",
             {
@@ -83,23 +92,330 @@ class ExperimentRunner:
                 "weights": weights_path,
                 "returns": returns_path,
                 "metrics": metrics_path,
+                "coefficients": coefficients_path,
             },
             directory=artifact_dir,
         )
         return metrics
+
+    def run_fixed_regions(
+        self,
+        region_config: FixedRegionExperimentConfig,
+        region_config_path: Path,
+    ) -> pd.DataFrame:
+        panel_path = self.config.outputs.processed_directory / "model_panel.csv"
+        if not panel_path.exists():
+            panel = self.build_data()
+        else:
+            panel = pd.read_csv(panel_path, parse_dates=DATE_COLUMNS)
+
+        result = FixedRegionBacktester(region_config).run(panel)
+        e200_directory = self.config.outputs.artifacts_directory / "E200_fixed_regions"
+        e210_directory = (
+            self.config.outputs.artifacts_directory / "E210_fixed_regions_shrinkage"
+        )
+        e200_directory.mkdir(parents=True, exist_ok=True)
+        e210_directory.mkdir(parents=True, exist_ok=True)
+
+        validation_ic_path = e200_directory / "validation_period_group_ic.csv"
+        test_ic_path = e200_directory / "test_period_group_ic.csv"
+        test_summary_path = e200_directory / "test_group_summary.csv"
+        result.validation_period_ic.to_csv(validation_ic_path, index=False)
+        result.test_group_ic.to_csv(test_ic_path, index=False)
+        test_summary = RegionConfidenceEstimator(region_config.regions).summarize(
+            result.test_group_ic
+        )
+        test_summary.loc[
+            :,
+            [
+                "region",
+                "periods",
+                "mean_ic",
+                "ic_standard_deviation",
+                "hit_rate",
+                "icir_raw",
+            ],
+        ].to_csv(test_summary_path, index=False)
+
+        confidence_path = e210_directory / "confidence_history.csv"
+        predictions_path = e210_directory / "test_predictions.csv"
+        weights_path = e210_directory / "weights.csv"
+        returns_path = e210_directory / "monthly_returns.csv"
+        metrics_path = e210_directory / "performance_comparison.csv"
+        result.confidence_history.to_csv(confidence_path, index=False)
+        result.test_predictions.to_csv(predictions_path, index=False)
+        result.weights.to_csv(weights_path, index=False)
+        result.monthly_returns.to_csv(returns_path, index=False)
+        metrics = comparative_performance_table(result.monthly_returns)
+        metrics.to_csv(metrics_path)
+
+        config_paths = {
+            "base": region_config.base_config_path,
+            "fixed_regions": region_config_path,
+        }
+        self._write_manifest(
+            "run-fixed-regions",
+            {
+                "validation_group_ic": validation_ic_path,
+                "test_group_ic": test_ic_path,
+                "test_group_summary": test_summary_path,
+            },
+            directory=e200_directory,
+            experiment_id="E200_fixed_regions",
+            config_paths=config_paths,
+        )
+        self._write_manifest(
+            "run-fixed-regions-confidence",
+            {
+                "confidence": confidence_path,
+                "predictions": predictions_path,
+                "weights": weights_path,
+                "returns": returns_path,
+                "metrics": metrics_path,
+            },
+            directory=e210_directory,
+            experiment_id="E210_fixed_regions_shrinkage",
+            config_paths=config_paths,
+        )
+        return metrics
+
+    def run_diagnostics(
+        self,
+        diagnostic_config: DiagnosticExperimentConfig,
+        diagnostic_config_path: Path,
+    ) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
+        panel_path = self.config.outputs.processed_directory / "model_panel.csv"
+        if not panel_path.exists():
+            panel = self.build_data()
+        else:
+            panel = pd.read_csv(panel_path, parse_dates=DATE_COLUMNS)
+
+        suite = RidgeDiagnosticSuite(diagnostic_config)
+        ablation = suite.run_feature_ablations(panel)
+        all_feature_predictions = ablation.predictions.loc[
+            ablation.predictions["variant"] == "all_features"
+        ].copy()
+        between_within_period, between_within_summary = suite.decompose_between_within(
+            all_feature_predictions, panel
+        )
+        fixed_result = FixedRegionBacktester(diagnostic_config.fixed_regions).run(panel)
+        subperiods = suite.calculate_subperiods(
+            ablation.monthly_returns, fixed_result.monthly_returns
+        )
+
+        ridge_weights = ablation.weights.loc[
+            ablation.weights["variant"] == "all_features"
+        ].assign(strategy="ridge_global")
+        candidate_variant = diagnostic_config.diagnostics.candidate_variant
+        candidate_weights = ablation.weights.loc[
+            ablation.weights["variant"] == candidate_variant
+        ].assign(strategy=f"{candidate_variant}_candidate")
+        fixed_weights = fixed_result.weights.loc[
+            fixed_result.weights["strategy"] == "fixed_regions_confidence"
+        ]
+        audit_weights = pd.concat(
+            [ridge_weights, candidate_weights, fixed_weights], ignore_index=True
+        )
+        ridge_returns = (
+            ablation.monthly_returns.loc[
+                ablation.monthly_returns["variant"] == "all_features",
+                ["decision_date", "net_return"],
+            ]
+            .copy()
+            .assign(strategy="ridge_global")
+        )
+        fixed_returns = fixed_result.monthly_returns.loc[
+            :, ["decision_date", "fixed_regions_net_return"]
+        ].rename(columns={"fixed_regions_net_return": "net_return"})
+        fixed_returns["strategy"] = "fixed_regions_confidence"
+        candidate_returns = (
+            ablation.monthly_returns.loc[
+                ablation.monthly_returns["variant"] == candidate_variant,
+                ["decision_date", "net_return"],
+            ]
+            .copy()
+            .assign(strategy=f"{candidate_variant}_candidate")
+        )
+        audit_returns = pd.concat(
+            [ridge_returns, candidate_returns, fixed_returns], ignore_index=True
+        )
+        holding_audit = suite.audit_holdings(panel, audit_weights, audit_returns)
+        daily_audit = suite.audit_cached_daily_prices(self.config.outputs.raw_directory)
+        held_discontinuities = suite.audit_held_price_discontinuities(
+            panel, audit_weights, daily_audit
+        )
+        discontinuity_sensitivity = suite.discontinuity_sensitivity(
+            audit_returns, held_discontinuities
+        )
+
+        artifact_directory = (
+            self.config.outputs.artifacts_directory / "E120_ridge_diagnostics"
+        )
+        artifact_directory.mkdir(parents=True, exist_ok=True)
+        outputs = {
+            "feature_ablation_summary": artifact_directory
+            / "feature_ablation_summary.csv",
+            "feature_ablation_monthly": artifact_directory
+            / "feature_ablation_monthly_returns.csv",
+            "feature_ablation_predictions": artifact_directory
+            / "feature_ablation_predictions.csv",
+            "feature_ablation_weights": artifact_directory / "feature_ablation_weights.csv",
+            "feature_coefficients": artifact_directory / "feature_coefficients.csv",
+            "between_within_period": artifact_directory / "between_within_period.csv",
+            "between_within_summary": artifact_directory / "between_within_summary.csv",
+            "subperiod_metrics": artifact_directory / "subperiod_metrics.csv",
+            "worst_months": artifact_directory / "worst_months.csv",
+            "worst_contributors": artifact_directory / "worst_contributors.csv",
+            "extreme_monthly_positions": artifact_directory
+            / "extreme_monthly_positions.csv",
+            "portfolio_concentration": artifact_directory
+            / "portfolio_concentration.csv",
+            "daily_price_discontinuities": artifact_directory
+            / "daily_price_discontinuities.csv",
+            "held_price_discontinuities": artifact_directory
+            / "held_price_discontinuities.csv",
+            "discontinuity_sensitivity": artifact_directory
+            / "discontinuity_sensitivity.csv",
+            "capability_gaps": artifact_directory / "capability_gaps.json",
+        }
+        ablation.summary.to_csv(outputs["feature_ablation_summary"], index=False)
+        ablation.monthly_returns.to_csv(outputs["feature_ablation_monthly"], index=False)
+        ablation.predictions.to_csv(outputs["feature_ablation_predictions"], index=False)
+        ablation.weights.to_csv(outputs["feature_ablation_weights"], index=False)
+        ablation.coefficients.to_csv(outputs["feature_coefficients"], index=False)
+        between_within_period.to_csv(outputs["between_within_period"], index=False)
+        between_within_summary.to_csv(outputs["between_within_summary"], index=False)
+        subperiods.to_csv(outputs["subperiod_metrics"], index=False)
+        holding_audit.worst_months.to_csv(outputs["worst_months"], index=False)
+        holding_audit.worst_contributors.to_csv(
+            outputs["worst_contributors"], index=False
+        )
+        holding_audit.extreme_monthly_positions.to_csv(
+            outputs["extreme_monthly_positions"], index=False
+        )
+        holding_audit.portfolio_concentration.to_csv(
+            outputs["portfolio_concentration"], index=False
+        )
+        daily_audit.to_csv(outputs["daily_price_discontinuities"], index=False)
+        held_discontinuities.to_csv(outputs["held_price_discontinuities"], index=False)
+        discontinuity_sensitivity.to_csv(
+            outputs["discontinuity_sensitivity"], index=False
+        )
+        self._write_json(
+            outputs["capability_gaps"],
+            {
+                "sector_concentration": (
+                    "Não verificável: o painel MVP não contém classificação setorial "
+                    "point-in-time. Não foi usado setor atual como substituto."
+                ),
+                "short_availability": (
+                    "Não verificável: Yahoo Finance não fornece disponibilidade ou "
+                    "taxa histórica de aluguel. Shorts do MVP são hipotéticos."
+                ),
+                "corporate_actions": (
+                    "Parcial: preços são autoajustados, mas ações corporativas não foram "
+                    "armazenadas. O arquivo de descontinuidades sinaliza casos para revisão, "
+                    "sem classificá-los como eventos ou erros."
+                ),
+            },
+        )
+        self._write_manifest(
+            "run-diagnostics",
+            outputs,
+            directory=artifact_directory,
+            experiment_id=diagnostic_config.experiment_id,
+            config_paths={
+                "base": diagnostic_config.base_config_path,
+                "fixed_regions": diagnostic_config.fixed_regions_config_path,
+                "diagnostics": diagnostic_config_path,
+            },
+        )
+        self._write_candidate_artifacts(
+            diagnostic_config,
+            diagnostic_config_path,
+            ablation,
+            held_discontinuities,
+        )
+        return ablation.summary, between_within_summary, subperiods
+
+    def _write_candidate_artifacts(
+        self,
+        diagnostic_config: DiagnosticExperimentConfig,
+        diagnostic_config_path: Path,
+        ablation: FeatureAblationResult,
+        held_discontinuities: pd.DataFrame,
+    ) -> None:
+        variant = diagnostic_config.diagnostics.candidate_variant
+        candidate_id = f"E130_{variant}_candidate"
+        directory = self.config.outputs.artifacts_directory / candidate_id
+        directory.mkdir(parents=True, exist_ok=True)
+        predictions = ablation.predictions.loc[ablation.predictions["variant"] == variant]
+        weights = ablation.weights.loc[ablation.weights["variant"] == variant]
+        returns = ablation.monthly_returns.loc[
+            ablation.monthly_returns["variant"] == variant
+        ]
+        coefficients = ablation.coefficients.loc[
+            ablation.coefficients["variant"] == variant
+        ]
+        outputs = {
+            "predictions": directory / "predictions.csv",
+            "weights": directory / "weights.csv",
+            "returns": directory / "monthly_returns.csv",
+            "metrics": directory / "performance_metrics.csv",
+            "coefficients": directory / "coefficient_history.csv",
+            "selection_status": directory / "selection_status.json",
+        }
+        predictions.to_csv(outputs["predictions"], index=False)
+        weights.to_csv(outputs["weights"], index=False)
+        returns.to_csv(outputs["returns"], index=False)
+        performance_table(returns).to_csv(outputs["metrics"])
+        coefficients.to_csv(outputs["coefficients"], index=False)
+        affected = held_discontinuities.loc[
+            held_discontinuities["strategy"] == f"{variant}_candidate"
+        ]
+        self._write_json(
+            outputs["selection_status"],
+            {
+                "experiment_id": candidate_id,
+                "variant": variant,
+                "status": "research_candidate_not_confirmed",
+                "selected_after_observing_E120_test_results": True,
+                "may_be_used_as_final_validated_result": False,
+                "required_next_step": (
+                    "Congelar a especificação e avaliá-la em dados realmente intocados "
+                    "ou aplicar correção formal por múltiplos testes."
+                ),
+                "held_price_discontinuities_requiring_classification": len(affected),
+            },
+        )
+        self._write_manifest(
+            "materialize-diagnostic-candidate",
+            outputs,
+            directory=directory,
+            experiment_id=candidate_id,
+            config_paths={"diagnostics": diagnostic_config_path},
+        )
 
     def _write_manifest(
         self,
         command: str,
         outputs: dict[str, Path],
         directory: Path | None = None,
+        experiment_id: str | None = None,
+        config_paths: dict[str, Path] | None = None,
     ) -> None:
+        effective_config_paths = config_paths or {"base": self.config_path}
         payload = {
-            "experiment_id": self.config.experiment_id,
+            "experiment_id": experiment_id or self.config.experiment_id,
             "command": command,
             "created_at_utc": datetime.now(UTC).isoformat(),
-            "config_path": str(self.config_path),
-            "config_sha256": hashlib.sha256(self.config_path.read_bytes()).hexdigest(),
+            "configs": {
+                name: {
+                    "path": str(path),
+                    "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
+                }
+                for name, path in effective_config_paths.items()
+            },
             "outputs": {name: str(path) for name, path in outputs.items()},
             "known_limitations": [
                 "Yahoo Finance é uma fonte de pesquisa, não point-in-time auditável.",

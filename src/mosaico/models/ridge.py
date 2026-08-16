@@ -20,6 +20,46 @@ class RidgeBenchmarkResult:
     predictions: pd.DataFrame
     weights: pd.DataFrame
     monthly_returns: pd.DataFrame
+    coefficients: pd.DataFrame
+
+
+class RidgeRanker:
+    """Global Ridge model with independent cross-sectional score standardization."""
+
+    def __init__(self, alpha: float, feature_columns: tuple[str, ...]) -> None:
+        self.feature_columns = list(feature_columns)
+        self.model = Ridge(alpha=alpha, fit_intercept=True)
+        self._is_fitted = False
+
+    def fit(self, train: pd.DataFrame) -> RidgeRanker:
+        clean = self.complete_rows(train)
+        if clean.empty:
+            raise ValueError("Não há observações completas para treinar o Ridge")
+        self.model.fit(clean[self.feature_columns], clean["target_residual_return"])
+        self._is_fitted = True
+        return self
+
+    def predict(self, frame: pd.DataFrame) -> pd.DataFrame:
+        if not self._is_fitted:
+            raise RuntimeError("RidgeRanker deve ser treinado antes da previsão")
+        clean = self.complete_rows(frame)
+        predictions = clean.copy()
+        predictions["raw_score"] = self.model.predict(clean[self.feature_columns])
+        predictions["score"] = predictions.groupby(
+            "decision_date", sort=False, observed=True
+        )["raw_score"].transform(self._zscore)
+        return predictions
+
+    def complete_rows(self, frame: pd.DataFrame) -> pd.DataFrame:
+        columns = [*self.feature_columns, "target_residual_return", "realized_return"]
+        return frame.replace([np.inf, -np.inf], np.nan).dropna(subset=columns).copy()
+
+    @staticmethod
+    def _zscore(values: pd.Series) -> pd.Series:
+        scale = values.std(ddof=0)
+        if not np.isfinite(scale) or scale <= 1e-12:
+            return pd.Series(0.0, index=values.index)
+        return (values - values.mean()) / scale
 
 
 class RidgeBenchmarkBacktester:
@@ -38,6 +78,7 @@ class RidgeBenchmarkBacktester:
         prediction_frames: list[pd.DataFrame] = []
         weight_frames: list[pd.DataFrame] = []
         return_rows: list[dict[str, float | int | pd.Timestamp]] = []
+        coefficient_rows: list[dict[str, float | int | pd.Timestamp | str]] = []
         previous_weights = pd.Series(dtype=float)
 
         for fold in self.splitter.split(panel):
@@ -47,6 +88,19 @@ class RidgeBenchmarkBacktester:
                 continue
             model = Ridge(alpha=self.config.model.ridge_alpha, fit_intercept=True)
             model.fit(train[feature_columns], train["target_residual_return"])
+            test_date = pd.Timestamp(test["decision_date"].iloc[0])
+            for feature, coefficient in zip(
+                feature_columns, model.coef_, strict=True
+            ):
+                coefficient_rows.append(
+                    {
+                        "fold_id": fold.fold_id,
+                        "test_date": test_date,
+                        "feature": feature,
+                        "coefficient": float(coefficient),
+                        "intercept": float(model.intercept_),
+                    }
+                )
             raw_score = model.predict(test[feature_columns])
             score = self._zscore(pd.Series(raw_score, index=test.index))
 
@@ -92,6 +146,7 @@ class RidgeBenchmarkBacktester:
             predictions=pd.concat(prediction_frames, ignore_index=True),
             weights=pd.concat(weight_frames, ignore_index=True),
             monthly_returns=pd.DataFrame(return_rows).sort_values("decision_date"),
+            coefficients=pd.DataFrame(coefficient_rows),
         )
 
     @staticmethod

@@ -2,10 +2,10 @@
 
 Pesquisa de uma estratégia quantitativa *cross-sectional long-short* baseada na hipótese de que a previsibilidade dos retornos não é homogênea no mercado. Em vez de aplicar a mesma convicção a todo o universo, a proposta identifica regiões interpretáveis, mede onde o ranking de retornos funciona de forma estável e dimensiona as posições de acordo com essa evidência.
 
-> **Estado atual:** o contrato causal `E000`, a pipeline Yahoo Finance e o benchmark
-> Ridge global `E100` estão implementados. Árvore, confiança por folha, otimização e
-> validação final ainda não foram executadas. Os números do estudo continuam sendo
-> exemplos ilustrativos; resultados do MVP são identificados explicitamente como tal.
+> **Estado atual:** `E000`, `E100`, `E200/E210` e o diagnóstico `E120` estão
+> implementados. A segmentação fixa foi rejeitada; momentum sozinho emergiu como
+> `E130_momentum_candidate`, ainda não confirmado porque foi escolhido após observar o
+> teste. Árvore, otimização e validação final ainda não foram executadas.
 
 ## Primeiro baseline reproduzível
 
@@ -18,6 +18,30 @@ Esse resultado é um **baseline preliminar, não uma validação da tese**. Ele 
 63 ações candidatas e mantém o survivorship/selection bias documentado da lista ex post.
 Seu perfil de risco fraco estabelece uma referência exigente para medir se regiões,
 confiança e controle de risco realmente acrescentam valor.
+
+## Resultado das regiões fixas
+
+Os quatro grupos de liquidez × volatilidade tiveram IC externo próximo de zero. A versão
+que multiplicou o score pela confiança estimada na validação apresentou retorno líquido
+anualizado de `−28,31%`, Sharpe de `−0,601` e drawdown de `−89,88%`, contra Sharpe de
+`0,148` do Ridge global. O resultado bruto também foi negativo, portanto custos não são
+a explicação principal.
+
+O experimento é uma refutação útil da primeira segmentação proposta: a confiança da
+validação não persistiu no teste. Nenhum novo corte será escolhido retrospectivamente a
+partir desse resultado.
+
+## Diagnóstico e correção candidata
+
+A ablação `E120` localizou o sinal em momentum: IC médio de `0,0887`, retorno líquido
+anualizado de `15,23%` e Sharpe de `0,586`. O coeficiente de momentum foi positivo nos
+67 folds e seu IC permaneceu positivo em 2020–2021, 2022–2023 e 2024–2025. Volatilidade
+isolada apresentou IC de `−0,0830` e retorno de `−47,60%` ao ano.
+
+Não apareceu ranking estável dentro dos grupos: o IC residual interno foi `0,0130` e a
+média ponderada dos ICs por grupo foi `−0,0024`. Portanto, a árvore está suspensa e a
+correção é simplificar o Ridge para momentum sozinho. Como essa escolha utilizou o teste
+de diagnóstico, o `E130` é candidato de pesquisa, não resultado final validado.
 
 ## Hipótese e arquitetura
 
@@ -112,6 +136,8 @@ A primeira evidência empírica deve incluir:
 |---|---|
 | [`PLAN.md`](PLAN.md) | Plano de implementação, experimentos e produção do relatório |
 | [`docs/E000_contract.md`](docs/E000_contract.md) | Contrato executável, relógio causal, features e testes do MVP |
+| [`docs/E200_fixed_regions.md`](docs/E200_fixed_regions.md) | Protocolo, IC por região, confiança e decisão do portão E200/E210 |
+| [`docs/E120_ridge_diagnostics.md`](docs/E120_ridge_diagnostics.md) | Ablações, IC entre/dentro, perdas, estabilidade e decisão sobre a árvore |
 | [`docs/Estudo.md`](docs/Estudo.md) | Especificação conceitual detalhada, fórmulas, riscos e plano de validação |
 | [`docs/Diretrizes Relatório FInal.md`](docs/Diretrizes%20Relatório%20FInal.md) | Transcrição das regras oficiais do relatório final |
 | [`docs/Relatório Final.md`](docs/Relatório%20Final.md) | Fonte do relatório final em Markdown; atualmente vazia |
@@ -133,12 +159,14 @@ O relatório também precisa:
 
 ## Próximos passos
 
-1. Testar regiões econômicas fixas como controle anterior à árvore.
-2. Adicionar árvore rasa, IC/ICIR e shrinkage em camadas separadas.
-3. Implementar risco, restrições e otimização, sempre comparando com pesos iguais.
-4. Executar ablações e testes de robustez; registrar resultados positivos e negativos.
-5. Substituir o universo ex post por cadastro/composições históricas quando disponível.
-6. Produzir o relatório final apenas com resultados reproduzíveis e revisados.
+1. Congelar o candidato momentum e obter uma avaliação realmente intocada ou corrigida
+   pelos seis testes de `E120`.
+2. Substituir/conciliar retornos Yahoo com eventos B3/CVM e incorporar setor PIT e borrow.
+3. Manter a árvore suspensa até existir evidência de heterogeneidade previamente definida.
+4. Implementar risco, restrições e otimização somente sobre sinal validado.
+5. Executar robustez; registrar resultados positivos e negativos.
+6. Substituir o universo ex post por cadastro/composições históricas quando disponível.
+7. Produzir o relatório final apenas com resultados reproduzíveis e revisados.
 
 ## Estrutura prevista
 

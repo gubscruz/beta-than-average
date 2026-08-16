@@ -7,7 +7,12 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from mosaico.config.schemas import ExperimentConfig, load_config
+from mosaico.config.schemas import (
+    ExperimentConfig,
+    FixedRegionExperimentConfig,
+    load_config,
+    load_fixed_region_config,
+)
 
 
 @pytest.fixture
@@ -40,6 +45,29 @@ def small_config(base_config: ExperimentConfig) -> ExperimentConfig:
             base_config.walk_forward,
             train_months=12,
             validation_months=6,
+        ),
+    )
+
+
+@pytest.fixture
+def fixed_region_config(small_config: ExperimentConfig) -> FixedRegionExperimentConfig:
+    loaded = load_fixed_region_config(Path("configs/E200_fixed_regions.yaml"))
+    return replace(
+        loaded,
+        base=replace(
+            small_config,
+            walk_forward=replace(
+                small_config.walk_forward,
+                train_months=18,
+                validation_months=6,
+            ),
+        ),
+        regions=replace(
+            loaded.regions,
+            minimum_assets_per_group=4,
+            minimum_periods=3,
+            shrinkage_strength=2.0,
+            minimum_eligible_assets=4,
         ),
     )
 
@@ -81,3 +109,34 @@ def synthetic_prices(small_config: ExperimentConfig) -> pd.DataFrame:
             )
         )
     return pd.concat(frames, ignore_index=True).sort_values(["asset", "date"])
+
+
+@pytest.fixture
+def synthetic_model_panel() -> pd.DataFrame:
+    rng = np.random.default_rng(2026)
+    dates = pd.date_range("2015-01-31", periods=48, freq="ME")
+    rows: list[dict[str, object]] = []
+    for decision in dates:
+        for asset_index in range(30):
+            momentum = rng.normal()
+            volatility = rng.normal()
+            liquidity = rng.normal()
+            target = 0.025 * momentum - 0.01 * volatility + rng.normal(0, 0.015)
+            rows.append(
+                {
+                    "decision_date": decision,
+                    "asset": f"A{asset_index:02d}",
+                    "information_cutoff": decision,
+                    "source_max_timestamp": decision,
+                    "execution_date": decision + pd.Timedelta(days=1),
+                    "label_end_date": decision
+                    + pd.offsets.MonthEnd(1)
+                    + pd.Timedelta(days=1),
+                    "volatility_63d": volatility,
+                    "residual_momentum_12_1": momentum,
+                    "log_median_traded_value_63d": liquidity,
+                    "target_residual_return": target,
+                    "realized_return": target + rng.normal(0, 0.005),
+                }
+            )
+    return pd.DataFrame(rows)

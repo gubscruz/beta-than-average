@@ -3,7 +3,7 @@ from __future__ import annotations
 import argparse
 from pathlib import Path
 
-from mosaico.config import load_config
+from mosaico.config import load_config, load_diagnostic_config, load_fixed_region_config
 from mosaico.experiments.runner import ExperimentRunner
 
 
@@ -16,12 +16,49 @@ def build_parser() -> argparse.ArgumentParser:
         "run-benchmark", help="Executa Ridge global e benchmark D10-D1"
     )
     benchmark.add_argument("--rebuild-data", action="store_true")
+    fixed_regions = subparsers.add_parser(
+        "run-fixed-regions",
+        help="Executa quatro grupos fixos e confiança ICIR com shrinkage",
+    )
+    fixed_regions.add_argument(
+        "--regions-config",
+        type=Path,
+        default=Path("configs/E200_fixed_regions.yaml"),
+    )
+    diagnostics = subparsers.add_parser(
+        "run-diagnostics",
+        help="Executa ablações, decomposição do IC e auditoria de perdas",
+    )
+    diagnostics.add_argument(
+        "--diagnostic-config",
+        type=Path,
+        default=Path("configs/E120_ridge_diagnostics.yaml"),
+    )
     subparsers.add_parser("run-all", help="Reconstrói dados e executa o benchmark")
     return parser
 
 
 def main() -> None:
     args = build_parser().parse_args()
+    if args.command == "run-fixed-regions":
+        region_config = load_fixed_region_config(args.regions_config)
+        runner = ExperimentRunner(region_config.base, region_config.base_config_path)
+        metrics = runner.run_fixed_regions(region_config, args.regions_config)
+        print(metrics.to_string(float_format=lambda value: f"{value:.4f}"))
+        return
+    if args.command == "run-diagnostics":
+        diagnostic_config = load_diagnostic_config(args.diagnostic_config)
+        runner = ExperimentRunner(
+            diagnostic_config.base, diagnostic_config.base_config_path
+        )
+        ablation, decomposition, subperiods = runner.run_diagnostics(
+            diagnostic_config, args.diagnostic_config
+        )
+        print("\nABLAÇÕES\n" + ablation.to_string(index=False))
+        print("\nENTRE × DENTRO\n" + decomposition.to_string(index=False))
+        print("\nSUBPERÍODOS\n" + subperiods.to_string(index=False))
+        return
+
     config = load_config(args.config)
     runner = ExperimentRunner(config, args.config)
     if args.command == "build-data":

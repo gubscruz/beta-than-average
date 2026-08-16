@@ -1,0 +1,15 @@
+experiment:
+  id: E200_fixed_regions
+  base_config: E000_contract.yaml
+
+fixed_regions:
+  # A forma dos quatro grupos e seus parâmetros são congelados antes da execução.
+  liquidity_column: log_median_traded_value_63d
+  volatility_column: volatility_63d
+  split_quantile: 0.50
+  minimum_assets_per_group: 8
+  minimum_periods: 12
+  shrinkage_strength: 12.0
+  ic_standard_deviation_floor: 0.05
+  icir_reference: 0.50
+  minimum_eligible_assets: 10

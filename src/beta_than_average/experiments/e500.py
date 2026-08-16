@@ -318,19 +318,42 @@ def _sector_ic(scores: pd.DataFrame, config: FinalValidationConfig) -> pd.DataFr
             minimum_assets=config.minimum_sector_assets,
         )
         finite = monthly["ic"].dropna()
-        inference = newey_west_mean_test(finite, lags=config.hac_lags, alpha=config.alpha)
+        enough_observations = len(finite) >= max(3, config.hac_lags + 2)
+        sector_summary = (
+            ic_summary(finite)
+            if len(finite)
+            else {
+                "months": 0,
+                "mean_ic": np.nan,
+                "monthly_ic_standard_deviation": np.nan,
+                "annualized_icir": np.nan,
+                "positive_ic_rate": np.nan,
+            }
+        )
+        inference = (
+            newey_west_mean_test(finite, lags=config.hac_lags, alpha=config.alpha)
+            if enough_observations
+            else {
+                "two_sided_p_value": np.nan,
+                "confidence_interval_low": np.nan,
+                "confidence_interval_high": np.nan,
+            }
+        )
         rows.append(
             {
                 "sector": sector,
                 "mean_assets": float(monthly["asset_count"].mean()),
-                **ic_summary(finite),
+                "estimable": enough_observations,
+                **sector_summary,
                 "hac_p_value": inference["two_sided_p_value"],
                 "ci_low": inference["confidence_interval_low"],
                 "ci_high": inference["confidence_interval_high"],
             }
         )
     result = pd.DataFrame(rows)
-    result["holm_p_value"] = holm_adjust(result["hac_p_value"])
+    result["holm_p_value"] = np.nan
+    valid = result["hac_p_value"].notna()
+    result.loc[valid, "holm_p_value"] = holm_adjust(result.loc[valid, "hac_p_value"])
     return result
 
 

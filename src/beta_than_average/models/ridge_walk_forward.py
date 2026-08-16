@@ -133,6 +133,11 @@ def run_ridge_walk_forward(
         raise RidgeExperimentError(f"Panel is missing columns: {', '.join(missing)}.")
 
     usable = panel.loc[panel["usable_for_training"].astype(bool)].copy()
+    cross_section_sizes = usable.groupby("decision_date", observed=True).size()
+    valid_dates = cross_section_sizes.loc[
+        cross_section_sizes.ge(config.minimum_assets_per_ic)
+    ].index
+    usable = usable.loc[usable["decision_date"].isin(valid_dates)].copy()
     for column in ("decision_date", "execution_date", "label_end_date"):
         usable[column] = pd.to_datetime(usable[column], errors="raise", utc=True)
     if usable.empty:

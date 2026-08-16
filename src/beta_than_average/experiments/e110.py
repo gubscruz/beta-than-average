@@ -215,7 +215,7 @@ def run_e110_file(
         ].tolist(),
         "artifacts": artifact_manifest_paths,
         "interpretation_rule": (
-            "Variants are attribution diagnostics only; E100 full remains the model for E200."
+            "Variants explain the retained E100 baseline; test results do not select a replacement."
         ),
     }
     output_dir.mkdir(parents=True, exist_ok=True)

@@ -1,6 +1,6 @@
 [experiment]
 id = "E410_risk_controlled_global"
-status = "draft"
+status = "frozen"
 parent = "E210_fixed_regions_shrinkage"
 purpose = "Test transparent sector, beta and volatility controls on the retained global Ridge score."
 
@@ -41,5 +41,5 @@ two_sided_alpha = 0.05
 paired_comparison = "risk_controlled_minus_nested_global_net_return"
 
 [governance]
-code_revision = "TBD"
-frozen_on = "TBD"
+code_revision = "6ef7a963b9b7dc627cfd68f8239e6697e7fea0e5"
+frozen_on = "2026-08-16"

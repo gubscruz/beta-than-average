@@ -75,11 +75,13 @@ def build_sector_beta_neutral_weights(
     solution = minimize(
         lambda weights: float(np.square(weights - target).sum()),
         target,
+        jac=lambda weights: 2.0 * (weights - target),
         method="SLSQP",
         bounds=bounds,
         constraints={
             "type": "eq",
             "fun": lambda weights: equality_matrix @ weights - equality_target,
+            "jac": lambda _weights: equality_matrix,
         },
         options={"ftol": 1e-12, "maxiter": 2_000},
     )

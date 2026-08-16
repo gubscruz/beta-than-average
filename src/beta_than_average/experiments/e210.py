@@ -152,9 +152,7 @@ def run_e210_file(
     )
     portfolio = _all_strategy_returns(scored, model_config.realized_return, config)
     central_return = cost_column_name(config.central_cost_bps)
-    strategy_summary, comparisons = _summarize_strategies(
-        portfolio, central_return, config
-    )
+    strategy_summary, comparisons = _summarize_strategies(portfolio, central_return, config)
     nested_ic = cross_sectional_spearman(
         scored,
         date_column="decision_date",
@@ -239,9 +237,7 @@ def _all_strategy_returns(
     scored: pd.DataFrame, realized_return: str, config: FixedConfidenceConfig
 ) -> pd.DataFrame:
     strategies: list[pd.DataFrame] = []
-    definitions: list[tuple[str, str, str | None]] = [
-        ("nested_global", "score_z", None)
-    ]
+    definitions: list[tuple[str, str, str | None]] = [("nested_global", "score_z", None)]
     working = scored.copy()
     for grid in config.grids:
         confidence = f"confidence_{grid}"
@@ -338,9 +334,7 @@ def _summarize_strategies(
     for strategy in config.strategies:
         if strategy == config.reference_strategy:
             continue
-        candidate = portfolio.loc[portfolio["strategy"].eq(strategy)].set_index(
-            "decision_date"
-        )
+        candidate = portfolio.loc[portfolio["strategy"].eq(strategy)].set_index("decision_date")
         if not candidate.index.equals(reference.index):
             raise RidgeExperimentError("E210 strategies do not share identical test dates.")
         inference = newey_west_mean_test(

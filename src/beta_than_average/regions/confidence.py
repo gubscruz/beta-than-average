@@ -128,9 +128,7 @@ def _apply_one_grid(
                 shrunken_mean = np.nan
                 shrunken_icir = np.nan
                 confidence = 0.0
-            test.loc[current_mask & test[region_column].eq(region), confidence_column] = (
-                confidence
-            )
+            test.loc[current_mask & test[region_column].eq(region), confidence_column] = confidence
             rows.append(
                 {
                     "fold": fold,
@@ -161,9 +159,7 @@ def _apply_one_grid(
             target_column=target_column,
             minimum_assets=minimum_assets,
         )
-        regional_history = pd.concat(
-            [regional_history, current_regional], ignore_index=True
-        )
+        regional_history = pd.concat([regional_history, current_regional], ignore_index=True)
         global_history = pd.concat([global_history, current_global], ignore_index=True)
     if test[confidence_column].isna().any():
         raise ValueError(f"Confidence assignment failed for grid {grid}.")

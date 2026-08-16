@@ -70,12 +70,10 @@ def generate_report_figures(output_dir: Path, *, overwrite: bool = False) -> dic
             "robustness": "empirical evidence",
         },
         "sources": {
-            name: {"path": str(path), "sha256": sha256_file(path)}
-            for name, path in sources.items()
+            name: {"path": str(path), "sha256": sha256_file(path)} for name, path in sources.items()
         },
         "outputs": {
-            name: {"path": str(path), "sha256": sha256_file(path)}
-            for name, path in outputs.items()
+            name: {"path": str(path), "sha256": sha256_file(path)} for name, path in outputs.items()
         },
     }
     manifest_path.write_text(

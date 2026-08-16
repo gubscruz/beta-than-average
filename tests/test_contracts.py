@@ -28,9 +28,7 @@ def test_frozen_contract_rejects_unresolved_fields(tmp_path: Path) -> None:
 
 def test_contract_rejects_nonstandard_id(tmp_path: Path) -> None:
     path = tmp_path / "contract.toml"
-    path.write_text(
-        '[experiment]\nid = "experiment-one"\nstatus = "draft"\n', encoding="utf-8"
-    )
+    path.write_text('[experiment]\nid = "experiment-one"\nstatus = "draft"\n', encoding="utf-8")
 
     with pytest.raises(ContractError, match="Experiment id"):
         ExperimentContract.load(path)

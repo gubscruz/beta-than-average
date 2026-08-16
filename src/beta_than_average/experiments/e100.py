@@ -24,6 +24,7 @@ from beta_than_average.portfolio.equal_weight import (
     build_equal_weight_deciles,
     cost_column_name,
     portfolio_returns_with_costs,
+    turnover_column_name,
 )
 from beta_than_average.validation.metrics import ic_summary, performance_summary
 
@@ -128,7 +129,9 @@ def run_e100_file(
             **performance_summary(portfolio[central_return], portfolio["turnover"]),
         },
         "cost_sensitivity": {
-            str(cost): performance_summary(portfolio[cost_column_name(cost)], portfolio["turnover"])
+            str(cost): performance_summary(
+                portfolio[cost_column_name(cost)], portfolio[turnover_column_name(cost)]
+            )
             for cost in config.cost_bps
         },
         "artifacts": {

@@ -139,9 +139,7 @@ def run_e410_file(
     reference_weights["strategy"] = config.reference_strategy
     controlled_frames: list[pd.DataFrame] = []
     diagnostic_rows: list[dict[str, Any]] = []
-    for decision_date, cross_section in scores.groupby(
-        "decision_date", sort=True, observed=True
-    ):
+    for decision_date, cross_section in scores.groupby("decision_date", sort=True, observed=True):
         result = build_sector_beta_neutral_weights(
             cross_section,
             score_column=config.score_column,

@@ -18,6 +18,7 @@ from beta_than_average.models.ridge_walk_forward import RidgeExperimentError
 from beta_than_average.portfolio.equal_weight import (
     build_equal_weight_deciles,
     portfolio_returns_with_costs,
+    turnover_column_name,
 )
 from beta_than_average.validation.inference import holm_adjust, newey_west_mean_test
 from beta_than_average.validation.metrics import (
@@ -27,6 +28,7 @@ from beta_than_average.validation.metrics import (
 )
 from beta_than_average.validation.robustness import (
     bootstrap_interval,
+    circular_time_shift_score_test,
     cross_sectional_score_permutation,
     deflated_sharpe_ratio,
     moving_block_bootstrap,
@@ -54,6 +56,7 @@ class FinalValidationConfig:
     permutation_replications: int
     permutation_seed: int
     independent_trials: int
+    dsr_sensitivity_trials: tuple[int, ...]
     minimum_sector_assets: int
     regime_minimum_history: int
     subperiod_years: int
@@ -112,6 +115,7 @@ def load_final_validation_config(path: Path) -> FinalValidationConfig:
         permutation_replications=int(permutation["replications"]),
         permutation_seed=int(permutation["seed"]),
         independent_trials=int(dsr["independent_trials_assumed"]),
+        dsr_sensitivity_trials=tuple(int(value) for value in dsr["sensitivity_trial_counts"]),
         minimum_sector_assets=int(subgroups["minimum_assets_per_sector_month"]),
         regime_minimum_history=int(subgroups["volatility_regime_minimum_history_months"]),
         subperiod_years=int(subgroups["subperiod_years"]),
@@ -186,6 +190,13 @@ def run_e500_file(
         replications=config.permutation_replications,
         seed=config.permutation_seed,
     )
+    circular_shift = circular_time_shift_score_test(
+        scores,
+        date_column="decision_date",
+        symbol_column="symbol",
+        score_column=config.score_column,
+        target_column=config.target_column,
+    )
     dsr = deflated_sharpe_ratio(
         primary[config.central_return], independent_trials=config.independent_trials
     )
@@ -235,9 +246,7 @@ def run_e500_file(
         "block_bootstrap": {
             "replications": config.bootstrap_replications,
             "block_length_months": config.block_length,
-            "annualized_return": bootstrap_interval(
-                bootstrap, "annualized_arithmetic_return"
-            ),
+            "annualized_return": bootstrap_interval(bootstrap, "annualized_arithmetic_return"),
             "sharpe": bootstrap_interval(bootstrap, "sharpe_zero_rate"),
             "maximum_drawdown": bootstrap_interval(bootstrap, "maximum_drawdown"),
             "probability_positive_annualized_return": float(
@@ -245,7 +254,14 @@ def run_e500_file(
             ),
         },
         "permutation": permutation,
+        "circular_time_shift": circular_shift,
         "deflated_sharpe": dsr,
+        "deflated_sharpe_sensitivity": {
+            str(trials): deflated_sharpe_ratio(
+                primary[config.central_return], independent_trials=trials
+            )
+            for trials in config.dsr_sensitivity_trials
+        },
         "expected_shortfall": {
             "probability": config.expected_shortfall_probability,
             "monthly_cutoff": float(es_cutoff),
@@ -282,9 +298,7 @@ def _sector_ic(scores: pd.DataFrame, config: FinalValidationConfig) -> pd.DataFr
             minimum_assets=config.minimum_sector_assets,
         )
         finite = monthly["ic"].dropna()
-        inference = newey_west_mean_test(
-            finite, lags=config.hac_lags, alpha=config.alpha
-        )
+        inference = newey_west_mean_test(finite, lags=config.hac_lags, alpha=config.alpha)
         rows.append(
             {
                 "gics_sector": sector,
@@ -320,9 +334,7 @@ def _liquidity_ic(scores: pd.DataFrame, config: FinalValidationConfig) -> pd.Dat
             target_column=config.target_column,
             minimum_assets=30,
         )
-        inference = newey_west_mean_test(
-            monthly["ic"], lags=config.hac_lags, alpha=config.alpha
-        )
+        inference = newey_west_mean_test(monthly["ic"], lags=config.hac_lags, alpha=config.alpha)
         rows.append(
             {
                 "liquidity_group": liquidity,
@@ -335,9 +347,7 @@ def _liquidity_ic(scores: pd.DataFrame, config: FinalValidationConfig) -> pd.Dat
     return pd.DataFrame(rows)
 
 
-def _subperiod_performance(
-    primary: pd.DataFrame, config: FinalValidationConfig
-) -> pd.DataFrame:
+def _subperiod_performance(primary: pd.DataFrame, config: FinalValidationConfig) -> pd.DataFrame:
     period_start = (primary["decision_date"].dt.year // config.subperiod_years) * (
         config.subperiod_years
     )
@@ -356,9 +366,7 @@ def _regime_performance(
     primary: pd.DataFrame, scores: pd.DataFrame, config: FinalValidationConfig
 ) -> pd.DataFrame:
     volatility = scores.groupby("decision_date", observed=True)["volatility_63d"].median()
-    past_median = volatility.expanding(
-        min_periods=config.regime_minimum_history
-    ).median().shift(1)
+    past_median = volatility.expanding(min_periods=config.regime_minimum_history).median().shift(1)
     regime = pd.Series(
         np.where(volatility > past_median, "high", "low"), index=volatility.index
     ).where(past_median.notna())
@@ -394,7 +402,7 @@ def _implementation_sensitivity(
             {
                 "sensitivity": "cost_bps",
                 "value": cost,
-                **performance_summary(primary[column], primary["turnover"]),
+                **performance_summary(primary[column], primary[turnover_column_name(cost)]),
             }
         )
     for borrow in config.annual_borrow_bps:
@@ -418,6 +426,7 @@ def _implementation_sensitivity(
             symbol_column="symbol",
             return_column=config.realized_return,
             cost_bps=(10.0,),
+            rebalance_column="rebalance" if frequency != 1 else None,
         )
         rows.append(
             {
@@ -437,9 +446,7 @@ def _carry_rebalance_weights(
     rows: list[pd.DataFrame] = []
     for index, decision_date in enumerate(dates):
         if index % frequency == 0:
-            rebalance = target_weights.loc[
-                target_weights["decision_date"].eq(decision_date)
-            ]
+            rebalance = target_weights.loc[target_weights["decision_date"].eq(decision_date)]
             latest_weights = dict(zip(rebalance["symbol"], rebalance["weight"], strict=True))
         current = scores.loc[scores["decision_date"].eq(decision_date)].copy()
         current["weight"] = current["symbol"].map(latest_weights).fillna(0.0)
@@ -448,6 +455,7 @@ def _carry_rebalance_weights(
             "long",
             np.where(current["weight"] < 0, "short", "not_selected"),
         )
+        current["rebalance"] = index % frequency == 0
         rows.append(current)
     return pd.concat(rows, ignore_index=True)
 

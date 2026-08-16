@@ -34,6 +34,7 @@ alternative = "greater"
 [deflated_sharpe]
 independent_trials_assumed = 16
 trial_count_policy = "conservative count of score and portfolio variants inspected through E410"
+sensitivity_trial_counts = [1, 8, 9, 16, 32, 100]
 
 [subgroups]
 minimum_assets_per_sector_month = 10

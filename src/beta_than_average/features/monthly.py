@@ -149,8 +149,7 @@ def build_daily_features(
         config.momentum_skip_lag
     )
     daily["residual_momentum_12_1"] = (
-        daily["momentum_12_1"]
-        - daily["beta_231d_lag21"] * daily["market_momentum_12_1"]
+        daily["momentum_12_1"] - daily["beta_231d_lag21"] * daily["market_momentum_12_1"]
     )
 
     return daily.drop(columns=["asset_market_product", "market_return_squared"])
@@ -212,7 +211,7 @@ def build_monthly_model_panel(
         "symbol",
         "session_date",
         "history_sessions",
-        "close",
+        "adj_close",
         "median_dollar_volume_20d",
         "beta_231d_lag21",
         *_MODEL_FEATURES,
@@ -239,7 +238,7 @@ def build_monthly_model_panel(
     features_available = np.isfinite(panel[list(_MODEL_FEATURES)]).all(axis=1)
     panel["eligible_at_decision"] = (
         panel["history_sessions"].ge(config.minimum_history)
-        & panel["close"].ge(config.minimum_price)
+        & panel["adj_close"].ge(config.minimum_price)
         & panel["median_dollar_volume_20d"].ge(config.minimum_median_dollar_volume)
         & features_available
     )
@@ -320,9 +319,7 @@ def build_monthly_panel_file(
     return output, manifest_path, manifest
 
 
-def _rolling_mean(
-    grouped: pd.core.groupby.DataFrameGroupBy, column: str, window: int
-) -> pd.Series:
+def _rolling_mean(grouped: pd.core.groupby.DataFrameGroupBy, column: str, window: int) -> pd.Series:
     return grouped[column].transform(
         lambda values: values.rolling(window, min_periods=window).mean()
     )
@@ -348,7 +345,7 @@ def _decision_exclusion_reason(
         [
             panel["history_sessions"].isna(),
             panel["history_sessions"].lt(config.minimum_history),
-            panel["close"].lt(config.minimum_price),
+            panel["adj_close"].lt(config.minimum_price),
             panel["median_dollar_volume_20d"].lt(config.minimum_median_dollar_volume),
             ~features_available,
         ],

@@ -118,9 +118,7 @@ def run_conditional_ridge_walk_forward(
     test_frames: list[pd.DataFrame] = []
     fold_rows: list[dict[str, object]] = []
     dates = tuple(sorted(usable["decision_date"].unique()))
-    for fold, split in enumerate(
-        conditional_walk_forward_splits(dates, split_config), start=1
-    ):
+    for fold, split in enumerate(conditional_walk_forward_splits(dates, split_config), start=1):
         train = usable.loc[usable["decision_date"].isin(split.train)]
         selection = usable.loc[usable["decision_date"].isin(split.selection)]
         calibration = usable.loc[usable["decision_date"].isin(split.calibration)]
@@ -128,9 +126,7 @@ def run_conditional_ridge_walk_forward(
         _assert_boundary(train, selection, "train", "selection")
         _assert_boundary(selection, calibration, "selection", "calibration")
         _assert_boundary(calibration, test, "calibration", "test")
-        selected_alpha, selection_ic = _select_alpha(
-            train, selection, model_features, model_config
-        )
+        selected_alpha, selection_ic = _select_alpha(train, selection, model_features, model_config)
         score_fit = pd.concat([train, selection], ignore_index=True)
         model = _pipeline(selected_alpha, model_config.fit_intercept)
         model.fit(score_fit[list(model_features)], score_fit[model_config.target])

@@ -25,10 +25,7 @@ def moving_block_bootstrap(
     for replication in range(replications):
         starts = rng.integers(0, len(sample), size=block_count)
         indices = np.concatenate(
-            [
-                (np.arange(start, start + block_length) % len(sample))
-                for start in starts
-            ]
+            [(np.arange(start, start + block_length) % len(sample)) for start in starts]
         )[: len(sample)]
         draw = sample[indices]
         standard_deviation = draw.std(ddof=1)
@@ -39,9 +36,7 @@ def moving_block_bootstrap(
                 "replication": replication,
                 "annualized_arithmetic_return": float(draw.mean() * 12.0),
                 "annualized_volatility": float(standard_deviation * np.sqrt(12.0)),
-                "sharpe_zero_rate": float(
-                    draw.mean() / standard_deviation * np.sqrt(12.0)
-                ),
+                "sharpe_zero_rate": float(draw.mean() / standard_deviation * np.sqrt(12.0)),
                 "maximum_drawdown": float(drawdown.min()),
             }
         )
@@ -76,10 +71,7 @@ def cross_sectional_score_permutation(
     null_means = np.empty(replications, dtype="float64")
     for replication in range(replications):
         null_means[replication] = np.mean(
-            [
-                _correlation(rng.permutation(score), target)
-                for score, target in cross_sections
-            ]
+            [_correlation(rng.permutation(score), target) for score, target in cross_sections]
         )
     p_value = (1 + np.count_nonzero(null_means >= observed_mean)) / (replications + 1)
     return {
@@ -90,6 +82,68 @@ def cross_sectional_score_permutation(
         "one_sided_p_value": float(p_value),
         "null_95pct_low": float(np.quantile(null_means, 0.025)),
         "null_95pct_high": float(np.quantile(null_means, 0.975)),
+    }
+
+
+def circular_time_shift_score_test(
+    predictions: pd.DataFrame,
+    *,
+    date_column: str,
+    symbol_column: str,
+    score_column: str,
+    target_column: str,
+) -> dict[str, float | int]:
+    """Shift each symbol's score series over dates and recompute mean monthly IC."""
+
+    required = {date_column, symbol_column, score_column, target_column}
+    missing = sorted(required.difference(predictions.columns))
+    if missing:
+        raise ValueError(f"Missing circular-shift columns: {', '.join(missing)}.")
+    if predictions.duplicated([date_column, symbol_column]).any():
+        raise ValueError("Circular-shift input contains duplicate date-symbol keys.")
+    dates = tuple(sorted(predictions[date_column].dropna().unique()))
+    if len(dates) < 3:
+        raise ValueError("Circular-shift test requires at least three dates.")
+    score_matrix = predictions.pivot(
+        index=symbol_column, columns=date_column, values=score_column
+    ).reindex(columns=dates)
+    target_matrix = predictions.pivot(
+        index=symbol_column, columns=date_column, values=target_column
+    ).reindex(columns=dates)
+    targets = target_matrix.to_numpy(dtype="float64")
+
+    def mean_ic(scores: np.ndarray) -> float:
+        monthly: list[float] = []
+        for column in range(len(dates)):
+            valid = np.isfinite(scores[:, column]) & np.isfinite(targets[:, column])
+            if valid.sum() < 3:
+                continue
+            score_ranks = pd.Series(scores[valid, column]).rank(method="average").to_numpy()
+            target_ranks = pd.Series(targets[valid, column]).rank(method="average").to_numpy()
+            monthly.append(
+                _correlation(
+                    score_ranks - score_ranks.mean(),
+                    target_ranks - target_ranks.mean(),
+                )
+            )
+        return float(np.mean(monthly))
+
+    observed_scores = score_matrix.to_numpy(dtype="float64")
+    observed = mean_ic(observed_scores)
+    shifted = np.array(
+        [mean_ic(np.roll(observed_scores, shift=shift, axis=1)) for shift in range(1, len(dates))]
+    )
+    exceedances = int(np.count_nonzero(shifted >= observed))
+    return {
+        "date_count": len(dates),
+        "nonzero_shifts": len(shifted),
+        "observed_mean_ic": observed,
+        "exceedances": exceedances,
+        "one_sided_p_value": float((1 + exceedances) / len(dates)),
+        "null_mean": float(shifted.mean()),
+        "null_standard_deviation": float(shifted.std(ddof=1)),
+        "null_95pct_low": float(np.quantile(shifted, 0.025)),
+        "null_95pct_high": float(np.quantile(shifted, 0.975)),
     }
 
 
@@ -110,14 +164,11 @@ def deflated_sharpe_ratio(
     if independent_trials == 1:
         expected_maximum = 0.0
     else:
-        expected_maximum = (
-            (1.0 - euler_gamma) * norm.ppf(1.0 - 1.0 / independent_trials)
-            + euler_gamma * norm.ppf(1.0 - 1.0 / (independent_trials * np.e))
-        )
+        expected_maximum = (1.0 - euler_gamma) * norm.ppf(
+            1.0 - 1.0 / independent_trials
+        ) + euler_gamma * norm.ppf(1.0 - 1.0 / (independent_trials * np.e))
     denominator_term = (
-        1.0
-        - sample_skew * monthly_sharpe
-        + ((sample_kurtosis - 1.0) / 4.0) * monthly_sharpe**2
+        1.0 - sample_skew * monthly_sharpe + ((sample_kurtosis - 1.0) / 4.0) * monthly_sharpe**2
     )
     sharpe_standard_error = np.sqrt(denominator_term / (len(sample) - 1.0))
     benchmark_sharpe = expected_maximum * sharpe_standard_error

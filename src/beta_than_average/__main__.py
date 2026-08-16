@@ -121,9 +121,7 @@ def main() -> int:
             args.overwrite,
         )
     if args.command == "check-prices":
-        return _check_prices(
-            args.input, args.output, args.minimum_sessions, args.overwrite
-        )
+        return _check_prices(args.input, args.output, args.minimum_sessions, args.overwrite)
     if args.command == "build-monthly-panel":
         return _build_monthly_panel(
             args.prices,
@@ -138,15 +136,11 @@ def main() -> int:
     if args.command == "run-e110":
         return _run_e110(args.panel, args.config, args.output_dir, args.overwrite)
     if args.command == "run-e200":
-        return _run_e200(
-            args.panel, args.predictions, args.config, args.output_dir, args.overwrite
-        )
+        return _run_e200(args.panel, args.predictions, args.config, args.output_dir, args.overwrite)
     if args.command == "run-e210":
         return _run_e210(args.panel, args.config, args.output_dir, args.overwrite)
     if args.command == "run-e410":
-        return _run_e410(
-            args.panel, args.scores, args.config, args.output_dir, args.overwrite
-        )
+        return _run_e410(args.panel, args.scores, args.config, args.output_dir, args.overwrite)
     if args.command == "run-e500":
         return _run_e500(args.config, args.output_dir, args.overwrite)
     if args.command == "build-report-figures":
@@ -202,9 +196,7 @@ def _download_prices(
                 raise ValueError("limit must be positive.")
             symbols = symbols[:limit]
         config = PriceDownloadConfig(start=start, end=end, batch_size=batch_size)
-        snapshot_path, manifest_path = download_prices(
-            symbols, output, config, overwrite=overwrite
-        )
+        snapshot_path, manifest_path = download_prices(symbols, output, config, overwrite=overwrite)
     except (OSError, SnapshotExistsError, PriceSourceError, ValueError) as error:
         print(f"download failed: {error}")
         return 2
@@ -299,9 +291,7 @@ def _run_e200(
     overwrite: bool,
 ) -> int:
     try:
-        summary = run_e200_file(
-            panel, predictions, config, output_dir, overwrite=overwrite
-        )
+        summary = run_e200_file(panel, predictions, config, output_dir, overwrite=overwrite)
     except (OSError, SnapshotExistsError, ValueError) as error:
         print(f"E200 failed: {error}")
         return 2
@@ -334,9 +324,7 @@ def _run_e410(
     overwrite: bool,
 ) -> int:
     try:
-        summary = run_e410_file(
-            panel, scores, config, output_dir, overwrite=overwrite
-        )
+        summary = run_e410_file(panel, scores, config, output_dir, overwrite=overwrite)
     except (OSError, SnapshotExistsError, ValueError) as error:
         print(f"E410 failed: {error}")
         return 2

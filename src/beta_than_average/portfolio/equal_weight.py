@@ -62,8 +62,16 @@ def portfolio_returns_with_costs(
     symbol_column: str,
     return_column: str,
     cost_bps: tuple[float, ...],
+    rebalance_column: str | None = None,
+    turnover_reference_bps: float = 10.0,
 ) -> pd.DataFrame:
-    """Aggregate portfolio returns and charge costs on one-way weight turnover."""
+    """Simulate a self-financing portfolio with drift-aware one-way turnover.
+
+    Input weights are targets on rebalance dates. Between rebalances, positions
+    drift with asset returns; unavailable holdings are liquidated into cash. The
+    generic return, turnover and exposure columns follow ``turnover_reference_bps``;
+    every cost scenario is nevertheless simulated on its own net-capital path.
+    """
 
     required = {date_column, symbol_column, return_column, "weight"}
     missing = sorted(required.difference(weighted.columns))
@@ -71,40 +79,99 @@ def portfolio_returns_with_costs(
         raise ValueError(f"Missing return columns: {', '.join(missing)}.")
     if not cost_bps or any(cost < 0 for cost in cost_bps):
         raise ValueError("cost_bps must contain non-negative values.")
+    if turnover_reference_bps not in cost_bps:
+        if len(cost_bps) == 1:
+            turnover_reference_bps = cost_bps[0]
+        else:
+            raise ValueError("turnover_reference_bps must be included in cost_bps.")
+    if rebalance_column is not None:
+        if rebalance_column not in weighted.columns:
+            raise ValueError(f"Missing rebalance column: {rebalance_column}.")
+        if weighted[rebalance_column].isna().any():
+            raise ValueError("Portfolio rebalance input contains missing values.")
     if weighted[list(required)].isna().any().any():
         raise ValueError("Portfolio return input contains missing required values.")
 
     ordered_dates = tuple(sorted(weighted[date_column].unique()))
-    previous_weights: dict[str, float] = {}
-    rows: list[dict[str, float | object]] = []
+    scenarios = {float(cost): {"pretrade_weights": {}} for cost in cost_bps}
+    scenario_rows: dict[float, list[dict[str, float | object]]] = {
+        float(cost): [] for cost in cost_bps
+    }
     for date_value in ordered_dates:
         current = weighted.loc[weighted[date_column] == date_value]
-        current_weights = dict(zip(current[symbol_column], current["weight"], strict=True))
-        all_symbols = set(previous_weights) | set(current_weights)
-        turnover = sum(
-            abs(current_weights.get(symbol, 0.0) - previous_weights.get(symbol, 0.0))
-            for symbol in all_symbols
+        returns = dict(zip(current[symbol_column], current[return_column], strict=True))
+        should_rebalance = (
+            True if rebalance_column is None else bool(current[rebalance_column].iloc[0])
         )
-        gross_return = float((current["weight"] * current[return_column]).sum())
-        row: dict[str, float | object] = {
-            date_column: date_value,
-            "gross_return": gross_return,
-            "turnover": float(turnover),
-            "long_count": int((current["weight"] > 0).sum()),
-            "short_count": int((current["weight"] < 0).sum()),
-            "net_exposure": float(current["weight"].sum()),
-            "gross_exposure": float(current["weight"].abs().sum()),
-        }
+        if rebalance_column is not None and current[rebalance_column].nunique() != 1:
+            raise ValueError("Rebalance flag must be constant within each date.")
+        targets = dict(zip(current[symbol_column], current["weight"], strict=True))
         for cost in cost_bps:
-            row[cost_column_name(cost)] = gross_return - turnover * cost / 10_000.0
-        rows.append(row)
-        previous_weights = current_weights
-    return pd.DataFrame(rows)
+            cost_value = float(cost)
+            pretrade = scenarios[cost_value]["pretrade_weights"]
+            if should_rebalance:
+                current_weights = targets
+                all_symbols = set(pretrade) | set(current_weights)
+                turnover = sum(
+                    abs(current_weights.get(symbol, 0.0) - pretrade.get(symbol, 0.0))
+                    for symbol in all_symbols
+                )
+            else:
+                current_weights = {
+                    symbol: weight for symbol, weight in pretrade.items() if symbol in returns
+                }
+                turnover = sum(
+                    abs(weight) for symbol, weight in pretrade.items() if symbol not in returns
+                )
+            gross_return = float(
+                sum(weight * returns[symbol] for symbol, weight in current_weights.items())
+            )
+            net_return = gross_return - turnover * cost_value / 10_000.0
+            if 1.0 + net_return <= 0:
+                raise ValueError("Portfolio capital became non-positive.")
+            post_return_weights = {
+                symbol: weight * (1.0 + returns[symbol]) / (1.0 + net_return)
+                for symbol, weight in current_weights.items()
+                if weight != 0.0
+            }
+            scenarios[cost_value]["pretrade_weights"] = post_return_weights
+            scenario_rows[cost_value].append(
+                {
+                    date_column: date_value,
+                    "gross_return": gross_return,
+                    "turnover": float(turnover),
+                    "long_count": int(sum(weight > 0 for weight in current_weights.values())),
+                    "short_count": int(sum(weight < 0 for weight in current_weights.values())),
+                    "net_exposure": float(sum(current_weights.values())),
+                    "gross_exposure": float(
+                        sum(abs(weight) for weight in current_weights.values())
+                    ),
+                    cost_column_name(cost_value): net_return,
+                }
+            )
+
+    reference = pd.DataFrame(scenario_rows[float(turnover_reference_bps)])
+    for cost in cost_bps:
+        cost_value = float(cost)
+        scenario = pd.DataFrame(scenario_rows[cost_value])
+        net_column = cost_column_name(cost_value)
+        reference[net_column] = scenario[net_column]
+        reference[f"turnover_{_cost_suffix(cost_value)}bps"] = scenario["turnover"]
+    return reference
 
 
 def cost_column_name(cost_bps: float) -> str:
     """Return a stable result-column name for a transaction-cost assumption."""
 
     value = float(cost_bps)
-    suffix = str(int(value)) if value.is_integer() else str(value).replace(".", "p")
-    return f"net_return_{suffix}bps"
+    return f"net_return_{_cost_suffix(value)}bps"
+
+
+def turnover_column_name(cost_bps: float) -> str:
+    """Return the cost-path-specific turnover column name."""
+
+    return f"turnover_{_cost_suffix(float(cost_bps))}bps"
+
+
+def _cost_suffix(cost_bps: float) -> str:
+    return str(int(cost_bps)) if cost_bps.is_integer() else str(cost_bps).replace(".", "p")

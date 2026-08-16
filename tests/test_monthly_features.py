@@ -140,19 +140,33 @@ def test_decision_eligibility_does_not_depend_on_future_label() -> None:
     schedule = build_rebalance_schedule(benchmark)
     decision = schedule.iloc[-1]
     missing_label_date = decision["label_end_date"]
-    prices = prices.loc[
-        ~(
-            prices["symbol"].eq("B")
-            & prices["session_date"].eq(missing_label_date)
-        )
-    ]
+    prices = prices.loc[~(prices["symbol"].eq("B") & prices["session_date"].eq(missing_label_date))]
 
     panel = build_monthly_model_panel(prices, benchmark, _universe(), config=TEST_CONFIG)
     decision_date = pd.Timestamp(decision["observation_date"], tz="UTC")
-    row = panel.loc[
-        panel["symbol"].eq("B") & panel["decision_date"].eq(decision_date)
-    ].iloc[0]
+    row = panel.loc[panel["symbol"].eq("B") & panel["decision_date"].eq(decision_date)].iloc[0]
 
     assert bool(row["eligible_at_decision"])
     assert not bool(row["label_available"])
     assert not bool(row["usable_for_training"])
+
+
+def test_minimum_price_uses_adjusted_close_from_the_frozen_contract() -> None:
+    prices, benchmark = _synthetic_prices()
+    prices.loc[prices["symbol"].eq("A"), "close"] = (
+        prices.loc[prices["symbol"].eq("A"), "adj_close"] * 10.0
+    )
+    adjusted_price = TEST_CONFIG.minimum_price * 0.5
+    last_decision = build_rebalance_schedule(benchmark)["observation_date"].iloc[-1]
+    prices.loc[prices["symbol"].eq("A") & prices["session_date"].eq(last_decision), "adj_close"] = (
+        adjusted_price
+    )
+
+    panel = build_monthly_model_panel(prices, benchmark, _universe(), config=TEST_CONFIG)
+    row = panel.loc[
+        panel["symbol"].eq("A") & panel["decision_date"].eq(pd.Timestamp(last_decision, tz="UTC"))
+    ].iloc[0]
+
+    assert np.isclose(row["adj_close"], adjusted_price)
+    assert not bool(row["eligible_at_decision"])
+    assert row["exclusion_reason"] == "price_below_minimum"

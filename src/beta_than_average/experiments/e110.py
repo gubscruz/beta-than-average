@@ -47,9 +47,7 @@ def load_ablation_config(path: Path) -> AblationConfig:
     missing = sorted(required.difference(data))
     if missing:
         raise RidgeExperimentError(f"Missing E110 sections: {', '.join(missing)}.")
-    variants = {
-        name: tuple(section["features"]) for name, section in data["variants"].items()
-    }
+    variants = {name: tuple(section["features"]) for name, section in data["variants"].items()}
     experiment = data["experiment"]
     input_config = data["input"]
     statistics = data["statistics"]
@@ -142,9 +140,7 @@ def run_e110_file(
         folds = result.folds.copy()
         folds.insert(0, "variant", variant)
         fold_frames.append(folds)
-        ic_hac = newey_west_mean_test(
-            monthly["ic"], lags=config.hac_lags, alpha=config.alpha
-        )
+        ic_hac = newey_west_mean_test(monthly["ic"], lags=config.hac_lags, alpha=config.alpha)
         return_hac = newey_west_mean_test(
             monthly[central_return_column], lags=config.hac_lags, alpha=config.alpha
         )
@@ -197,9 +193,7 @@ def run_e110_file(
         artifact_manifest_paths[name] = str(manifest_path)
         artifact_manifest_paths[f"{name}_data"] = str(data_path)
 
-    reference = variant_summary.loc[
-        variant_summary["variant"].eq(config.reference_variant)
-    ].iloc[0]
+    reference = variant_summary.loc[variant_summary["variant"].eq(config.reference_variant)].iloc[0]
     summary: dict[str, Any] = {
         **common_manifest,
         "status": "completed_exploratory",

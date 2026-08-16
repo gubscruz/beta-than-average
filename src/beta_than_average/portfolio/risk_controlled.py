@@ -164,7 +164,7 @@ def _inverse_volatility_target(
     for (_, side), group in selected.groupby([sector_column, "side"], observed=True):
         inverse_volatility = 1.0 / group[volatility_column].clip(lower=1e-8)
         sign = 1.0 if side == "long" else -1.0
-        target.loc[group.index] = sign * side_sector_exposure * (
-            inverse_volatility / inverse_volatility.sum()
+        target.loc[group.index] = (
+            sign * side_sector_exposure * (inverse_volatility / inverse_volatility.sum())
         )
     return target.to_numpy(dtype="float64")

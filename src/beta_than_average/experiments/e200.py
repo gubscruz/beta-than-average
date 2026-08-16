@@ -185,9 +185,7 @@ def _regional_summary(
     ):
         aligned = region_monthly.merge(global_ic, on="decision_date", validate="one_to_one")
         finite = aligned.dropna(subset=["ic", "global_ic"])
-        mean_test = newey_west_mean_test(
-            finite["ic"], lags=config.hac_lags, alpha=config.alpha
-        )
+        mean_test = newey_west_mean_test(finite["ic"], lags=config.hac_lags, alpha=config.alpha)
         delta_test = newey_west_mean_test(
             finite["ic"] - finite["global_ic"],
             lags=config.hac_lags,

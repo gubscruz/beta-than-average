@@ -31,9 +31,7 @@ def assess_price_quality(frame: pd.DataFrame, *, minimum_sessions: int = 252) ->
     row_max = frame[["open", "close", "low"]].max(axis=1)
     row_min = frame[["open", "close", "high"]].min(axis=1)
     invalid_ohlc = (frame["high"] < row_max) | (frame["low"] > row_min)
-    invalid_examples = frame.loc[
-        invalid_ohlc, ["symbol", "session_date", *_PRICE_COLUMNS]
-    ].head(20)
+    invalid_examples = frame.loc[invalid_ohlc, ["symbol", "session_date", *_PRICE_COLUMNS]].head(20)
 
     counts = frame.groupby("symbol", observed=True).size().sort_values()
     below_minimum = counts[counts < minimum_sessions]

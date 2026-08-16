@@ -1,6 +1,6 @@
 [experiment]
 id = "E500_final_validation"
-status = "draft"
+status = "frozen"
 parent = "E410_risk_controlled_global"
 purpose = "Quantify robustness and limits of the retained nested global equal-weight Ridge."
 
@@ -49,5 +49,5 @@ annual_short_borrow_bps = [0.0, 100.0, 300.0, 500.0]
 expected_shortfall_probability = 0.05
 
 [governance]
-code_revision = "TBD"
-frozen_on = "TBD"
+code_revision = "a6029b572cf887b7ae10583e87db678beca5c59b"
+frozen_on = "2026-08-16"

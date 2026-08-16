@@ -19,6 +19,7 @@ from beta_than_average.data.yfinance_source import (
 )
 from beta_than_average.experiments.e100 import run_e100_file
 from beta_than_average.experiments.e110 import run_e110_file
+from beta_than_average.experiments.e200 import run_e200_file
 from beta_than_average.features.monthly import (
     build_monthly_panel_file,
     load_monthly_feature_config,
@@ -70,6 +71,13 @@ def main() -> int:
     e110_parser.add_argument("--config", type=Path, required=True)
     e110_parser.add_argument("--output-dir", type=Path, required=True)
     e110_parser.add_argument("--overwrite", action="store_true")
+
+    e200_parser = subparsers.add_parser("run-e200")
+    e200_parser.add_argument("--panel", type=Path, required=True)
+    e200_parser.add_argument("--predictions", type=Path, required=True)
+    e200_parser.add_argument("--config", type=Path, required=True)
+    e200_parser.add_argument("--output-dir", type=Path, required=True)
+    e200_parser.add_argument("--overwrite", action="store_true")
     args = parser.parse_args()
 
     if args.command == "check-contract":
@@ -103,6 +111,10 @@ def main() -> int:
         return _run_e100(args.panel, args.config, args.output_dir, args.overwrite)
     if args.command == "run-e110":
         return _run_e110(args.panel, args.config, args.output_dir, args.overwrite)
+    if args.command == "run-e200":
+        return _run_e200(
+            args.panel, args.predictions, args.config, args.output_dir, args.overwrite
+        )
     return 1
 
 
@@ -239,6 +251,27 @@ def _run_e110(panel: Path, config: Path, output_dir: Path, overwrite: bool) -> i
     print(f"variants: {summary['variant_count']}")
     print(f"reference mean IC: {summary['reference_mean_ic']:.6f}")
     print(f"reference HAC p-value: {summary['reference_ic_hac_p_value']:.6f}")
+    print(f"summary: {output_dir / 'summary.json'}")
+    return 0
+
+
+def _run_e200(
+    panel: Path,
+    predictions: Path,
+    config: Path,
+    output_dir: Path,
+    overwrite: bool,
+) -> int:
+    try:
+        summary = run_e200_file(
+            panel, predictions, config, output_dir, overwrite=overwrite
+        )
+    except (OSError, SnapshotExistsError, ValueError) as error:
+        print(f"E200 failed: {error}")
+        return 2
+    print(f"status: {summary['status']}")
+    print(f"regions: {summary['region_count']}")
+    print(f"significant positive regions: {len(summary['holm_significant_positive_regions'])}")
     print(f"summary: {output_dir / 'summary.json'}")
     return 0
 

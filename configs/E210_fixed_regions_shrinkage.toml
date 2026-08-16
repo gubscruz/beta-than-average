@@ -1,6 +1,6 @@
 [experiment]
 id = "E210_fixed_regions_shrinkage"
-status = "draft"
+status = "frozen"
 parent = "E200_fixed_regions"
 purpose = "Test whether causally calibrated fixed-region confidence improves equal weights."
 
@@ -57,5 +57,5 @@ multiple_testing_adjustment = "holm"
 paired_family = "net_return_delta_vs_nested_global"
 
 [governance]
-code_revision = "TBD"
-frozen_on = "TBD"
+code_revision = "62ca8ff5a7a2d8ec6121861e34fbc14f29a056e6"
+frozen_on = "2026-08-16"

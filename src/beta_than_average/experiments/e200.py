@@ -222,7 +222,7 @@ def _region_transitions(
     dates = tuple(sorted(assignments["decision_date"].unique()))
     for grid in grids:
         region_column = f"region_{grid}"
-        for previous_date, current_date in zip(dates, dates[1:], strict=True):
+        for previous_date, current_date in zip(dates, dates[1:], strict=False):
             previous = assignments.loc[
                 assignments["decision_date"].eq(previous_date), ["symbol", region_column]
             ].rename(columns={region_column: "previous_region"})

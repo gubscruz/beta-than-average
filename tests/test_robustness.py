@@ -37,6 +37,25 @@ def test_permutation_rejects_a_perfect_cross_sectional_signal() -> None:
     assert result["one_sided_p_value"] <= 0.02
 
 
+def test_permutation_applies_the_frozen_minimum_cross_section_size() -> None:
+    rows = []
+    for date, count in (("2024-01-31", 5), ("2024-02-29", 20)):
+        for asset in range(count):
+            rows.append({"date": date, "score": asset, "target": asset})
+
+    result = cross_sectional_score_permutation(
+        pd.DataFrame(rows),
+        date_column="date",
+        score_column="score",
+        target_column="target",
+        replications=9,
+        seed=11,
+        minimum_assets=20,
+    )
+
+    assert result["date_count"] == 1
+
+
 def test_deflated_sharpe_penalizes_multiple_trials() -> None:
     returns = pd.Series(0.01 + 0.03 * np.sin(np.arange(100)))
 

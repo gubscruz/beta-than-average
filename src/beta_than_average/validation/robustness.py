@@ -51,21 +51,26 @@ def cross_sectional_score_permutation(
     target_column: str,
     replications: int,
     seed: int,
+    minimum_assets: int = 3,
 ) -> dict[str, float | int]:
     """Permute score ranks within every date and test the mean monthly Spearman IC."""
 
-    if replications <= 0:
+    if replications <= 0 or minimum_assets < 3:
         raise ValueError("Permutation replications must be positive.")
     cross_sections: list[tuple[np.ndarray, np.ndarray]] = []
     observed_ics: list[float] = []
     for _, group in predictions.groupby(date_column, sort=True, observed=True):
         valid = group[[score_column, target_column]].dropna()
+        if len(valid) < minimum_assets:
+            continue
         score_ranks = valid[score_column].rank(method="average").to_numpy(dtype="float64")
         target_ranks = valid[target_column].rank(method="average").to_numpy(dtype="float64")
         score_centered = score_ranks - score_ranks.mean()
         target_centered = target_ranks - target_ranks.mean()
         cross_sections.append((score_centered, target_centered))
         observed_ics.append(_correlation(score_centered, target_centered))
+    if not cross_sections:
+        raise ValueError("Permutation has no cross section above the minimum size.")
     observed_mean = float(np.mean(observed_ics))
     rng = np.random.default_rng(seed)
     null_means = np.empty(replications, dtype="float64")
@@ -76,6 +81,7 @@ def cross_sectional_score_permutation(
     p_value = (1 + np.count_nonzero(null_means >= observed_mean)) / (replications + 1)
     return {
         "replications": replications,
+        "date_count": len(cross_sections),
         "observed_mean_ic": observed_mean,
         "null_mean": float(null_means.mean()),
         "null_standard_deviation": float(null_means.std(ddof=1)),

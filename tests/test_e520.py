@@ -5,6 +5,7 @@ import pandas as pd
 from beta_than_average.experiments.e500 import (
     _descriptive_circular_shift,
     _eligible_scores,
+    _expand_target_weights,
     load_final_validation_config,
 )
 
@@ -42,3 +43,26 @@ def test_unbalanced_conditional_panel_records_unavailable_temporal_placebo() -> 
 
     assert result["status"] == "not_estimable"
     assert result["reason"].startswith("Circular-shift")
+
+
+def test_zero_confidence_month_is_preserved_as_cash() -> None:
+    scores = pd.DataFrame(
+        {
+            "decision_date": ["2024-01-31", "2024-02-29"],
+            "symbol": ["A", "A"],
+            "confidence": [0.0, 1.0],
+        }
+    )
+    selected = pd.DataFrame(
+        {
+            "decision_date": ["2024-02-29"],
+            "symbol": ["A"],
+            "weight": [0.5],
+            "side": ["long"],
+        }
+    )
+
+    expanded = _expand_target_weights(selected, scores)
+
+    assert expanded["weight"].tolist() == [0.0, 0.5]
+    assert expanded["side"].tolist() == ["not_selected", "long"]

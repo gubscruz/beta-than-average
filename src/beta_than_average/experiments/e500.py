@@ -249,6 +249,7 @@ def _run_final_validation_file(
         target_column=config.target_column,
         replications=config.permutation_replications,
         seed=config.permutation_seed,
+        minimum_assets=config.minimum_global_assets,
     )
     circular_shift = _descriptive_circular_shift(eligible_scores, config)
     dsr = deflated_sharpe_ratio(
@@ -465,7 +466,7 @@ def _implementation_sensitivity(
     scores: pd.DataFrame, primary: pd.DataFrame, config: FinalValidationConfig
 ) -> tuple[pd.DataFrame, pd.DataFrame]:
     eligible_scores = _eligible_scores(scores, config)
-    target_weights = build_equal_weight_deciles(
+    selected_weights = build_equal_weight_deciles(
         eligible_scores,
         date_column="decision_date",
         symbol_column="symbol",
@@ -473,6 +474,7 @@ def _implementation_sensitivity(
         tail_fraction=0.1,
         gross_exposure=1.0,
     )
+    target_weights = _expand_target_weights(selected_weights, scores)
     rows: list[dict[str, Any]] = []
     for cost in config.cost_bps:
         column = f"net_return_{int(cost)}bps"
@@ -514,6 +516,21 @@ def _implementation_sensitivity(
             }
         )
     return pd.DataFrame(rows), target_weights
+
+
+def _expand_target_weights(
+    selected_weights: pd.DataFrame, scores: pd.DataFrame
+) -> pd.DataFrame:
+    columns = ["decision_date", "symbol", "weight", "side"]
+    expanded = scores.drop(columns=["weight", "side"], errors="ignore").merge(
+        selected_weights[columns],
+        on=["decision_date", "symbol"],
+        how="left",
+        validate="one_to_one",
+    )
+    expanded["weight"] = expanded["weight"].fillna(0.0)
+    expanded["side"] = expanded["side"].fillna("not_selected")
+    return expanded
 
 
 def _eligible_scores(

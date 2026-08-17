@@ -1,7 +1,7 @@
 [registry]
 updated_on = "2026-08-16"
 market = "B3"
-primary_retained_strategy = "global_ridge_equal_weight"
+primary_retained_strategy = "pending_E220_conditional_result"
 evidence_status = "exploratory"
 
 [[experiments]]
@@ -39,6 +39,12 @@ id = "E210_fixed_regions_shrinkage"
 status = "deferred"
 decision = "removed_from_b3_round_to_limit_complexity"
 source = "PLAN.md"
+
+[[experiments]]
+id = "E220_leaf_ridge_confidence"
+status = "frozen"
+decision = "protocol_frozen_before_conditional_results"
+source = "configs/E220_leaf_ridge_confidence.toml"
 
 [[experiments]]
 id = "E410_risk_controlled_global"

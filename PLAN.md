@@ -1,14 +1,14 @@
-# Plano de pesquisa e relatório
+# Plano de implementação e relatório final
 
 ## Objetivo
 
-Testar se quatro sinais simples de preço e volume conseguem ordenar o retorno mensal das ações do Ibovespa. O projeto deve produzir evidência auditável e um relatório claro de até cinco páginas.
+Implementar e avaliar o Mosaico completo: uma estratégia que divide as ações do Ibovespa em folhas interpretáveis, ajusta um Ridge em cada folha e usa a estabilidade histórica do ranking para decidir quanto confiar em cada previsão. O projeto deve produzir evidência auditável e um relatório final claro de até cinco páginas.
 
 ## Princípio de trabalho
 
-Começar pelo modelo mais simples que responde à pergunta. Uma camada nova só entra se resolver um problema observado e superar o baseline sob os mesmos custos.
+Comparar cada camada sob o mesmo universo, calendário, período de teste, regra de carteira e custos. O resultado de uma camada não pode alterar retroativamente sua especificação.
 
-Nesta rodada, o baseline é o Ridge global com carteira long-short de pesos iguais. Regiões condicionais, árvores e otimização ficaram adiadas.
+O Ridge global continua como controle. A implementação principal usa uma árvore fixa de profundidade 2, Ridge por folha e confiança derivada de IC/ICIR. A carteira permanece long-short com pesos iguais para isolar a contribuição do sinal.
 
 ## Plano de implementação
 
@@ -22,7 +22,7 @@ Nesta rodada, o baseline é o Ridge global com carteira long-short de pesos igua
 
 Aceite: nenhum erro duro de dados e nenhum uso de informação posterior à decisão.
 
-### 2. Baseline — concluído
+### 2. Baseline global — concluído
 
 - Calcular liquidez, volatilidade, momentum e momentum residual.
 - Ajustar Ridge em janela walk-forward expansiva.
@@ -32,7 +32,19 @@ Aceite: nenhum erro duro de dados e nenhum uso de informação posterior à deci
 
 Aceite: previsões únicas, 20 ou mais ativos por mês e reprodução determinística.
 
-### 3. Falsificação e robustez — concluído
+### 3. Estratégia condicional — em implementação
+
+- Dividir cada corte mensal pela mediana de liquidez e, dentro de cada ramo, pela mediana de volatilidade.
+- Ajustar e selecionar o alpha de um Ridge separado em cada uma das quatro folhas.
+- Padronizar os scores dentro da própria folha para torná-los comparáveis.
+- Calcular um IC de Spearman por folha e por mês.
+- Estimar o ICIR anualizado usando apenas ICs já observáveis, com shrinkage da média para zero e piso no desvio-padrão.
+- Definir a confiança entre zero e um e formar o alpha como `score da folha × confiança`.
+- Comparar Ridge global, Ridge por folha e Ridge por folha com confiança em 96 meses idênticos de teste.
+
+Aceite: cada previsão vem do Ridge da própria folha; confiança usa apenas rótulos encerrados antes da decisão; nenhuma observação de calibração escolhe o Ridge; todas as estratégias pagam os mesmos custos.
+
+### 4. Falsificação e robustez — pendente
 
 - Executar oito ablações sem escolher uma substituta pelo teste.
 - Aplicar Newey-West à série mensal de IC e retorno.
@@ -41,42 +53,40 @@ Aceite: previsões únicas, 20 ou mais ativos por mês e reprodução determiní
 - Calcular Deflated Sharpe com sensibilidade ao número de tentativas.
 - Testar custos, aluguel, frequência, subperíodos, liquidez e setores.
 
-Portão: um resultado só pode ser chamado de confirmado se também resistir ao teste temporal e a dados sem viés de sobrevivência. A rodada atual não passou esse portão.
+Portão: um resultado só pode ser chamado de confirmado se também resistir ao teste temporal e a dados sem viés de sobrevivência. Com o snapshot retrospectivo atual, a conclusão máxima permitida é evidência exploratória.
 
-### 4. Revisão adversarial — concluído
+### 5. Revisão adversarial — pendente
 
 - Iniciar subagentes somente leitura com contexto limpo.
 - Separar os pareceres de metodologia, estatística e portfólio/narrativa.
 - Entregar a cada revisor configurações, hashes, artefatos e afirmações do relatório.
 - Classificar achados como bloqueadores, maiores ou menores.
 - Corrigir achados materiais e repetir os testes afetados.
-- Arquivar prompts, pareceres, respostas e log de reprodução em `docs/review/E560/`.
+- Arquivar prompts, pareceres, respostas e log de reprodução em `docs/review/E570/`.
 
 Aceite: nenhum bloqueador aberto e todas as ressalvas materiais presentes no relatório.
 
-### 5. Relatório — concluído
+### 6. Relatório final — pendente
 
 O roteiro vive em `docs/Relatório Final.md`, e a versão diagramada em `docs/latex/main.tex`. O PDF de validação tem cinco páginas em formato 16:9.
 
 | Página | Mensagem principal |
 |---|---|
 | 1 | Tese de predizibilidade condicional e identidade do Mosaico |
-| 2 | Arquitetura completa e fronteira do que foi implementado |
-| 3 | Dados, sinais, carteira e desenho do backtest |
-| 4 | Resultados, robustez e alcance da evidência |
-| 5 | Decisão, próximas camadas e uso de IA |
+| 2 | Funcionamento da estratégia: folhas, Ridge, IC, ICIR e confiança |
+| 3 | Dados, sinais, carteira e desenho temporal do backtest |
+| 4 | Resultados comparáveis das três camadas e robustez |
+| 5 | Conclusão final, limitações práticas e uso de IA |
 
 Regras de escrita:
 
 - usar frases curtas e voz ativa;
 - explicar termos técnicos na primeira ocorrência;
 - manter no corpo apenas números que mudam a decisão;
-- distinguir evidência, hipótese e limitação;
+- distinguir evidência, hipótese e limitação, sem apresentar trabalho pendente como parte da estratégia;
 - ficar próximo de 750 palavras;
 - manter anonimato e reservar espaço para a identidade do robô.
 
-## Resultado da rodada B3
+## Critério de conclusão
 
-Após a emenda E560, o IC médio foi 0,056 em 96 meses fora da amostra. A carteira líquida de 10 bps teve Sharpe de 1,12. O placebo temporal balanceado deu `p=0,135` e não serve como confirmação formal.
-
-A decisão é manter o Mosaico como associação transversal exploratória. O próximo experimento deve usar composição histórica, delistados e uma janela futura pré-registrada.
+O relatório apresentará o resultado observado, inclusive se a camada condicional não superar o Ridge global. Ele encerrará a análise com viabilidade e limitações; não descreverá etapas futuras como se o trabalho ainda estivesse em desenvolvimento.

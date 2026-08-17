@@ -1,0 +1,71 @@
+[experiment]
+id = "E220_leaf_ridge_confidence"
+status = "frozen"
+market = "B3"
+parent = "E100_ridge_global"
+purpose = "Compare global Ridge, one Ridge per fixed tree leaf, and leaf Ridge scaled by causal ICIR confidence."
+
+[input]
+base_model_config = "configs/E100_ridge_global.toml"
+reference_strategy = "nested_global"
+primary_strategy = "leaf_ridge_confidence"
+
+[walk_forward]
+training_periods = 60
+alpha_selection_periods = 11
+confidence_calibration_periods = 12
+test_periods = 12
+step_periods = 12
+embargo_periods_between_roles = 1
+expanding = true
+
+[tree]
+root_feature = "log_median_dollar_volume_20d"
+child_feature = "volatility_63d"
+split_rule = "deterministic within-parent median rank with symbol ascending tie break"
+maximum_depth = 2
+expected_leaf_count = 4
+minimum_assets_per_leaf_month = 8
+
+[leaf_model]
+features = [
+    "log_median_dollar_volume_20d",
+    "volatility_63d",
+    "momentum_12_1",
+    "residual_momentum_12_1",
+]
+model = "one independent Ridge per leaf"
+alpha_selection = "maximum leaf validation mean monthly Spearman IC; lower alpha breaks exact ties"
+score_standardization = "cross-sectional z-score within decision month and leaf"
+
+[confidence]
+metric_observation = "monthly Spearman IC within each leaf"
+minimum_history_periods = 12
+prior_strength_periods = 12.0
+shrinkage_target = 0.0
+ic_standard_deviation_floor = 0.05
+annualize_icir = true
+confidence_icir_scale = 1.0
+lower_bound = 0.0
+upper_bound = 1.0
+test_history_update = "only leaf labels with label_end_date strictly before decision_date"
+
+[portfolio]
+strategies = ["nested_global", "leaf_ridge", "leaf_ridge_confidence"]
+zero_confidence_policy = "exclude asset; hold cash if fewer than two eligible assets"
+tail_fraction = 0.10
+gross_exposure = 1.0
+cost_bps = [5.0, 10.0, 25.0]
+central_cost_bps = 10.0
+
+[statistics]
+hac_lags = 4
+two_sided_alpha = 0.05
+multiple_testing_adjustment = "holm"
+paired_return_family = "leaf_ridge and leaf_ridge_confidence versus nested_global"
+
+[governance]
+frozen_on = "2026-08-16"
+frozen_before_conditional_results = true
+protocol_revision = "28d48a536d637c2b167ff94d5872c99b475cf35f"
+evidence_ceiling = "exploratory because the Ibovespa membership and sectors are retrospective"

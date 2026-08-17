@@ -1,0 +1,61 @@
+[experiment]
+id = "E520_conditional_validation"
+status = "frozen"
+parent = "E220_leaf_ridge_confidence"
+purpose = "Quantify robustness and limits of the frozen B3 leaf-Ridge strategy with causal ICIR confidence."
+
+[inputs]
+scores = "reports/experiments/E220_leaf_ridge_confidence/test_scores.csv.gz"
+portfolio = "reports/experiments/E220_leaf_ridge_confidence/portfolio_strategies.csv"
+panel = "data/processed/monthly_model_panel_v0.csv.gz"
+primary_strategy = "leaf_ridge_confidence"
+score_column = "adjusted_alpha"
+score_z_column = "adjusted_alpha"
+eligibility_column = "confidence"
+eligibility_rule = "strictly_positive"
+target_column = "target_return_1m_cs_demeaned"
+realized_return = "forward_total_return_1m"
+central_net_return_column = "net_return_10bps"
+
+[newey_west]
+lags = 4
+two_sided_alpha = 0.05
+
+[block_bootstrap]
+replications = 10000
+block_length_months = 6
+seed = 20260818
+confidence_level = 0.95
+
+[permutation]
+replications = 5000
+seed = 20260819
+statistic = "mean monthly cross-sectional Spearman IC among positive-confidence assets"
+alternative = "greater"
+circular_time_shift_role = "descriptive balanced-panel temporal placebo, not a calibrated formal test"
+
+[deflated_sharpe]
+independent_trials_assumed = 11
+trial_count_policy = "diagnostic count of global Ridge, eight global ablations, leaf Ridge and leaf Ridge with confidence; independence is not asserted"
+sensitivity_trial_counts = [1, 11, 22, 50]
+
+[subgroups]
+minimum_assets_per_month = 20
+minimum_assets_per_subgroup_month = 8
+minimum_assets_per_sector_month = 5
+liquidity_split = "cross_sectional_median_with_symbol_tie_break"
+volatility_regime = "current cross-sectional median volatility versus expanding past median"
+volatility_regime_minimum_history_months = 24
+subperiod_years = 2
+
+[sensitivity]
+cost_bps = [5.0, 10.0, 25.0]
+rebalance_frequencies_months = [1, 3]
+annual_short_borrow_bps = [0.0, 100.0, 300.0, 500.0]
+expected_shortfall_probability = 0.05
+
+[governance]
+frozen_on = "2026-08-16"
+frozen_before_robustness_results = true
+protocol_revision = "7bad63c65d16acadbdec8e4006ef8fb841f3a7bb"
+evidence_ceiling = "exploratory because the Ibovespa membership and sectors are retrospective"

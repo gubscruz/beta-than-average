@@ -17,6 +17,7 @@ def test_experiment_registry_covers_planned_sequence() -> None:
         "E220_leaf_ridge_confidence",
         "E410_risk_controlled_global",
         "E500_final_validation",
+        "E520_conditional_validation",
         "E560_adversarial_review",
     }
     assert set(experiments) == expected

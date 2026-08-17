@@ -59,6 +59,12 @@ decision = "promising_but_not_confirmed"
 source = "configs/E500_result_snapshot.toml"
 
 [[experiments]]
+id = "E520_conditional_validation"
+status = "frozen"
+decision = "protocol_frozen_before_conditional_robustness_results"
+source = "configs/E520_conditional_validation.toml"
+
+[[experiments]]
 id = "E560_adversarial_review"
 status = "completed"
 decision = "material_findings_corrected_and_affected_experiments_rerun"

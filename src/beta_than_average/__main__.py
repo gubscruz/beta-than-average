@@ -24,6 +24,7 @@ from beta_than_average.experiments.e210 import run_e210_file
 from beta_than_average.experiments.e220 import run_e220_file
 from beta_than_average.experiments.e410 import run_e410_file
 from beta_than_average.experiments.e500 import run_e500_file
+from beta_than_average.experiments.e520 import run_e520_file
 from beta_than_average.features.monthly import (
     build_monthly_panel_file,
     load_monthly_feature_config,
@@ -108,6 +109,11 @@ def main() -> int:
     e500_parser.add_argument("--output-dir", type=Path, required=True)
     e500_parser.add_argument("--overwrite", action="store_true")
 
+    e520_parser = subparsers.add_parser("run-e520")
+    e520_parser.add_argument("--config", type=Path, required=True)
+    e520_parser.add_argument("--output-dir", type=Path, required=True)
+    e520_parser.add_argument("--overwrite", action="store_true")
+
     figures_parser = subparsers.add_parser("build-report-figures")
     figures_parser.add_argument("--output-dir", type=Path, required=True)
     figures_parser.add_argument("--overwrite", action="store_true")
@@ -152,6 +158,8 @@ def main() -> int:
         return _run_e410(args.panel, args.scores, args.config, args.output_dir, args.overwrite)
     if args.command == "run-e500":
         return _run_e500(args.config, args.output_dir, args.overwrite)
+    if args.command == "run-e520":
+        return _run_e520(args.config, args.output_dir, args.overwrite)
     if args.command == "build-report-figures":
         return _build_report_figures(args.output_dir, args.overwrite)
     return 1
@@ -365,6 +373,23 @@ def _run_e500(config: Path, output_dir: Path, overwrite: bool) -> int:
         summary = run_e500_file(config, output_dir, overwrite=overwrite)
     except (OSError, SnapshotExistsError, ValueError) as error:
         print(f"E500 failed: {error}")
+        return 2
+    print(f"status: {summary['status']}")
+    print(f"months: {summary['months']}")
+    print(f"permutation p-value: {summary['permutation']['one_sided_p_value']:.6f}")
+    print(
+        "deflated Sharpe probability: "
+        f"{summary['deflated_sharpe']['deflated_sharpe_probability']:.6f}"
+    )
+    print(f"summary: {output_dir / 'summary.json'}")
+    return 0
+
+
+def _run_e520(config: Path, output_dir: Path, overwrite: bool) -> int:
+    try:
+        summary = run_e520_file(config, output_dir, overwrite=overwrite)
+    except (OSError, SnapshotExistsError, ValueError) as error:
+        print(f"E520 failed: {error}")
         return 2
     print(f"status: {summary['status']}")
     print(f"months: {summary['months']}")

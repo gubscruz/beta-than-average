@@ -45,6 +45,7 @@ class FinalValidationConfig:
     primary_strategy: str
     score_column: str
     score_z_column: str
+    eligibility_column: str | None
     target_column: str
     realized_return: str
     central_return: str
@@ -97,6 +98,9 @@ def load_final_validation_config(path: Path) -> FinalValidationConfig:
         raise RidgeExperimentError("E500 requires the frozen one-sided permutation alternative.")
     if subgroups["liquidity_split"] != "cross_sectional_median_with_symbol_tie_break":
         raise RidgeExperimentError("E500 requires the frozen deterministic liquidity split.")
+    eligibility_column = inputs.get("eligibility_column")
+    if eligibility_column is not None and inputs.get("eligibility_rule") != "strictly_positive":
+        raise RidgeExperimentError("Conditional validation requires positive eligibility.")
     return FinalValidationConfig(
         experiment_id=str(experiment["id"]),
         status=str(experiment["status"]),
@@ -106,6 +110,9 @@ def load_final_validation_config(path: Path) -> FinalValidationConfig:
         primary_strategy=str(inputs["primary_strategy"]),
         score_column=str(inputs["score_column"]),
         score_z_column=str(inputs["score_z_column"]),
+        eligibility_column=(
+            str(eligibility_column) if eligibility_column is not None else None
+        ),
         target_column=str(inputs["target_column"]),
         realized_return=str(inputs["realized_return"]),
         central_return=str(inputs["central_net_return_column"]),
@@ -135,9 +142,41 @@ def run_e500_file(
 ) -> dict[str, Any]:
     """Run the frozen final validation without selecting a new strategy."""
 
+    return _run_final_validation_file(
+        config_path,
+        output_dir,
+        expected_experiment_id="E500_final_validation",
+        overwrite=overwrite,
+    )
+
+
+def run_e520_file(
+    config_path: Path, output_dir: Path, *, overwrite: bool = False
+) -> dict[str, Any]:
+    """Run the frozen conditional-strategy validation."""
+
+    return _run_final_validation_file(
+        config_path,
+        output_dir,
+        expected_experiment_id="E520_conditional_validation",
+        overwrite=overwrite,
+    )
+
+
+def _run_final_validation_file(
+    config_path: Path,
+    output_dir: Path,
+    *,
+    expected_experiment_id: str,
+    overwrite: bool,
+) -> dict[str, Any]:
+    """Run one frozen validation suite without selecting a new strategy."""
+
     config = load_final_validation_config(config_path)
-    if config.experiment_id != "E500_final_validation" or config.status != "frozen":
-        raise RidgeExperimentError("E500 must have its expected id and be frozen.")
+    if config.experiment_id != expected_experiment_id or config.status != "frozen":
+        raise RidgeExperimentError(
+            f"Validation must have id {expected_experiment_id} and be frozen."
+        )
     scores_path = _resolve(config.scores_path, config_path)
     portfolio_path = _resolve(config.portfolio_path, config_path)
     panel_path = _resolve(config.panel_path, config_path)
@@ -181,10 +220,11 @@ def run_e500_file(
         )
     if scores[list(score_attributes)].isna().any().any():
         raise RidgeExperimentError("E500 could not match subgroup attributes for every score.")
+    eligible_scores = _eligible_scores(scores, config)
 
     hac_ic = newey_west_mean_test(
         cross_sectional_spearman(
-            scores,
+            eligible_scores,
             date_column="decision_date",
             score_column=config.score_column,
             target_column=config.target_column,
@@ -203,7 +243,7 @@ def run_e500_file(
         seed=config.bootstrap_seed,
     )
     permutation = cross_sectional_score_permutation(
-        scores,
+        eligible_scores,
         date_column="decision_date",
         score_column=config.score_column,
         target_column=config.target_column,
@@ -211,7 +251,7 @@ def run_e500_file(
         seed=config.permutation_seed,
     )
     circular_shift = circular_time_shift_score_test(
-        scores,
+        eligible_scores,
         date_column="decision_date",
         symbol_column="symbol",
         score_column=config.score_column,
@@ -220,10 +260,10 @@ def run_e500_file(
     dsr = deflated_sharpe_ratio(
         primary[config.central_return], independent_trials=config.independent_trials
     )
-    sector_ic = _sector_ic(scores, config)
-    liquidity_ic = _liquidity_ic(scores, config)
+    sector_ic = _sector_ic(eligible_scores, config)
+    liquidity_ic = _liquidity_ic(eligible_scores, config)
     subperiod = _subperiod_performance(primary, config)
-    regime = _regime_performance(primary, scores, config)
+    regime = _regime_performance(primary, eligible_scores, config)
     sensitivity, target_weights = _implementation_sensitivity(scores, primary, config)
     exposures = _baseline_exposures(target_weights, panel)
 
@@ -430,8 +470,9 @@ def _regime_performance(
 def _implementation_sensitivity(
     scores: pd.DataFrame, primary: pd.DataFrame, config: FinalValidationConfig
 ) -> tuple[pd.DataFrame, pd.DataFrame]:
+    eligible_scores = _eligible_scores(scores, config)
     target_weights = build_equal_weight_deciles(
-        scores,
+        eligible_scores,
         date_column="decision_date",
         symbol_column="symbol",
         score_column=config.score_z_column,
@@ -479,6 +520,21 @@ def _implementation_sensitivity(
             }
         )
     return pd.DataFrame(rows), target_weights
+
+
+def _eligible_scores(
+    scores: pd.DataFrame, config: FinalValidationConfig
+) -> pd.DataFrame:
+    if config.eligibility_column is None:
+        return scores
+    if config.eligibility_column not in scores:
+        raise RidgeExperimentError(
+            f"Missing score eligibility column: {config.eligibility_column}."
+        )
+    eligible = scores.loc[scores[config.eligibility_column] > 0].copy()
+    if eligible.empty:
+        raise RidgeExperimentError("Score eligibility rule removed every observation.")
+    return eligible
 
 
 def _carry_rebalance_weights(

@@ -103,7 +103,7 @@
 \pagestyle{empty}
 
 % -----------------------------------------------------------------------------
-% Página 1 — tese e identidade
+% Página 1: tese e identidade
 % -----------------------------------------------------------------------------
 \noindent\begin{minipage}[t][\dimexpr\textheight-8pt\relax][t]{\linewidth}
 \eyebrow{Mosaico de Predizibilidade Condicional}\par
@@ -161,7 +161,7 @@
 \clearpage
 
 % -----------------------------------------------------------------------------
-% Página 2 — funcionamento da estratégia
+% Página 2: funcionamento da estratégia
 % -----------------------------------------------------------------------------
 \noindent\begin{minipage}[t][\dimexpr\textheight-8pt\relax][t]{\linewidth}
 \slidetitle{Como a estratégia decide}{Da árvore à carteira: uma decisão em cinco passos}
@@ -261,10 +261,10 @@
 \clearpage
 
 % -----------------------------------------------------------------------------
-% Página 3 — dados e protocolo temporal
+% Página 3: dados e protocolo temporal
 % -----------------------------------------------------------------------------
 \noindent\begin{minipage}[t][\dimexpr\textheight-8pt\relax][t]{\linewidth}
-\slidetitle{Dados e backtest}{O que acontece em cada mês --- e o que o teste protege}
+\slidetitle{Dados e backtest}{O que acontece em cada mês e o que o teste protege}
 
 \begin{minipage}[t]{0.48\linewidth}
   \vspace{0pt}
@@ -333,13 +333,13 @@
 \clearpage
 
 % -----------------------------------------------------------------------------
-% Página 4 — comparação incremental
+% Página 4: comparação incremental
 % -----------------------------------------------------------------------------
 \noindent\begin{minipage}[t][\dimexpr\textheight-8pt\relax][t]{\linewidth}
 \slidetitle{Resultado incremental}{Três estratégias isolam o efeito de cada camada}
 
 \begin{minipage}[t]{0.315\linewidth}\vspace{0pt}
-  \smallcard{Cyan}{1 / Ridge global --- controle}{Um modelo para todas as ações. Retorno 14,3\%; Sharpe 1,14; perda máxima 17,1\%.}
+  \smallcard{Cyan}{1 / Ridge global: controle}{Um modelo para todas as ações. Retorno 14,3\%; Sharpe 1,14; perda máxima 17,1\%.}
 \end{minipage}\hfill
 \begin{minipage}[t]{0.315\linewidth}\vspace{0pt}
   \smallcard{Teal}{2 / Ridge por folha}{Quatro modelos, sem confiança. Retorno 2,7\%; Sharpe 0,25; perda máxima 25,7\%.}
@@ -384,7 +384,7 @@
 \clearpage
 
 % -----------------------------------------------------------------------------
-% Página 5 — veredito, limites e IA
+% Página 5: veredito, limites e IA
 % -----------------------------------------------------------------------------
 \noindent\begin{minipage}[t][\dimexpr\textheight-8pt\relax][t]{\linewidth}
 \slidetitle{Veredito final}{A tese encontrou heterogeneidade; a estratégia não venceu o controle}
@@ -392,21 +392,21 @@
 \begin{minipage}[t]{0.315\linewidth}\vspace{0pt}
   \begingroup\setlength{\fboxsep}{0.13in}
   \colorbox{Panel}{\parbox[t][0.92in][t]{\dimexpr\linewidth-0.26in\relax}{%
-    {\fontsize{8.5}{10}\selectfont\bfseries\color{Teal}\MakeUppercase{1 / Existe sinal? --- Sim, exploratório}}\par
+    {\fontsize{8.5}{10}\selectfont\bfseries\color{Teal}\MakeUppercase{1 / Existe sinal? Sim, exploratório}}\par
     \vspace{0.055in}{\fontsize{9.4}{11.3}\selectfont IC 0,056; intervalo de 95\% ajustado à dependência temporal: 0,025 a 0,087.}%
   }}\endgroup
 \end{minipage}\hfill
 \begin{minipage}[t]{0.315\linewidth}\vspace{0pt}
   \begingroup\setlength{\fboxsep}{0.13in}
   \colorbox{Panel}{\parbox[t][0.92in][t]{\dimexpr\linewidth-0.26in\relax}{%
-    {\fontsize{8.5}{10}\selectfont\bfseries\color{Red}\MakeUppercase{2 / A árvore melhora? --- Não}}\par
+    {\fontsize{8.5}{10}\selectfont\bfseries\color{Red}\MakeUppercase{2 / A árvore melhora? Não}}\par
     \vspace{0.055in}{\fontsize{9.4}{11.3}\selectfont Quatro modelos sem confiança perderam 11,5 p.p. ao ano para um modelo global.}%
   }}\endgroup
 \end{minipage}\hfill
 \begin{minipage}[t]{0.315\linewidth}\vspace{0pt}
   \begingroup\setlength{\fboxsep}{0.13in}
   \colorbox{Panel}{\parbox[t][0.92in][t]{\dimexpr\linewidth-0.26in\relax}{%
-    {\fontsize{8.5}{10}\selectfont\bfseries\color{Orange}\MakeUppercase{3 / O Mosaico vence? --- Não}}\par
+    {\fontsize{8.5}{10}\selectfont\bfseries\color{Orange}\MakeUppercase{3 / O Mosaico vence? Não}}\par
     \vspace{0.055in}{\fontsize{9.4}{11.3}\selectfont A confiança recuperou desempenho, mas ficou 1,6 p.p. abaixo; nenhuma vantagem foi detectada.}%
   }}\endgroup
 \end{minipage}
@@ -439,17 +439,19 @@
 \begingroup
 \setlength{\fboxsep}{0.13in}
 \colorbox{Panel}{\parbox{\dimexpr\linewidth-0.26in\relax}{%
-  {\fontsize{8.7}{10}\selectfont\bfseries\color{Cyan}\MakeUppercase{Uso objetivo de IA}}\par
+  {\fontsize{8.7}{10}\selectfont\bfseries\color{Cyan}\MakeUppercase{Uso de IA}}\par
   \vspace{0.055in}
   \begin{minipage}[t]{0.31\linewidth}\vspace{0pt}
-    {\fontsize{8.8}{10.5}\selectfont\textbf{Pesquisa:} organizou diretrizes, fontes e métodos.}
+    {\fontsize{8.5}{10.2}\selectfont\textbf{Pesquisa:} leu papers e documentação, organizou fontes e ajudou a gerar hipóteses, testes e ideias para a estratégia.}
   \end{minipage}\hfill
   \begin{minipage}[t]{0.31\linewidth}\vspace{0pt}
-    {\fontsize{8.8}{10.5}\selectfont\textbf{Implementação:} produziu protocolo, código e testes.}
+    {\fontsize{8.5}{10.2}\selectfont\textbf{Implementação:} criou o framework inicial, configurou o repositório com \texttt{uv} e dependências e apoiou arquitetura, design, código, testes e visuais.}
   \end{minipage}\hfill
   \begin{minipage}[t]{0.31\linewidth}\vspace{0pt}
-    {\fontsize{8.8}{10.5}\selectfont\textbf{Revisão:} subagentes limpos detectaram erros de calendário, filtro futuro, amostras e aluguel.}
+    {\fontsize{8.5}{10.2}\selectfont\textbf{Revisão:} subagentes com contexto limpo revisaram todo o material e detectaram erros, inconsistências e melhorias.}
   \end{minipage}
+  \vspace{0.065in}\par
+  {\fontsize{8.4}{10}\selectfont\color{Muted}\texttt{Skills} específicas orientaram tarefas especializadas. O \texttt{AGENTS.md} do projeto levou regras metodológicas, documentais e de versionamento a todos os prompts.}%
 }}
 \endgroup
 

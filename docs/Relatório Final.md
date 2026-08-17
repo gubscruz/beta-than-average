@@ -2,7 +2,7 @@
 
 > Roteiro textual da versão final em `docs/latex/main.tex`. O PDF é anônimo, horizontal, legível sem zoom e tem cinco páginas.
 
-## Página 1 — Tese e identidade
+## Página 1: Tese e identidade
 
 O mercado pode conter regiões nas quais os mesmos sinais se relacionam de forma diferente com o retorno futuro. O **Mosaico** identifica a região antes de ordenar as ações dentro dela. O nome representa essas regiões como peças de uma única decisão.
 
@@ -14,7 +14,7 @@ O teste encontrou diferenças de previsibilidade entre regiões, mas a estratég
 
 ![Identidade conceitual do robô Mosaico](latex/assets/mosaico-robo-quant.png)
 
-## Página 2 — Da árvore à carteira
+## Página 2: Da árvore à carteira
 
 No rebalanceamento mensal, as ações elegíveis entram em uma árvore fixa. O primeiro corte usa a mediana de liquidez. Dentro de cada ramo, o segundo usa a mediana de volatilidade. Surgem quatro folhas: liquidez baixa ou alta combinada com volatilidade baixa ou alta.
 
@@ -24,7 +24,7 @@ O **IC** é a correlação mensal entre o score e o retorno posterior: responde 
 
 O score final é o score do Ridge multiplicado pela confiança da folha. Confiança zero exclui a folha. Entre os ativos restantes, o decil com maior score fica long e o menor fica short. O long recebe `+50%` e o short `−50%`, divididos igualmente entre os ativos de cada lado. Os demais recebem peso zero. A carteira tem exposição bruta alvo de 100% e exposição financeira líquida alvo zero; com menos de dois elegíveis, fica em caixa.
 
-## Página 3 — O que acontece em cada mês
+## Página 3: O que acontece em cada mês
 
 O universo contém 78 constituintes atuais do Ibovespa. A B3 fornece composição e setores; o `yfinance`, preços e volume; o Ibovespa, o retorno de mercado. Os filtros exigem 252 pregões, preço de R$ 2 e R$ 5 milhões negociados.
 
@@ -34,7 +34,7 @@ Cada bloco separa 60 meses iniciais de treino expansivo, 11 meses para escolher 
 
 As estratégias usam os mesmos meses, carteira e custo de 10 bps. Como constituintes e setores atuais foram aplicados ao passado, existe viés de sobrevivência e classificação. A evidência é exploratória.
 
-## Página 4 — O que foi comparado
+## Página 4: O que foi comparado
 
 Três versões isolam o efeito de cada camada:
 
@@ -52,7 +52,7 @@ Três versões isolam o efeito de cada camada:
 
 A árvore sozinha perdeu 11,5 pontos percentuais ao ano para o controle (`p_Holm<0,001`). A confiança recuperou parte da perda, mas o Mosaico terminou 1,6 ponto abaixo do global (`p=0,750`).
 
-## Página 5 — Veredito e uso de IA
+## Página 5: Veredito e uso de IA
 
 Existe sinal condicional exploratório: o IC foi 0,056 em 81 meses estimáveis, com intervalo HAC de 0,025 a 0,087. Apenas a região de baixa liquidez e alta volatilidade teve IC positivo após Holm. Isso sustenta heterogeneidade, mas não prova vantagem de investimento.
 
@@ -60,4 +60,6 @@ A segmentação não melhorou o resultado. A confiança ajudou, porém não levo
 
 **Conclusão:** o Mosaico identificou onde o ranking parece mais estável, mas não demonstrou retorno incremental suficiente frente ao controle global.
 
-A IA foi usada em três frentes. Na pesquisa, organizou diretrizes, fontes e alternativas estatísticas. Na implementação, produziu protocolo, código, testes, artefatos e visuais. Na revisão adversarial, subagentes com contexto limpo encontraram erros de calendário, filtro futuro, amostras e aluguel. A IA acelerou pesquisa, execução e crítica; não substituiu dados adequados nem julgamento estatístico.
+A IA foi usada em três frentes. Na pesquisa, ajudou a ler papers e documentação, organizar fontes e gerar hipóteses, testes e ideias para a estratégia. Na implementação, criou o framework inicial, configurou o repositório com `uv` e dependências e apoiou arquitetura, design, código, testes e visuais. Na revisão, subagentes com contexto limpo revisaram todo o material e detectaram erros, inconsistências e melhorias.
+
+Também usamos skills específicas para tarefas especializadas. Um `AGENTS.md` próprio do projeto levou regras metodológicas, documentais e de versionamento a todos os prompts. A IA acelerou pesquisa, execução e crítica; não substituiu dados adequados nem julgamento estatístico.

@@ -35,7 +35,7 @@ O controle global, o Ridge por folha e o modelo completo usam os mesmos meses, c
 
 ## Inferência e interpretação
 
-Newey–West estima médias mensais com dependência serial aproximada. A permutação transversal quebra a relação entre nomes no mesmo mês. O bootstrap móvel reamostra blocos da trajetória observada. O Deflated Sharpe é uma sensibilidade à quantidade assumida de tentativas. Nenhum desses diagnósticos remove viés de sobrevivência ou substitui um teste temporal.
+Newey-West estima médias mensais com dependência serial aproximada. A permutação transversal quebra a relação entre nomes no mesmo mês. O bootstrap móvel reamostra blocos da trajetória observada. O Deflated Sharpe é uma sensibilidade à quantidade assumida de tentativas. Nenhum desses diagnósticos remove viés de sobrevivência ou substitui um teste temporal.
 
 O placebo circular não foi estimável para o modelo condicional: a elegibilidade variável não deixou três símbolos presentes em todos os meses ativos.
 

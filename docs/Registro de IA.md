@@ -4,7 +4,7 @@ Este registro descreve como a IA ajudou no projeto e como suas saídas foram ver
 
 ## Pesquisa
 
-A IA organizou as diretrizes do desafio, investigou fontes de dados e documentação técnica e comparou alternativas de validação estatística. As decisões que afetavam o teste foram transformadas em configurações versionadas antes da observação dos resultados.
+A IA ajudou a ler papers e documentação técnica, organizar as diretrizes do desafio, investigar fontes de dados e gerar ideias para hipóteses, sinais e testes estatísticos. As decisões que afetavam o teste foram transformadas em configurações versionadas antes da observação dos resultados.
 
 As fontes e os métodos propostos foram conferidos contra documentação primária, artefatos locais e revisão humana. Pesquisa assistida por IA acelerou a busca; não transformou uma fonte secundária ou uma resposta do modelo em evidência empírica.
 
@@ -13,6 +13,10 @@ As fontes e os métodos propostos foram conferidos contra documentação primár
 A IA transformou a ideia inicial em hipóteses testáveis, contratos versionados e uma sequência de experimentos. A orientação humana exigiu desenvolvimento guiado pelo relatório, rigor estatístico e revisão adversarial.
 
 O protocolo separou treino, validação, embargo e teste. Testes automatizados verificaram a ordem dos timestamps e impediram seleção direta no período de teste.
+
+Na implementação, a IA criou o framework inicial, configurou o repositório com `uv` e suas dependências e apoiou decisões de arquitetura e design do projeto. Depois, ajudou a escrever código, testes, artefatos reproduzíveis e visuais.
+
+Skills específicas orientaram tarefas especializadas de pesquisa, redação, imagem e validação de PDF. Um `AGENTS.md` específico do projeto foi incluído no contexto dos agentes para manter regras metodológicas, atualização documental e convenções de versionamento em todos os prompts.
 
 ## Piloto anterior nos Estados Unidos
 
@@ -52,7 +56,7 @@ A identidade visual do Mosaico também foi gerada por IA. O ativo final usa fund
 
 Três revisores de contexto limpo avaliaram metodologia, estatística e portfólio/narrativa em modo somente leitura. A revisão encontrou datas de ações fora do calendário do benchmark e uso da disponibilidade futura do label no universo de previsão.
 
-A emenda E001 alinhou todas as séries ao calendário antes das janelas móveis. Ela também separou o universo que recebe score do universo com label disponível para ajuste. O painel e E100–E500 foram reconstruídos após um novo commit. O IC mudou de 0,068 para 0,056, e o teste passou de 60 para 96 meses consecutivos.
+A emenda E001 alinhou todas as séries ao calendário antes das janelas móveis. Ela também separou o universo que recebe score do universo com label disponível para ajuste. O painel e E100-E500 foram reconstruídos após um novo commit. O IC mudou de 0,068 para 0,056, e o teste passou de 60 para 96 meses consecutivos.
 
 O review também rebaixou o deslocamento circular a placebo descritivo, qualificou o bootstrap e o DSR como diagnósticos condicionais e exigiu que o relatório mostrasse concentração, beta e setor.
 

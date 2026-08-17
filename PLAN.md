@@ -12,7 +12,7 @@ O Ridge global continua como controle. A implementação principal usa uma árvo
 
 ## Plano de implementação
 
-### 1. Dados e causalidade — concluído
+### 1. Dados e causalidade: concluído
 
 - Capturar a composição atual do Ibovespa e a classificação setorial na B3.
 - Usar símbolos do Yahoo com sufixo `.SA` e `^BVSP` como benchmark.
@@ -22,7 +22,7 @@ O Ridge global continua como controle. A implementação principal usa uma árvo
 
 Aceite: nenhum erro duro de dados e nenhum uso de informação posterior à decisão.
 
-### 2. Baseline global — concluído
+### 2. Baseline global: concluído
 
 - Calcular liquidez, volatilidade, momentum e momentum residual.
 - Ajustar Ridge em janela walk-forward expansiva.
@@ -32,7 +32,7 @@ Aceite: nenhum erro duro de dados e nenhum uso de informação posterior à deci
 
 Aceite: previsões únicas, 20 ou mais ativos por mês e reprodução determinística.
 
-### 3. Estratégia condicional — concluído
+### 3. Estratégia condicional: concluído
 
 - Dividir cada corte mensal pela mediana de liquidez e, dentro de cada ramo, pela mediana de volatilidade.
 - Ajustar e selecionar o alpha de um Ridge separado em cada uma das quatro folhas.
@@ -44,7 +44,7 @@ Aceite: previsões únicas, 20 ou mais ativos por mês e reprodução determiní
 
 Aceite: cada previsão vem do Ridge da própria folha; confiança usa apenas rótulos encerrados antes da decisão; nenhuma observação de calibração escolhe o Ridge; todas as estratégias pagam os mesmos custos.
 
-### 4. Falsificação e robustez — concluído
+### 4. Falsificação e robustez: concluído
 
 - Executar oito ablações sem escolher uma substituta pelo teste.
 - Aplicar Newey-West à série mensal de IC e retorno.
@@ -55,7 +55,7 @@ Aceite: cada previsão vem do Ridge da própria folha; confiança usa apenas ró
 
 Portão: um resultado só pode ser chamado de confirmado se também resistir ao teste temporal e a dados sem viés de sobrevivência. Com o snapshot retrospectivo atual, a conclusão máxima permitida é evidência exploratória.
 
-### 5. Revisão adversarial — concluído
+### 5. Revisão adversarial: concluído
 
 - Iniciar subagentes somente leitura com contexto limpo.
 - Separar os pareceres de metodologia, estatística e portfólio/narrativa.
@@ -66,7 +66,7 @@ Portão: um resultado só pode ser chamado de confirmado se também resistir ao 
 
 Aceite: nenhum bloqueador aberto e todas as ressalvas materiais presentes no relatório.
 
-### 6. Relatório final — concluído
+### 6. Relatório final: concluído
 
 O roteiro vive em `docs/Relatório Final.md`, e a versão diagramada em `docs/latex/main.tex`. O PDF de validação tem cinco páginas em formato 16:9.
 

@@ -2,7 +2,7 @@
 id = "E220_leaf_ridge_confidence"
 market = "B3"
 status = "completed_exploratory"
-code_revision = "7bad63c65d16acadbdec8e4006ef8fb841f3a7bb"
+code_revision = "0989c1790bd8d360accc96bb0648156747fc9da4"
 configuration_sha256 = "b0920005c0369e0b6b9b59ca7c1379ee69afcaaad17a053fea32d65b3ba8635f"
 panel_file_sha256 = "54150fa0a6c28a66b6605fb04ab9173ae06fed24ef25ddc2d3d6a4ffa0d91b55"
 test_months = 96
@@ -63,5 +63,5 @@ reason = "ICIR confidence recovers much of the loss caused by separate leaf mode
 [artifacts]
 scores_sha256 = "49a794b2615cd6c455217c0cdfd74ae26bbdf70cb0927a654f194e9ed68a91a6"
 portfolio_sha256 = "5483ab9f51fd530b2627ff1d9940ee59fe3935feaa9b341f6e65abe8dbe5e2b6"
-strategy_summary_sha256 = "a45ed65231dd3fd2eb765e4388204d75bc0ce624ff3b5c577d53e19475764f3b"
+strategy_summary_sha256 = "7631f98d4de6cb2708acf933603fbb47495972fda149e46f20b5364768a208d1"
 leaf_summary_sha256 = "0d6bd8588604be24d3c045fb86755547a800330dfac82802c126ad467a3e90bc"

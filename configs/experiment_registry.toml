@@ -70,6 +70,12 @@ status = "completed"
 decision = "material_findings_corrected_and_affected_experiments_rerun"
 source = "docs/review/E560/sintese-e-respostas.md"
 
+[[experiments]]
+id = "E570_conditional_adversarial_review"
+status = "completed"
+decision = "approved_only_as_exploratory_without_incremental_superiority"
+source = "docs/review/E570/sintese-e-respostas.md"
+
 [archive]
 market = "United States"
 completed_on = "2026-08-16"

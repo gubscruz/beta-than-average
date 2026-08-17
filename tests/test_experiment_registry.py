@@ -19,6 +19,7 @@ def test_experiment_registry_covers_planned_sequence() -> None:
         "E500_final_validation",
         "E520_conditional_validation",
         "E560_adversarial_review",
+        "E570_conditional_adversarial_review",
     }
     assert set(experiments) == expected
     assert experiments["E200_fixed_regions"]["status"] == "deferred"

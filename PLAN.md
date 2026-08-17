@@ -32,7 +32,7 @@ Aceite: nenhum erro duro de dados e nenhum uso de informação posterior à deci
 
 Aceite: previsões únicas, 20 ou mais ativos por mês e reprodução determinística.
 
-### 3. Estratégia condicional — em implementação
+### 3. Estratégia condicional — concluído
 
 - Dividir cada corte mensal pela mediana de liquidez e, dentro de cada ramo, pela mediana de volatilidade.
 - Ajustar e selecionar o alpha de um Ridge separado em cada uma das quatro folhas.
@@ -44,7 +44,7 @@ Aceite: previsões únicas, 20 ou mais ativos por mês e reprodução determiní
 
 Aceite: cada previsão vem do Ridge da própria folha; confiança usa apenas rótulos encerrados antes da decisão; nenhuma observação de calibração escolhe o Ridge; todas as estratégias pagam os mesmos custos.
 
-### 4. Falsificação e robustez — pendente
+### 4. Falsificação e robustez — concluído
 
 - Executar oito ablações sem escolher uma substituta pelo teste.
 - Aplicar Newey-West à série mensal de IC e retorno.
@@ -55,7 +55,7 @@ Aceite: cada previsão vem do Ridge da própria folha; confiança usa apenas ró
 
 Portão: um resultado só pode ser chamado de confirmado se também resistir ao teste temporal e a dados sem viés de sobrevivência. Com o snapshot retrospectivo atual, a conclusão máxima permitida é evidência exploratória.
 
-### 5. Revisão adversarial — pendente
+### 5. Revisão adversarial — concluído
 
 - Iniciar subagentes somente leitura com contexto limpo.
 - Separar os pareceres de metodologia, estatística e portfólio/narrativa.
@@ -66,7 +66,7 @@ Portão: um resultado só pode ser chamado de confirmado se também resistir ao 
 
 Aceite: nenhum bloqueador aberto e todas as ressalvas materiais presentes no relatório.
 
-### 6. Relatório final — pendente
+### 6. Relatório final — concluído
 
 O roteiro vive em `docs/Relatório Final.md`, e a versão diagramada em `docs/latex/main.tex`. O PDF de validação tem cinco páginas em formato 16:9.
 
@@ -90,3 +90,9 @@ Regras de escrita:
 ## Critério de conclusão
 
 O relatório apresentará o resultado observado, inclusive se a camada condicional não superar o Ridge global. Ele encerrará a análise com viabilidade e limitações; não descreverá etapas futuras como se o trabalho ainda estivesse em desenvolvimento.
+
+## Resultado da rodada condicional
+
+O Ridge por folha teve Sharpe líquido de 0,25, contra 1,14 no Ridge global comparável. O ICIR elevou o Sharpe condicional para 0,82, mas a diferença de retorno contra o global foi −1,6 ponto percentual ao ano (`p=0,750`). O IC condicional foi 0,056 em 81 meses estimáveis. O resultado permanece exploratório.
+
+A versão diagramada foi aprovada em revisão adversarial final com contexto limpo, sem bloqueantes de conteúdo, método, anonimato, paginação ou layout.

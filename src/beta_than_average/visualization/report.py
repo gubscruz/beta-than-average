@@ -1,4 +1,4 @@
-"""Generate conceptual and empirical SVGs for the B3 final report."""
+"""Generate conceptual and empirical SVGs for the conditional B3 final report."""
 
 from __future__ import annotations
 
@@ -21,16 +21,29 @@ GOLD = "#F4A261"
 RED = "#D1495B"
 GRAY = "#667085"
 LIGHT = "#F5F7FA"
+DARK = "#07111F"
+PANEL = "#0E1B2B"
+CYAN = "#32D5F2"
 
 
 def generate_report_figures(output_dir: Path, *, overwrite: bool = False) -> dict[str, Any]:
     """Build deterministic B3 report SVGs and a provenance manifest."""
 
     sources = {
-        "e100_portfolio": Path("reports/experiments/E100_ridge_global/portfolio.csv"),
-        "e500_summary": Path("reports/experiments/E500_final_validation/summary.json"),
-        "e500_sensitivity": Path(
-            "reports/experiments/E500_final_validation/implementation_sensitivity.csv"
+        "e220_portfolio": Path(
+            "reports/experiments/E220_leaf_ridge_confidence/portfolio_strategies.csv"
+        ),
+        "e220_strategies": Path(
+            "reports/experiments/E220_leaf_ridge_confidence/strategy_summary.csv"
+        ),
+        "e220_leaves": Path(
+            "reports/experiments/E220_leaf_ridge_confidence/leaf_summary.csv"
+        ),
+        "e520_summary": Path(
+            "reports/experiments/E520_conditional_validation/summary.json"
+        ),
+        "e520_sensitivity": Path(
+            "reports/experiments/E520_conditional_validation/implementation_sensitivity.csv"
         ),
     }
     missing = [path for path in sources.values() if not path.exists()]
@@ -38,9 +51,9 @@ def generate_report_figures(output_dir: Path, *, overwrite: bool = False) -> dic
         raise FileNotFoundError(f"Missing report figure sources: {', '.join(map(str, missing))}.")
     outputs = {
         "identity": output_dir / "mosaico-identidade.svg",
-        "performance": output_dir / "b3-performance.svg",
-        "inference": output_dir / "b3-inference.svg",
-        "robustness": output_dir / "b3-robustness.svg",
+        "comparison": output_dir / "b3-conditional-comparison.svg",
+        "leaves": output_dir / "b3-leaf-ic.svg",
+        "robustness": output_dir / "b3-conditional-robustness.svg",
     }
     manifest_path = output_dir / "report-figures.manifest.json"
     existing = [path for path in (*outputs.values(), manifest_path) if path.exists()]
@@ -53,22 +66,24 @@ def generate_report_figures(output_dir: Path, *, overwrite: bool = False) -> dic
             "font.size": 9,
             "axes.titlesize": 12,
             "axes.labelsize": 9,
-            "svg.hashsalt": "beta-than-average-b3-report-v1",
+            "svg.hashsalt": "beta-than-average-b3-conditional-report-v2",
         }
     )
-    portfolio = pd.read_csv(sources["e100_portfolio"])
-    sensitivity = pd.read_csv(sources["e500_sensitivity"])
-    summary = json.loads(sources["e500_summary"].read_text(encoding="utf-8"))
+    portfolio = pd.read_csv(sources["e220_portfolio"])
+    strategies = pd.read_csv(sources["e220_strategies"])
+    leaves = pd.read_csv(sources["e220_leaves"])
+    sensitivity = pd.read_csv(sources["e520_sensitivity"])
+    summary = json.loads(sources["e520_summary"].read_text(encoding="utf-8"))
     _identity_figure(outputs["identity"])
-    _performance_figure(portfolio, outputs["performance"])
-    _inference_figure(summary, outputs["inference"])
-    _robustness_figure(sensitivity, outputs["robustness"])
+    _conditional_comparison_figure(portfolio, strategies, outputs["comparison"])
+    _leaf_ic_figure(leaves, outputs["leaves"])
+    _conditional_robustness_figure(sensitivity, summary, outputs["robustness"])
     manifest: dict[str, Any] = {
         "market": "B3",
         "classification": {
             "identity": "conceptual illustration",
-            "performance": "empirical evidence",
-            "inference": "empirical evidence",
+            "comparison": "empirical evidence",
+            "leaves": "empirical evidence",
             "robustness": "empirical evidence",
         },
         "sources": {
@@ -127,62 +142,107 @@ def _identity_figure(path: Path) -> None:
     _save_svg(figure, path)
 
 
-def _performance_figure(portfolio: pd.DataFrame, path: Path) -> None:
-    data = portfolio.sort_values("decision_date").copy()
-    data["decision_date"] = pd.to_datetime(data["decision_date"])
-    wealth = (1.0 + data["net_return_10bps"]).cumprod()
-    running_peak = wealth.cummax()
-    drawdown = wealth / running_peak - 1.0
-    figure, (top, bottom) = plt.subplots(
-        2, 1, figsize=(9, 4), sharex=True, gridspec_kw={"height_ratios": [3, 1]}
+def _conditional_comparison_figure(
+    portfolio: pd.DataFrame, strategies: pd.DataFrame, path: Path
+) -> None:
+    labels = {
+        "nested_global": "Ridge global",
+        "leaf_ridge": "Ridge por folha",
+        "leaf_ridge_confidence": "Folha × confiança",
+    }
+    colors = {
+        "nested_global": CYAN,
+        "leaf_ridge": "#8190A5",
+        "leaf_ridge_confidence": GOLD,
+    }
+    figure, (curve, bars) = plt.subplots(
+        1, 2, figsize=(10.8, 4.15), gridspec_kw={"width_ratios": [2.25, 1]}
     )
-    top.plot(data["decision_date"], wealth, color=NAVY, lw=2.2)
-    top.axhline(1.0, color=GRAY, lw=0.8, alpha=0.5)
-    top.set_ylabel("Crescimento de 1 unidade", fontsize=10.5)
-    top.set_title(
-        "Carteira long-short líquida de 10 bps unilaterais sobre o valor negociado",
-        fontsize=13,
+    _dark_figure(figure, (curve, bars))
+    for strategy, group in portfolio.groupby("strategy", sort=False, observed=True):
+        data = group.sort_values("decision_date").copy()
+        dates = pd.to_datetime(data["decision_date"])
+        wealth = (1.0 + data["net_return_10bps"]).cumprod()
+        curve.plot(dates, wealth, color=colors[strategy], lw=2.25, label=labels[strategy])
+    curve.axhline(1.0, color="white", alpha=0.25, lw=0.8)
+    curve.set_title("Crescimento de R$ 1 líquido de 10 bps", loc="left", color="white")
+    curve.set_ylabel("Capital acumulado")
+    curve.legend(frameon=False, ncol=3, loc="upper left", fontsize=8.5)
+    curve.grid(axis="y", alpha=0.12, color="white")
+
+    ordered = strategies.set_index("strategy").loc[list(labels)]
+    positions = np.arange(len(ordered))
+    bars.bar(
+        positions,
+        ordered["sharpe_zero_rate"],
+        color=[colors[strategy] for strategy in ordered.index],
+        width=0.62,
     )
-    top.tick_params(axis="both", labelsize=10)
-    top.grid(axis="y", alpha=0.18)
-    bottom.fill_between(data["decision_date"], drawdown, 0, color=RED, alpha=0.75)
-    bottom.set_ylabel("Drawdown", fontsize=10.5)
-    bottom.tick_params(axis="both", labelsize=10)
-    bottom.yaxis.set_major_formatter(mpl.ticker.PercentFormatter(1.0))
-    bottom.grid(axis="y", alpha=0.18)
-    _empirical_footer(bottom, "E100 • 96 meses • configs/E100_result_snapshot.toml", y=-0.45)
-    _save_svg(figure, path)
+    bars.axhline(0.0, color="white", alpha=0.4, lw=0.8)
+    bars.set_title("Sharpe líquido", loc="left", color="white")
+    bars.set_xticks(positions, ["Global", "Folha", "Folha\n× ICIR"])
+    bars.set_ylim(0, 1.32)
+    bars.grid(axis="y", alpha=0.12, color="white")
+    for position, value in enumerate(ordered["sharpe_zero_rate"]):
+        bars.text(
+            position,
+            value + 0.055,
+            f"{value:.2f}".replace(".", ","),
+            ha="center",
+            color="white",
+        )
+    _dark_figure(figure, (curve, bars))
+    _empirical_footer(
+        curve, "E220 • 96 meses • mesmo universo, calendário, carteira e custos", y=-0.22
+    )
+    _save_svg(figure, path, dark=True)
 
 
-def _inference_figure(summary: dict[str, Any], path: Path) -> None:
-    p_values = np.array(
-        [
-            summary["hac_ic"]["two_sided_p_value"],
-            summary["permutation"]["one_sided_p_value"],
-            summary["circular_time_shift"]["one_sided_p_value"],
-        ]
+def _leaf_ic_figure(leaves: pd.DataFrame, path: Path) -> None:
+    names = {
+        "log_median_dollar_volume_20d=high|volatility_63d=high": "Liquidez alta · vol alta",
+        "log_median_dollar_volume_20d=high|volatility_63d=low": "Liquidez alta · vol baixa",
+        "log_median_dollar_volume_20d=low|volatility_63d=high": "Liquidez baixa · vol alta",
+        "log_median_dollar_volume_20d=low|volatility_63d=low": "Liquidez baixa · vol baixa",
+    }
+    data = leaves.copy()
+    data["label"] = data["leaf"].map(names)
+    data = data.sort_values("mean_ic")
+    positions = np.arange(len(data))
+    errors = np.vstack(
+        [data["mean_ic"] - data["ci_low"], data["ci_high"] - data["mean_ic"]]
     )
-    labels = ["Newey–West do IC", "Permutação transversal", "Deslocamento temporal"]
-    evidence = -np.log10(p_values)
-    figure, axis = plt.subplots(figsize=(8, 3.8))
-    positions = np.arange(len(labels))
-    axis.barh(positions, evidence, color=[BLUE, TEAL, RED])
-    axis.axvline(
-        -np.log10(0.05), color=GOLD, lw=1.4, ls="--", label="referência descritiva de 5%"
+    colors = [GOLD if "baixa · vol alta" in label else "#8190A5" for label in data["label"]]
+    figure, axis = plt.subplots(figsize=(8.4, 3.65))
+    _dark_figure(figure, (axis,))
+    for position, (_, row) in enumerate(data.iterrows()):
+        axis.errorbar(
+            row["mean_ic"],
+            position,
+            xerr=np.array([[errors[0, position]], [errors[1, position]]]),
+            fmt="none",
+            ecolor=colors[position],
+            elinewidth=2,
+            capsize=4,
+        )
+    axis.scatter(data["mean_ic"], positions, color=colors, s=78, zorder=3)
+    axis.axvline(0.0, color="white", alpha=0.45, lw=1)
+    axis.set_yticks(positions, data["label"])
+    axis.set_xlabel("IC médio de Spearman e intervalo HAC de 95%")
+    axis.set_title(
+        "O sinal concentrou-se em baixa liquidez e alta volatilidade",
+        loc="left",
+        color="white",
     )
-    axis.set_yticks(positions, labels)
-    axis.invert_yaxis()
-    axis.set_xlabel("Força contra o acaso: −log10(p)")
-    axis.set_title("O placebo temporal é mais fraco que os diagnósticos transversais")
-    for position, value in enumerate(p_values):
-        axis.text(evidence[position] + 0.06, position, f"p={value:.4f}", va="center", color=NAVY)
-    axis.legend(frameon=False, loc="lower right")
-    axis.grid(axis="x", alpha=0.18)
-    _empirical_footer(axis, "E500 • configs/E500_result_snapshot.toml", y=-0.27)
-    _save_svg(figure, path)
+    axis.grid(axis="x", alpha=0.12, color="white")
+    _dark_figure(figure, (axis,))
+    _empirical_footer(axis, "E220 • IC mensal por folha • correção de Holm", y=-0.28)
+    _save_svg(figure, path, dark=True)
 
 
-def _robustness_figure(sensitivity: pd.DataFrame, path: Path) -> None:
+def _conditional_robustness_figure(
+    sensitivity: pd.DataFrame, summary: dict[str, Any], path: Path
+) -> None:
     data = sensitivity.loc[
         sensitivity["sensitivity"].isin(["cost_bps", "annual_short_borrow_bps"])
     ].copy()
@@ -191,18 +251,30 @@ def _robustness_figure(sensitivity: pd.DataFrame, path: Path) -> None:
         "Custo " + data["value"].astype(int).astype(str) + " bps",
         "Aluguel " + data["value"].astype(int).astype(str) + " bps/ano",
     )
-    figure, axis = plt.subplots(figsize=(8, 4.2))
+    figure, axis = plt.subplots(figsize=(8.4, 3.8))
+    _dark_figure(figure, (axis,))
     colors = [BLUE if item == "cost_bps" else GOLD for item in data["sensitivity"]]
     positions = np.arange(len(data))
     axis.bar(positions, data["sharpe_zero_rate"], color=colors)
-    axis.axhline(1.0, color=TEAL, lw=1.2, ls="--", label="Sharpe = 1")
+    axis.axhline(1.0, color=CYAN, lw=1.2, ls="--", label="Sharpe = 1")
     axis.set_xticks(positions, data["label"], rotation=32, ha="right")
     axis.set_ylabel("Sharpe líquido")
     axis.set_title("Sensibilidades uniformes de custo e aluguel")
-    axis.grid(axis="y", alpha=0.18)
+    axis.grid(axis="y", alpha=0.12, color="white")
     axis.legend(frameon=False)
-    _empirical_footer(axis, "E500 • configs/E500_result_snapshot.toml", y=-0.4)
-    _save_svg(figure, path)
+    probability = summary["deflated_sharpe"]["deflated_sharpe_probability"]
+    axis.text(
+        0.99,
+        0.93,
+        f"P(Sharpe deflacionado > 0) = {probability:.2f}".replace(".", ","),
+        transform=axis.transAxes,
+        ha="right",
+        color="white",
+        fontsize=9,
+    )
+    _dark_figure(figure, (axis,))
+    _empirical_footer(axis, "E520 • custos, aluguel e 11 tentativas assumidas", y=-0.39)
+    _save_svg(figure, path, dark=True)
 
 
 def _empirical_footer(axis: plt.Axes, text: str, *, y: float = -0.23) -> None:
@@ -218,12 +290,29 @@ def _empirical_footer(axis: plt.Axes, text: str, *, y: float = -0.23) -> None:
     )
 
 
-def _save_svg(figure: plt.Figure, path: Path) -> None:
+def _dark_figure(figure: plt.Figure, axes: tuple[plt.Axes, ...]) -> None:
+    figure.patch.set_facecolor(DARK)
+    for axis in axes:
+        axis.set_facecolor(DARK)
+        axis.tick_params(colors="#D8E2EF")
+        axis.xaxis.label.set_color("#D8E2EF")
+        axis.yaxis.label.set_color("#D8E2EF")
+        axis.title.set_color("white")
+        for spine in axis.spines.values():
+            spine.set_visible(False)
+        legend = axis.get_legend()
+        if legend is not None:
+            for text in legend.get_texts():
+                text.set_color("#D8E2EF")
+
+
+def _save_svg(figure: plt.Figure, path: Path, *, dark: bool = False) -> None:
     figure.tight_layout()
     figure.savefig(
         path,
         format="svg",
         bbox_inches="tight",
+        facecolor=DARK if dark else figure.get_facecolor(),
         metadata={"Date": None, "Creator": None},
     )
     plt.close(figure)

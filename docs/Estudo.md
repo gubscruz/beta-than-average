@@ -2,69 +2,45 @@
 
 ## Pergunta
 
-Sinais simples de preço e volume conseguem ordenar o retorno do mês seguinte entre as ações do Ibovespa?
+A previsibilidade de quatro sinais simples muda entre regiões de liquidez e volatilidade do Ibovespa? Um filtro baseado na estabilidade histórica do ranking melhora a monetização desse sinal?
 
-O estudo não tenta prever o nível do mercado. Ele compara ações no mesmo mês. Um score maior deve indicar retorno futuro maior que o de outros papéis elegíveis.
+O estudo compara ações no mesmo mês. Ele mede associação preditiva, não o nível futuro do mercado nem um mecanismo causal.
 
-## Hipótese econômica
+## Estratégia implementada
 
-O mercado pode incorporar informação de forma gradual. Momentum procura essa continuidade. Liquidez e volatilidade descrevem como cada ação negocia. O momentum residual retira a parte do movimento que acompanha o Ibovespa.
+Em cada fechamento mensal, uma árvore fixa divide o universo pela mediana de liquidez. Dentro de cada ramo, uma nova divisão pela mediana de volatilidade produz quatro folhas balanceadas. Os cortes usam somente a seção transversal daquela data e desempate por símbolo.
 
-Essa explicação é uma hipótese. O backtest mede associação preditiva, não prova o mecanismo econômico.
+Cada folha ajusta um Ridge independente com quatro variáveis padronizadas no mês:
 
-## Sinais
-
-| Sinal | Cálculo | Intuição |
+| Sinal | Cálculo | Função |
 |---|---|---|
-| Liquidez | Log da mediana de `close × volume` em 20 sessões | Separa papéis por atividade negociada |
+| Liquidez | Log da mediana de `close × volume` em 20 sessões | Descreve atividade negociada |
 | Volatilidade | Desvio-padrão dos retornos em 63 sessões | Mede instabilidade recente |
-| Momentum | Retorno ajustado entre 252 e 21 sessões atrás | Evita o último mês e captura tendência |
-| Momentum residual | Momentum menos beta passado × momentum do Ibovespa | Procura movimento próprio da ação |
+| Momentum | Retorno entre 252 e 21 sessões atrás | Captura continuidade sem o último mês |
+| Momentum residual | Momentum menos beta passado × momentum do Ibovespa | Isola movimento próprio da ação |
 
-Cada sinal é padronizado dentro do mês. Um Ridge combina os quatro sinais e reduz coeficientes instáveis.
+Os scores são padronizados dentro de cada folha. O IC mensal de Spearman mede a qualidade do ranking. Sua média é encolhida para zero e dividida pelo desvio-padrão histórico, com anualização, piso e corte entre zero e um. Esse multiplicador é chamado de confiança; ele não representa probabilidade.
 
-## Universo e dados
+O alpha é o score da folha multiplicado pela confiança causal. Confiança zero exclui o ativo. A carteira compra e vende os decis extremos entre os ativos restantes, com pesos iguais, gross de 100% quando investida e exposição financeira líquida zero.
 
-O universo contém 78 papéis. O snapshot foi capturado em 16 de agosto de 2026, e a B3 informou 17 de agosto como data de referência da carteira. A B3 também fornece os setores. O `yfinance` fornece preços, volume e ações corporativas entre janeiro de 2010 e julho de 2026. O benchmark é `^BVSP`.
+## Universo e ordem temporal
 
-O filtro exige 252 sessões, preço de fechamento de pelo menos R$ 2 e mediana negociada de pelo menos R$ 5 milhões em 20 sessões.
+O universo contém 78 constituintes atuais do Ibovespa. A B3 forneceu composição e setores; o `yfinance`, preços, volume e ações corporativas; o `^BVSP`, o benchmark. O filtro exige 252 sessões, preço mínimo de R$ 2 e mediana negociada de R$ 5 milhões em 20 sessões.
 
-Este desenho tem uma limitação central. Ele aplica os vencedores atuais do índice ao passado. Também aplica setores atuais a datas antigas. Assim, o estudo tem viés de sobrevivência e não é point-in-time.
+Cada fold usa 60 meses de treino expansivo, 11 meses para selecionar o alpha dos Ridges, 12 meses independentes para calibrar IC/ICIR e 12 meses de teste. Um mês de embargo separa cada papel. Oito folds produziram 96 meses de teste entre março de 2018 e fevereiro de 2026.
 
-## Ordem temporal
+O controle global, o Ridge por folha e o modelo completo usam os mesmos meses, custos e regra de carteira. Assim, a comparação isola o efeito das camadas condicionais.
 
-O modelo observa dados no fechamento do último pregão do mês. Ele toma a decisão depois desse fechamento. A carteira negocia na abertura seguinte e mantém as posições até a abertura do rebalanceamento posterior.
+## Inferência e interpretação
 
-O walk-forward usa:
+Newey–West estima médias mensais com dependência serial aproximada. A permutação transversal quebra a relação entre nomes no mesmo mês. O bootstrap móvel reamostra blocos da trajetória observada. O Deflated Sharpe é uma sensibilidade à quantidade assumida de tentativas. Nenhum desses diagnósticos remove viés de sobrevivência ou substitui um teste temporal.
 
-1. 60 meses de treino;
-2. 24 meses de validação;
-3. um mês de embargo;
-4. 12 meses de teste.
+O placebo circular não foi estimável para o modelo condicional: a elegibilidade variável não deixou três símbolos presentes em todos os meses ativos.
 
-A janela de treino cresce a cada rodada. A validação escolhe o alpha do Ridge. O teste mede o desempenho e não escolhe variantes.
+O Ridge por folha foi inferior ao controle global. A confiança recuperou parte dessa perda, mas não produziu retorno incremental detectável. Somente a folha de baixa liquidez e alta volatilidade apresentou IC positivo após Holm; isso não demonstra diferença formal contra as demais folhas.
 
-## Métrica e carteira
+## Limites da evidência
 
-O IC de Spearman mede a correlação entre o ranking previsto e o ranking realizado. Ele responde se o modelo ordenou as ações corretamente.
+O snapshot atual do Ibovespa e os setores atuais foram aplicados a todo o passado. O estudo também não mede capacidade, impacto, disponibilidade individual de aluguel ou neutralidade fatorial. A carteira condicional pode concentrar 50% em um ativo quando poucas previsões têm confiança positiva.
 
-A carteira compra o decil superior e vende o inferior. Cada lado usa metade da exposição bruta. Os pesos são iguais. Essa regra separa a qualidade do sinal de decisões complexas de otimização.
-
-O backtest cobra 5, 10 e 25 bps unilaterais sobre o valor negociado. A simulação calcula as ordens após a deriva dos pesos. O estudo também aplica uma penalidade uniforme de aluguel de até 500 bps ao ano.
-
-## Testes de robustez
-
-O estudo usa quatro lentes condicionais:
-
-- Newey-West considera autocorrelação nas médias mensais.
-- Permutação transversal quebra a relação entre score e retorno no mesmo mês.
-- Um placebo circular balanceado quebra o alinhamento temporal. Ele é descritivo e não um teste formal calibrado.
-- O bootstrap em blocos preserva dependência local dos retornos observados. Ele não repete treino ou seleção.
-
-O Deflated Sharpe considera nove caminhos de pesquisa: o modelo completo e oito ablações. Uma sensibilidade mostra o efeito de supor mais tentativas.
-
-## Regra de decisão
-
-Um `p` pequeno em um teste não basta. O sinal precisa manter direção, valor econômico após custos e estabilidade temporal. Ele também precisa ser reproduzido em um universo histórico sem viés de sobrevivência.
-
-Na rodada atual, os diagnósticos transversais foram positivos. O placebo temporal foi mais fraco. Portanto, o estudo registra uma associação exploratória, não uma confirmação.
+Por essas razões, o resultado é uma associação exploratória, não validação da estratégia para produção ou capital real.

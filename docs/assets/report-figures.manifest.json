@@ -1,41 +1,49 @@
 {
   "classification": {
+    "comparison": "empirical evidence",
     "identity": "conceptual illustration",
-    "inference": "empirical evidence",
-    "performance": "empirical evidence",
+    "leaves": "empirical evidence",
     "robustness": "empirical evidence"
   },
   "market": "B3",
   "outputs": {
+    "comparison": {
+      "path": "docs/assets/b3-conditional-comparison.svg",
+      "sha256": "bfdc2afceda2fa060ecda5bb9a8bbb0e2412382bc27c5a0ed0350b1c86054651"
+    },
     "identity": {
       "path": "docs/assets/mosaico-identidade.svg",
-      "sha256": "f3b04f4bf79e84bdb973924315e1080d488123b81e040aa68fe9e8d60030e7b5"
+      "sha256": "305889a6f3a634dc93790bc7a06b270fda04f61c70de7cb58353f9b90894769d"
     },
-    "inference": {
-      "path": "docs/assets/b3-inference.svg",
-      "sha256": "c2a4985e44ddb36603a59c718499b0a2c97905b6a344c5a06f7d20b9e81e8667"
-    },
-    "performance": {
-      "path": "docs/assets/b3-performance.svg",
-      "sha256": "81328be97ff51fdb92f7f47a4e7205d13e8413703d554f170232bf09b6934b02"
+    "leaves": {
+      "path": "docs/assets/b3-leaf-ic.svg",
+      "sha256": "c7c9c84cc4fc928a6741fd1c9333c38810450fa25235f4a9c2f7e63c94767fdc"
     },
     "robustness": {
-      "path": "docs/assets/b3-robustness.svg",
-      "sha256": "9e85bff30cb7f89203081136275d1bda277349c1802275a3bf2c15eca5f69d93"
+      "path": "docs/assets/b3-conditional-robustness.svg",
+      "sha256": "14433f74bd0d352862714fcc9e00b1bb83b4dd134bf5a6aaef333ba0ac88c93d"
     }
   },
   "sources": {
-    "e100_portfolio": {
-      "path": "reports/experiments/E100_ridge_global/portfolio.csv",
-      "sha256": "1154a0622d5d2c037ab8b1fd6d58ecc2e1973ad5bb20d3df5e8b5bd5236c7b8e"
+    "e220_leaves": {
+      "path": "reports/experiments/E220_leaf_ridge_confidence/leaf_summary.csv",
+      "sha256": "0d6bd8588604be24d3c045fb86755547a800330dfac82802c126ad467a3e90bc"
     },
-    "e500_sensitivity": {
-      "path": "reports/experiments/E500_final_validation/implementation_sensitivity.csv",
-      "sha256": "8d3e77c11455bce92df528ac29dc1d06d82281080ddb40e1051684bc440e2e55"
+    "e220_portfolio": {
+      "path": "reports/experiments/E220_leaf_ridge_confidence/portfolio_strategies.csv",
+      "sha256": "5483ab9f51fd530b2627ff1d9940ee59fe3935feaa9b341f6e65abe8dbe5e2b6"
     },
-    "e500_summary": {
-      "path": "reports/experiments/E500_final_validation/summary.json",
-      "sha256": "56888cd8132bee4476ea7ddce553a045f196dbc82eeb074291c330d31ebccfa9"
+    "e220_strategies": {
+      "path": "reports/experiments/E220_leaf_ridge_confidence/strategy_summary.csv",
+      "sha256": "7631f98d4de6cb2708acf933603fbb47495972fda149e46f20b5364768a208d1"
+    },
+    "e520_sensitivity": {
+      "path": "reports/experiments/E520_conditional_validation/implementation_sensitivity.csv",
+      "sha256": "ff96776d1455bc687ecc6eac662906822b722abc2b4508da373209a16561888c"
+    },
+    "e520_summary": {
+      "path": "reports/experiments/E520_conditional_validation/summary.json",
+      "sha256": "e9e9cc0071ea9edc6b99fa0cc6c52510727271cc4b023b7aac40488b48747d79"
     }
   }
 }

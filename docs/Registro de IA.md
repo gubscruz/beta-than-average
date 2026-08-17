@@ -28,6 +28,12 @@ Outro erro apareceu nos setores pequenos. A rotina tentava calcular Newey-West s
 
 Depois das correções, a suíte automatizada e o lint foram aprovados. Os experimentos foram executados novamente a partir do commit corrigido.
 
+## Estratégia condicional
+
+A IA implementou uma árvore fixa e balanceada de liquidez e volatilidade, um Ridge independente em cada folha e um multiplicador causal derivado do IC/ICIR. Testes automatizados verificaram modelos distintos, atribuição determinística de folhas e uso de retornos somente após o fim do label.
+
+O protocolo foi congelado antes dos resultados. A camada por folha foi inferior ao Ridge global. A confiança recuperou parte da perda, mas não superou o controle. A IA não ajustou cortes ou parâmetros para melhorar o teste observado.
+
 ## Redação
 
 A IA reescreveu o relatório após crítica humana sobre complexidade e falta de naturalidade. Ela consultou a skill pública [`danyuchn/asd-ste100-skill`](https://github.com/danyuchn/asd-ste100-skill) como guia editorial. Foram aplicados seus princípios gerais de voz ativa, frases curtas, uma ideia por frase e preservação das ressalvas.
@@ -43,3 +49,9 @@ A emenda E001 alinhou todas as séries ao calendário antes das janelas móveis.
 O review também rebaixou o deslocamento circular a placebo descritivo, qualificou o bootstrap e o DSR como diagnósticos condicionais e exigiu que o relatório mostrasse concentração, beta e setor.
 
 Contexto limpo reduz ancoragem na narrativa de desenvolvimento. Ele não cria independência real, novos dados ou validação externa.
+
+## Revisão adversarial E570
+
+Três novos revisores receberam apenas configurações, código, artefatos e afirmações candidatas de E220/E520. Eles confirmaram a separação temporal e reproduziram os hashes. Também rejeitaram qualquer narrativa de ganho incremental.
+
+A revisão encontrou uma contagem de IC sobrescrita pela contagem de retornos e aluguel cobrado nos meses em caixa. O código foi corrigido, a suíte passou com 69 testes e os experimentos foram regenerados. O relatório passou a separar 81 meses estimáveis de IC de 96 retornos, mostrar concentração e declarar que o modelo condicional não superou o global.

@@ -1,16 +1,22 @@
 # Mosaico
 
-O Mosaico é uma estratégia mensal para ações do Ibovespa. Ela combina quatro sinais de preço e volume para ordenar os papéis. A carteira compra o decil com maior score e vende o decil com menor score, com pesos iguais nos dois lados.
+O Mosaico é uma estratégia mensal para ações do Ibovespa. Uma árvore fixa forma quatro folhas de liquidez e volatilidade. Cada folha ajusta seu próprio Ridge com quatro sinais de preço e volume. IC e ICIR medem a qualidade e a estabilidade do ranking antes da formação de uma carteira long-short de pesos iguais.
 
-O projeto responde a uma pergunta direta: esses sinais conseguem ordenar os retornos do mês seguinte fora da amostra?
+O projeto pergunta se a previsibilidade muda entre regiões e se um filtro de confiança baseado no ICIR acrescenta valor a um Ridge global.
 
 ## Estado atual
 
-A rodada da B3 foi executada com 78 constituintes atuais do Ibovespa. O teste walk-forward contém 96 meses, entre março de 2018 e fevereiro de 2026.
+A rodada da B3 usa 78 constituintes atuais do Ibovespa e 96 meses de teste, entre março de 2018 e fevereiro de 2026. As três estratégias foram comparadas no mesmo calendário, carteira e custos:
 
-O IC médio foi 0,056. A carteira líquida de 10 bps unilaterais sobre o valor negociado teve Sharpe de 1,12 e drawdown máximo de −15,1%. O placebo temporal balanceado produziu `p=0,135`, e o universo atual cria viés de sobrevivência.
+| Estratégia | Retorno anual | Sharpe líquido | Drawdown |
+|---|---:|---:|---:|
+| Ridge global comparável | 14,3% | 1,14 | −17,1% |
+| Ridge por folha | 2,7% | 0,25 | −25,7% |
+| Ridge por folha × confiança | 12,7% | 0,82 | −19,1% |
 
-Por isso, o resultado tem status **exploratório**. O próximo ganho de credibilidade virá de melhores dados, não de um modelo mais complexo.
+O Ridge por folha foi inferior ao controle. A confiança recuperou boa parte da perda, mas não superou o global: diferença de −1,6 ponto percentual ao ano, `p=0,750`. O IC condicional foi 0,056 em 81 meses estimáveis. O placebo temporal não pôde ser calculado, e o universo atual cria viés de sobrevivência.
+
+O resultado tem status **exploratório** e não sustenta uso de capital real.
 
 ## Método
 
@@ -22,21 +28,23 @@ Por isso, o resultado tem status **exploratório**. O próximo ganho de credibil
 | Volatilidade | Desvio-padrão dos retornos em 63 sessões |
 | Momentum | Retorno entre 252 e 21 sessões anteriores |
 | Momentum residual | Momentum menos beta passado × momentum do Ibovespa |
-| Modelo | Ridge com score padronizado a cada mês |
+| Regiões | Árvore fixa: liquidez e depois volatilidade, ambas pela mediana mensal |
+| Modelo | Um Ridge independente por folha; score padronizado dentro da folha |
+| Confiança | IC mensal por folha; ICIR com shrinkage para zero e corte entre 0 e 1 |
 | Carteira | Long no decil superior e short no inferior, com pesos iguais |
 | Custos | 5, 10 e 25 bps unilaterais sobre o valor negociado; 10 bps é o caso central |
 
 A observação ocorre no fechamento do último pregão do mês. A execução ocorre na abertura do pregão seguinte. O alvo termina na abertura do rebalanceamento posterior.
 
-O walk-forward usa 60 meses de treino, 24 de validação, um mês de embargo e 12 de teste. O modelo escolhe o alpha do Ridge apenas na validação. Meses de teste não escolhem features ou variantes.
+O walk-forward usa 60 meses de treino, 11 de seleção do alpha, 12 de calibração do ICIR e 12 de teste. Um mês de embargo separa cada papel. Meses de teste não escolhem folhas, features, penalizações ou parâmetros de confiança.
 
 ## Como ler os resultados
 
-Os diagnósticos transversais apoiam o sinal. O IC tem `p_HAC<0,001`, e a permutação transversal tem `p=0,00020`. Esses testes são condicionais à amostra. Um placebo temporal balanceado não mostrou a mesma força (`p=0,135`) e não deve ser lido como teste formal.
+Os diagnósticos transversais apoiam o alpha condicional: IC `p_HAC=0,00043` e permutação `p=0,00060`, ambos em 81 meses com ao menos 20 ativos confiáveis. Eles não testam persistência temporal. O placebo circular não foi estimável porque a elegibilidade variável não deixou três símbolos balanceados.
 
-O bootstrap em blocos estima um intervalo condicional de 5,2% a 21,4% para o retorno médio anualizado. O intervalo do Sharpe vai de 0,42 a 1,87. Ele reamostra os 96 retornos observados e não repete treino ou seleção.
+O bootstrap em blocos estima intervalo condicional de 2,7% a 22,4% para o retorno médio anualizado e de 0,16 a 1,56 para o Sharpe. Ele reamostra os 96 retornos observados e não repete treino ou seleção.
 
-As oito ablações servem apenas para explicar o modelo fixo. Nenhuma melhorou o retorno líquido de forma significativa após a correção de Holm. As camadas condicionais, árvores e otimização ficaram fora desta rodada.
+O Deflated Sharpe é 0,78 sob 11 tentativas independentes assumidas e 0,55 sob 50. É um diagnóstico de sensibilidade, não probabilidade de validade.
 
 ## Limitações
 
@@ -45,7 +53,8 @@ As oito ablações servem apenas para explicar o modelo fixo. Nenhuma melhorou o
 - O `yfinance` pode revisar séries e não garante dados point-in-time.
 - Custos, aluguel, spread e impacto de mercado são sensibilidades, não observações por ativo.
 - O período de teste tem 96 meses e foi analisado durante a pesquisa.
-- A carteira tem cinco a sete nomes por lado, peso-alvo de até 10% e exposição setorial líquida de até 50%.
+- A carteira condicional fica em caixa em quatro meses e chega a um nome por lado em onze meses.
+- O peso máximo por ativo é 50%; não há neutralidade de beta, setor ou fatores.
 
 ## Documentação
 
@@ -60,7 +69,8 @@ As oito ablações servem apenas para explicar o modelo fixo. Nenhuma melhorou o
 | [`docs/Registro de IA.md`](docs/Registro%20de%20IA.md) | Uso, valor e limites da IA no projeto |
 | [`configs/E000_contract.toml`](configs/E000_contract.toml) | Protocolo e emenda de calendário gerada pelo review E560 |
 | [`configs/E000_data_snapshot.toml`](configs/E000_data_snapshot.toml) | Versões, cobertura e hashes dos dados |
-| [`configs/E500_result_snapshot.toml`](configs/E500_result_snapshot.toml) | Resultado consolidado e testes de robustez |
+| [`configs/E220_result_snapshot.toml`](configs/E220_result_snapshot.toml) | Comparação global, folha e folha × confiança |
+| [`configs/E520_result_snapshot.toml`](configs/E520_result_snapshot.toml) | Inferência, robustez e limites da estratégia condicional |
 
 `CLAUDE.md` é apenas um symlink para `AGENTS.md`. Edite `AGENTS.md`, nunca o link.
 
@@ -93,7 +103,7 @@ uv run python -m beta_than_average download-prices \
   --start 2010-01-01 --end YYYY-MM-DD --batch-size 1
 ```
 
-Construa o painel e execute a rodada simples:
+Construa o painel e execute a rodada:
 
 ```bash
 uv run python -m beta_than_average build-monthly-panel \
@@ -112,6 +122,15 @@ uv run python -m beta_than_average run-e110 \
   --panel data/processed/monthly_model_panel_v0.csv.gz \
   --config configs/E110_ridge_ablation.toml \
   --output-dir reports/experiments/E110_ridge_ablation
+
+uv run python -m beta_than_average run-e220 \
+  --panel data/processed/monthly_model_panel_v0.csv.gz \
+  --config configs/E220_leaf_ridge_confidence.toml \
+  --output-dir reports/experiments/E220_leaf_ridge_confidence
+
+uv run python -m beta_than_average run-e520 \
+  --config configs/E520_conditional_validation.toml \
+  --output-dir reports/experiments/E520_conditional_validation
 
 uv run python -m beta_than_average run-e500 \
   --config configs/E500_final_validation.toml \

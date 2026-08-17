@@ -56,7 +56,7 @@ Aceite: nenhum bloqueador aberto e todas as ressalvas materiais presentes no rel
 
 ### 5. Relatório — concluído
 
-O conteúdo vive em `docs/Relatório Final.md`. A diagramação será feita depois.
+O roteiro vive em `docs/Relatório Final.md`, e a versão diagramada em `docs/latex/main.tex`. O PDF de validação tem cinco páginas em formato 16:9.
 
 | Página | Mensagem principal |
 |---|---|

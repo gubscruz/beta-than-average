@@ -1,6 +1,6 @@
 # Mosaico: um ranking simples para o Ibovespa
 
-> Rascunho de conteúdo. A diagramação final será feita depois. O documento final deve ser anônimo, horizontal, legível sem zoom e ter no máximo cinco páginas.
+> Roteiro textual sincronizado com a versão diagramada em `docs/latex/main.tex`. O PDF é anônimo, horizontal, legível sem zoom e tem cinco páginas.
 
 ## Página 1 — A ideia
 

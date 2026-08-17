@@ -53,7 +53,8 @@ As oito ablações servem apenas para explicar o modelo fixo. Nenhuma melhorou o
 |---|---|
 | [`PLAN.md`](PLAN.md) | Plano de pesquisa, implementação, relatório e revisão |
 | [`docs/Estudo.md`](docs/Estudo.md) | Hipótese e desenho metodológico |
-| [`docs/Relatório Final.md`](docs/Relatório%20Final.md) | Conteúdo que será diagramado no relatório final |
+| [`docs/Relatório Final.md`](docs/Relatório%20Final.md) | Roteiro textual sincronizado com a versão diagramada |
+| [`docs/latex/main.tex`](docs/latex/main.tex) | Versão diagramada em cinco páginas, pronta para gerar o PDF |
 | [`docs/Diretrizes Relatório FInal.md`](docs/Diretrizes%20Relatório%20FInal.md) | Regras oficiais da entrega |
 | [`docs/Registro de IA.md`](docs/Registro%20de%20IA.md) | Uso, valor e limites da IA no projeto |
 | [`configs/E000_contract.toml`](configs/E000_contract.toml) | Protocolo e emenda de calendário gerada pelo review E560 |

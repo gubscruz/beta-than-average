@@ -250,13 +250,7 @@ def _run_final_validation_file(
         replications=config.permutation_replications,
         seed=config.permutation_seed,
     )
-    circular_shift = circular_time_shift_score_test(
-        eligible_scores,
-        date_column="decision_date",
-        symbol_column="symbol",
-        score_column=config.score_column,
-        target_column=config.target_column,
-    )
+    circular_shift = _descriptive_circular_shift(eligible_scores, config)
     dsr = deflated_sharpe_ratio(
         primary[config.central_return], independent_trials=config.independent_trials
     )
@@ -535,6 +529,21 @@ def _eligible_scores(
     if eligible.empty:
         raise RidgeExperimentError("Score eligibility rule removed every observation.")
     return eligible
+
+
+def _descriptive_circular_shift(
+    scores: pd.DataFrame, config: FinalValidationConfig
+) -> dict[str, Any]:
+    try:
+        return circular_time_shift_score_test(
+            scores,
+            date_column="decision_date",
+            symbol_column="symbol",
+            score_column=config.score_column,
+            target_column=config.target_column,
+        )
+    except ValueError as error:
+        return {"status": "not_estimable", "reason": str(error)}
 
 
 def _carry_rebalance_weights(

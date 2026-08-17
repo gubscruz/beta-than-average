@@ -3,6 +3,7 @@ from pathlib import Path
 import pandas as pd
 
 from beta_than_average.experiments.e500 import (
+    _descriptive_circular_shift,
     _eligible_scores,
     load_final_validation_config,
 )
@@ -24,3 +25,20 @@ def test_conditional_validation_excludes_zero_confidence_scores() -> None:
     eligible = _eligible_scores(scores, config)
 
     assert eligible["score"].tolist() == [2.0, 3.0]
+
+
+def test_unbalanced_conditional_panel_records_unavailable_temporal_placebo() -> None:
+    config = load_final_validation_config(Path("configs/E520_conditional_validation.toml"))
+    scores = pd.DataFrame(
+        {
+            "decision_date": ["2024-01-31", "2024-02-29"],
+            "symbol": ["A", "B"],
+            "adjusted_alpha": [1.0, 2.0],
+            "target_return_1m_cs_demeaned": [0.1, 0.2],
+        }
+    )
+
+    result = _descriptive_circular_shift(scores, config)
+
+    assert result["status"] == "not_estimable"
+    assert result["reason"].startswith("Circular-shift")

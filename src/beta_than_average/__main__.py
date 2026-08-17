@@ -21,6 +21,7 @@ from beta_than_average.experiments.e100 import run_e100_file
 from beta_than_average.experiments.e110 import run_e110_file
 from beta_than_average.experiments.e200 import run_e200_file
 from beta_than_average.experiments.e210 import run_e210_file
+from beta_than_average.experiments.e220 import run_e220_file
 from beta_than_average.experiments.e410 import run_e410_file
 from beta_than_average.experiments.e500 import run_e500_file
 from beta_than_average.features.monthly import (
@@ -89,6 +90,12 @@ def main() -> int:
     e210_parser.add_argument("--output-dir", type=Path, required=True)
     e210_parser.add_argument("--overwrite", action="store_true")
 
+    e220_parser = subparsers.add_parser("run-e220")
+    e220_parser.add_argument("--panel", type=Path, required=True)
+    e220_parser.add_argument("--config", type=Path, required=True)
+    e220_parser.add_argument("--output-dir", type=Path, required=True)
+    e220_parser.add_argument("--overwrite", action="store_true")
+
     e410_parser = subparsers.add_parser("run-e410")
     e410_parser.add_argument("--panel", type=Path, required=True)
     e410_parser.add_argument("--scores", type=Path, required=True)
@@ -139,6 +146,8 @@ def main() -> int:
         return _run_e200(args.panel, args.predictions, args.config, args.output_dir, args.overwrite)
     if args.command == "run-e210":
         return _run_e210(args.panel, args.config, args.output_dir, args.overwrite)
+    if args.command == "run-e220":
+        return _run_e220(args.panel, args.config, args.output_dir, args.overwrite)
     if args.command == "run-e410":
         return _run_e410(args.panel, args.scores, args.config, args.output_dir, args.overwrite)
     if args.command == "run-e500":
@@ -312,6 +321,21 @@ def _run_e210(panel: Path, config: Path, output_dir: Path, overwrite: bool) -> i
     print(f"test months: {summary['test_months']}")
     print(f"reference net Sharpe: {summary['reference_net_sharpe']:.6f}")
     print(f"significant improvements: {len(summary['holm_significant_improvements'])}")
+    print(f"summary: {output_dir / 'summary.json'}")
+    return 0
+
+
+def _run_e220(panel: Path, config: Path, output_dir: Path, overwrite: bool) -> int:
+    try:
+        summary = run_e220_file(panel, config, output_dir, overwrite=overwrite)
+    except (OSError, SnapshotExistsError, ValueError) as error:
+        print(f"E220 failed: {error}")
+        return 2
+    print(f"status: {summary['status']}")
+    print(f"test months: {summary['test_months']}")
+    print(f"leaves: {summary['leaf_count']}")
+    print(f"primary mean IC: {summary['primary_mean_ic']:.6f}")
+    print(f"primary net Sharpe: {summary['primary_net_sharpe']:.6f}")
     print(f"summary: {output_dir / 'summary.json'}")
     return 0
 

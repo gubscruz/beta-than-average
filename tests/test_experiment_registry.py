@@ -14,6 +14,7 @@ def test_experiment_registry_covers_planned_sequence() -> None:
         "E110_ridge_ablation",
         "E200_fixed_regions",
         "E210_fixed_regions_shrinkage",
+        "E220_leaf_ridge_confidence",
         "E410_risk_controlled_global",
         "E500_final_validation",
         "E560_adversarial_review",

@@ -67,3 +67,5 @@ A revisão encontrou uma contagem de IC sobrescrita pela contagem de retornos e 
 ## Revisão de clareza E580
 
 Dois subagentes de contexto limpo avaliaram a versão reestruturada para um leitor que nunca viu a estratégia. O primeiro encontrou uma tese ambígua, falta de explicação do nome, excesso de densidade e uma sobreposição no slide 4. Após as correções, o segundo aprovou as cinco páginas sem bloqueantes ou observações materiais.
+
+Uma checagem E590, também com contexto limpo, verificou a distinção entre o conceito geral de regiões e a implementação por liquidez/volatilidade. Ela também auditou a regra de alocação mostrada no relatório e não encontrou erro material.

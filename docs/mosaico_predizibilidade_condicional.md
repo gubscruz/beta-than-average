@@ -4,12 +4,18 @@ Este documento descreve a estratégia efetivamente implementada e testada na B3.
 
 ## Tese
 
-A previsibilidade pode variar entre grupos de ações. O Mosaico separa duas perguntas:
+A previsibilidade pode variar entre regiões do mercado. “Região” significa um grupo de ativos que compartilha condições observáveis e no qual a relação entre sinais e retornos pode ser diferente. O Mosaico separa duas perguntas:
 
 1. em qual região do mercado está cada ação;
 2. dentro dessa região, qual ação tem o maior retorno esperado.
 
 A árvore define regiões. Um Ridge por folha produz o ranking. IC e ICIR medem quanto esse ranking funcionou e quanto ele foi estável. A carteira monetiza apenas previsões com confiança positiva.
+
+## Regiões: conceito e implementação
+
+O conceito do Mosaico não define região como sinônimo de liquidez e volatilidade. Ele admite qualquer partição causal, observável e economicamente interpretável que possa ser sustentada pelos dados.
+
+Nesta execução, as fontes disponíveis ofereciam cobertura reproduzível de preço e volume. Para manter quatro grupos com amostras utilizáveis, a implementação definiu as regiões por liquidez e volatilidade. Portanto, essas duas dimensões são a materialização testada da tese, não uma restrição conceitual da estratégia. Nenhuma outra definição de região faz parte dos resultados empíricos apresentados.
 
 ## Árvore fixa
 
@@ -65,7 +71,15 @@ O alpha combina direção e estabilidade:
 
 $$\alpha_{i,t}=Score_{i,t}\times c_{f(i,t),t}$$
 
-Ativos com confiança zero são excluídos. Entre os restantes, a carteira compra o decil superior e vende o inferior, com pesos iguais e metade do gross em cada lado. Se houver menos de dois ativos elegíveis, a carteira fica em caixa.
+Ativos com confiança zero são excluídos antes do ranking da carteira. Entre os restantes:
+
+1. o decil com maior alpha forma o lado long;
+2. o decil com menor alpha forma o lado short;
+3. o long recebe peso total de `+50%`, dividido igualmente entre seus ativos;
+4. o short recebe peso total de `−50%`, também dividido igualmente;
+5. os demais ativos recebem peso zero.
+
+Assim, a exposição bruta alvo é 100% e a exposição financeira líquida alvo é zero. Com $N_L$ comprados e $N_S$ vendidos, cada peso é $+0{,}5/N_L$ no long e $-0{,}5/N_S$ no short. Se houver menos de dois ativos elegíveis, a carteira fica em caixa. A regra garante neutralidade em reais, mas não neutralidade de beta, setor ou fatores.
 
 Não há otimizador, neutralidade de beta ou neutralidade setorial. A separação entre sinal e carteira permite comparar as camadas sob a mesma regra de pesos e custos.
 

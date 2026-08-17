@@ -4,7 +4,9 @@
 
 ## Página 1 — Tese e identidade
 
-Um Ridge combina quatro sinais para ordenar ações. A tese do **Mosaico** é que a relação entre esses sinais e o retorno futuro muda com a liquidez e a volatilidade. O nome representa as quatro regiões de mercado como peças de uma única decisão.
+O mercado pode conter regiões nas quais os mesmos sinais se relacionam de forma diferente com o retorno futuro. O **Mosaico** identifica a região antes de ordenar as ações dentro dela. O nome representa essas regiões como peças de uma única decisão.
+
+Nesta execução, as fontes disponíveis permitiram formar regiões reproduzíveis com liquidez e volatilidade. Essas dimensões são a implementação testada, não a definição geral de “região”.
 
 A estratégia transforma essa tese em três decisões: uma árvore separa as ações em quatro regiões; cada região ajusta sua própria regressão Ridge; e o histórico do ranking determina quanto confiar em cada região.
 
@@ -20,7 +22,7 @@ Cada folha ajusta um Ridge independente. Ridge é uma regressão regularizada qu
 
 O **IC** é a correlação mensal entre o score e o retorno posterior: responde se a ordem prevista funcionou. O **ICIR** compara o IC médio com sua oscilação histórica. Uma versão ajustada do ICIR vira uma confiança entre zero e um, não uma probabilidade de acerto.
 
-O score final é o score do Ridge multiplicado pela confiança da folha. Confiança zero exclui a folha. A carteira compra o decil superior, vende o inferior, mantém pesos iguais e exposição financeira líquida zero.
+O score final é o score do Ridge multiplicado pela confiança da folha. Confiança zero exclui a folha. Entre os ativos restantes, o decil com maior score fica long e o menor fica short. O long recebe `+50%` e o short `−50%`, divididos igualmente entre os ativos de cada lado. Os demais recebem peso zero. A carteira tem exposição bruta alvo de 100% e exposição financeira líquida alvo zero; com menos de dois elegíveis, fica em caixa.
 
 ## Página 3 — O que acontece em cada mês
 

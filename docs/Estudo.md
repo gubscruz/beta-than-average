@@ -2,7 +2,9 @@
 
 ## Pergunta
 
-A previsibilidade de quatro sinais simples muda entre regiões de liquidez e volatilidade do Ibovespa? Um filtro baseado na estabilidade histórica do ranking melhora a monetização desse sinal?
+A previsibilidade de quatro sinais simples muda entre regiões do mercado? Um filtro baseado na estabilidade histórica do ranking melhora a monetização desse sinal?
+
+“Região” é um grupo de ativos com condições observáveis semelhantes. Nesta execução, as fontes disponíveis e a necessidade de manter grupos utilizáveis levaram à definição por liquidez e volatilidade. Essas dimensões materializam o conceito no teste da B3, mas não são a definição geral da estratégia.
 
 O estudo compara ações no mesmo mês. Ele mede associação preditiva, não o nível futuro do mercado nem um mecanismo causal.
 
@@ -21,7 +23,7 @@ Cada folha ajusta um Ridge independente com quatro variáveis padronizadas no m�
 
 Os scores são padronizados dentro de cada folha. O IC mensal de Spearman mede a qualidade do ranking. Sua média é encolhida para zero e dividida pelo desvio-padrão histórico, com anualização, piso e corte entre zero e um. Esse multiplicador é chamado de confiança; ele não representa probabilidade.
 
-O alpha é o score da folha multiplicado pela confiança causal. Confiança zero exclui o ativo. A carteira compra e vende os decis extremos entre os ativos restantes, com pesos iguais, gross de 100% quando investida e exposição financeira líquida zero.
+O alpha é o score da folha multiplicado pela confiança causal. Confiança zero exclui o ativo. Entre os restantes, o decil superior fica long e recebe `+50%`; o inferior fica short e recebe `−50%`. Cada lado divide sua exposição igualmente entre os ativos selecionados, os demais recebem peso zero e a carteira fica em caixa se houver menos de dois elegíveis. O alvo é gross de 100% e exposição financeira líquida zero, sem neutralidade de beta ou setor.
 
 ## Universo e ordem temporal
 

@@ -1,6 +1,6 @@
 # Mosaico
 
-O Mosaico é uma estratégia mensal para ações do Ibovespa. Uma árvore fixa forma quatro folhas de liquidez e volatilidade. Cada folha ajusta seu próprio Ridge com quatro sinais de preço e volume. IC e ICIR medem a qualidade e a estabilidade do ranking antes da formação de uma carteira long-short de pesos iguais.
+O Mosaico é uma estratégia mensal para ações do Ibovespa. A ideia é dividir o mercado em regiões nas quais os mesmos sinais podem se comportar de forma diferente. Nesta implementação, os dados disponíveis permitiram definir quatro regiões por liquidez e volatilidade. Cada região ajusta seu próprio Ridge; IC e ICIR medem a qualidade e a estabilidade do ranking antes da carteira long-short.
 
 O projeto pergunta se a previsibilidade muda entre regiões e se um filtro de confiança baseado no ICIR acrescenta valor a um Ridge global.
 
@@ -31,7 +31,7 @@ O resultado tem status **exploratório** e não sustenta uso de capital real.
 | Regiões | Árvore fixa: liquidez e depois volatilidade, ambas pela mediana mensal |
 | Modelo | Um Ridge independente por folha; score padronizado dentro da folha |
 | Confiança | IC mensal por folha; ICIR com shrinkage para zero e corte entre 0 e 1 |
-| Carteira | Long no decil superior e short no inferior, com pesos iguais |
+| Carteira | Long no decil superior com +50% e short no inferior com −50%; pesos iguais dentro de cada lado |
 | Custos | 5, 10 e 25 bps unilaterais sobre o valor negociado; 10 bps é o caso central |
 
 A observação ocorre no fechamento do último pregão do mês. A execução ocorre na abertura do pregão seguinte. O alvo termina na abertura do rebalanceamento posterior.

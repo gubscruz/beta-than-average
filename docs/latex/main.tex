@@ -111,10 +111,10 @@
 
 \begin{minipage}[t]{0.64\linewidth}
   \vspace{0pt}
-  {\fontsize{28}{31}\selectfont\bfseries Uma mesma regra pode não funcionar igual em todas as ações}\par
+  {\fontsize{28}{31}\selectfont\bfseries O mercado não é um bloco homogêneo}\par
   \vspace{0.11in}
   {\fontsize{13.2}{16.2}\selectfont\color{Muted}
-  Um Ridge combina quatro sinais para ordenar ações. A tese é que a relação entre esses sinais e o retorno futuro \textbf{muda com a liquidez e a volatilidade}.}\par
+  Os mesmos sinais podem se relacionar de forma diferente com o retorno em cada região. O Mosaico \textbf{identifica a região antes de ordenar as ações dentro dela}.}\par
 
   \vspace{0.18in}
   \begingroup
@@ -123,12 +123,12 @@
     {\fontsize{8.8}{10}\selectfont\bfseries\color{Cyan}\MakeUppercase{Como a tese vira estratégia}}\par
     \vspace{0.07in}
     {\fontsize{10.4}{12.8}\selectfont
-      \textbf{1.} A árvore separa as ações por liquidez e volatilidade.\par
+      \textbf{1.} Uma árvore transforma condições observáveis em regiões.\par
       \vspace{0.045in}\textbf{2.} Cada região recebe seu próprio Ridge.\par
       \vspace{0.045in}\textbf{3.} O histórico do ranking define a confiança.%
     }
     \vspace{0.07in}\par
-    {\fontsize{9.2}{11}\selectfont\color{Muted}O nome \textbf{Mosaico} representa essas quatro regiões como peças de uma única decisão.}
+    {\fontsize{9.2}{11}\selectfont\color{Muted}O nome \textbf{Mosaico} representa regiões como peças de uma decisão. Nesta execução, os dados sustentaram quatro regiões de liquidez e volatilidade: a implementação testada, não o limite do conceito.}
   }}
   \endgroup
 
@@ -205,7 +205,7 @@
     \draw[edge] (la) -- (lal); \draw[edge] (la) -- (lah);
   \end{tikzpicture}\par
   \vspace{0.05in}
-  {\fontsize{8.9}{10.8}\selectfont\color{Muted}Os cortes são medianas mensais. A árvore fixa foi definida antes do teste; momentum não cria folhas.}
+  {\fontsize{8.9}{10.8}\selectfont\color{Muted}Implementação B3: medianas mensais de liquidez e volatilidade, congeladas antes do teste.}
 \end{minipage}
 \hfill
 \begin{minipage}[t]{0.48\linewidth}
@@ -229,7 +229,34 @@
   \endgroup
 \end{minipage}
 
-\slidefooter{Carteira comum / decil superior comprado, inferior vendido, pesos iguais e exposição líquida zero.}{2}
+\vspace{0.15in}
+\begingroup
+\setlength{\fboxsep}{0.13in}
+\colorbox{Panel}{\parbox{\dimexpr\linewidth-0.26in\relax}{%
+  {\fontsize{8.7}{10}\selectfont\bfseries\color{Cyan}\MakeUppercase{Como o ranking vira alocação}}\par
+  \vspace{0.055in}
+  \begin{minipage}[t]{0.235\linewidth}\vspace{0pt}
+    {\fontsize{8.5}{9.8}\selectfont\bfseries\color{Teal}\MakeUppercase{1 / Filtrar}}\par
+    \vspace{0.025in}{\fontsize{9}{10.8}\selectfont Folhas com confiança zero são excluídas.}
+  \end{minipage}\hfill
+  \begin{minipage}[t]{0.235\linewidth}\vspace{0pt}
+    {\fontsize{8.5}{9.8}\selectfont\bfseries\color{Cyan}\MakeUppercase{2 / Long +50\%}}\par
+    \vspace{0.025in}{\fontsize{9}{10.8}\selectfont Decil superior; cada peso é $+0{,}5/N_L$.}
+  \end{minipage}\hfill
+  \begin{minipage}[t]{0.235\linewidth}\vspace{0pt}
+    {\fontsize{8.5}{9.8}\selectfont\bfseries\color{Orange}\MakeUppercase{3 / Short -50\%}}\par
+    \vspace{0.025in}{\fontsize{9}{10.8}\selectfont Decil inferior; cada peso é $-0{,}5/N_S$.}
+  \end{minipage}\hfill
+  \begin{minipage}[t]{0.235\linewidth}\vspace{0pt}
+    {\fontsize{8.5}{9.8}\selectfont\bfseries\color{Red}\MakeUppercase{4 / Restante}}\par
+    \vspace{0.025in}{\fontsize{9}{10.8}\selectfont Peso zero; com menos de dois elegíveis, caixa.}
+  \end{minipage}\par
+  \vspace{0.055in}
+  {\fontsize{8.6}{10.2}\selectfont\color{Muted}Pesos iguais em cada lado. Alvo: 100\% bruto e zero líquido em reais; não há neutralidade de beta ou setor.}%
+}}
+\endgroup
+
+\slidefooter{Rebalanceamento mensal / custos incidem sobre as ordens necessárias para chegar aos pesos alvo.}{2}
 \end{minipage}
 \clearpage
 

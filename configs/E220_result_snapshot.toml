@@ -1,0 +1,67 @@
+[result]
+id = "E220_leaf_ridge_confidence"
+market = "B3"
+status = "completed_exploratory"
+code_revision = "7bad63c65d16acadbdec8e4006ef8fb841f3a7bb"
+configuration_sha256 = "b0920005c0369e0b6b9b59ca7c1379ee69afcaaad17a053fea32d65b3ba8635f"
+panel_file_sha256 = "54150fa0a6c28a66b6605fb04ab9173ae06fed24ef25ddc2d3d6a4ffa0d91b55"
+test_months = 96
+first_test_decision = "2018-03-29"
+last_test_decision = "2026-02-27"
+folds = 8
+leaves = 4
+
+[strategy_global]
+mean_ic = 0.05759375646054011
+annualized_icir = 1.054457770736118
+annualized_return_10bps = 0.14274323799984004
+annualized_volatility_10bps = 0.12527145827564024
+sharpe_10bps = 1.1394713525706381
+maximum_drawdown_10bps = -0.17092381732916273
+mean_monthly_turnover = 0.6453656610819309
+
+[strategy_leaf_ridge]
+mean_ic = 0.03465946415614945
+annualized_icir = 0.7352584398323703
+annualized_return_10bps = 0.027265693070476563
+annualized_volatility_10bps = 0.11068639780184326
+sharpe_10bps = 0.24633282509824797
+maximum_drawdown_10bps = -0.2571265956823551
+mean_monthly_turnover = 0.9923743989534426
+annualized_return_delta_vs_global = -0.11547754492936348
+paired_hac_p_value = 0.00005820601207561084
+paired_holm_p_value = 0.00011641202415122168
+
+[strategy_leaf_ridge_confidence]
+mean_ic = 0.05601032387578489
+ic_months_with_at_least_20_assets = 81
+annualized_icir = 1.1070128691583132
+annualized_return_10bps = 0.1269542840478261
+annualized_volatility_10bps = 0.15567926757517483
+sharpe_10bps = 0.8154861339293111
+maximum_drawdown_10bps = -0.19141224410405366
+cumulative_return_10bps = 1.5036806443359163
+mean_monthly_turnover = 1.0166586714263792
+annualized_return_delta_vs_global = -0.015788953952013945
+paired_hac_p_value = 0.7502492730290997
+paired_holm_p_value = 0.7502492730290997
+zero_confidence_asset_rate = 0.332681312067409
+cash_months = 4
+names_per_side = [0, 7]
+maximum_target_name_weight = 0.50
+
+[leaf_evidence]
+low_liquidity_high_volatility_mean_ic = 0.08537905968730271
+low_liquidity_high_volatility_icir = 1.0563197790328223
+low_liquidity_high_volatility_holm_p_value = 0.014010032798032528
+other_leaves_positive_after_holm = 0
+
+[conclusion]
+decision = "retain_conditional_architecture_as_exploratory_but_not_superior_to_global_control"
+reason = "ICIR confidence recovers much of the loss caused by separate leaf models, but the full strategy does not beat the comparable global Ridge and increases turnover, volatility and concentration."
+
+[artifacts]
+scores_sha256 = "49a794b2615cd6c455217c0cdfd74ae26bbdf70cb0927a654f194e9ed68a91a6"
+portfolio_sha256 = "5483ab9f51fd530b2627ff1d9940ee59fe3935feaa9b341f6e65abe8dbe5e2b6"
+strategy_summary_sha256 = "a45ed65231dd3fd2eb765e4388204d75bc0ce624ff3b5c577d53e19475764f3b"
+leaf_summary_sha256 = "0d6bd8588604be24d3c045fb86755547a800330dfac82802c126ad467a3e90bc"

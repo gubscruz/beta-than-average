@@ -42,9 +42,9 @@ source = "PLAN.md"
 
 [[experiments]]
 id = "E220_leaf_ridge_confidence"
-status = "frozen"
-decision = "protocol_frozen_before_conditional_results"
-source = "configs/E220_leaf_ridge_confidence.toml"
+status = "completed"
+decision = "conditional_signal_exploratory_not_superior_to_global_control"
+source = "configs/E220_result_snapshot.toml"
 
 [[experiments]]
 id = "E410_risk_controlled_global"
@@ -60,9 +60,9 @@ source = "configs/E500_result_snapshot.toml"
 
 [[experiments]]
 id = "E520_conditional_validation"
-status = "frozen"
-decision = "protocol_frozen_before_conditional_robustness_results"
-source = "configs/E520_conditional_validation.toml"
+status = "completed"
+decision = "positive_diagnostics_with_material_limits"
+source = "configs/E520_result_snapshot.toml"
 
 [[experiments]]
 id = "E560_adversarial_review"

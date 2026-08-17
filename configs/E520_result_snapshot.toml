@@ -1,0 +1,58 @@
+[result]
+id = "E520_conditional_validation"
+market = "B3"
+status = "completed_exploratory"
+code_revision = "3beac5da50e2bf8452367420eb5bc8c98f57432b"
+configuration_sha256 = "4fc3e305c5d37b1bf5d4b568f583b8de81565a4256c7dbd9710c8063cb8841f9"
+scores_file_sha256 = "49a794b2615cd6c455217c0cdfd74ae26bbdf70cb0927a654f194e9ed68a91a6"
+portfolio_file_sha256 = "5483ab9f51fd530b2627ff1d9940ee59fe3935feaa9b341f6e65abe8dbe5e2b6"
+panel_file_sha256 = "54150fa0a6c28a66b6605fb04ab9173ae06fed24ef25ddc2d3d6a4ffa0d91b55"
+test_months = 96
+
+[inference]
+mean_ic = 0.05601032387578489
+ic_observations = 81
+ic_hac_p_value = 0.0004262245020862678
+ic_hac_95pct = [0.024852453409739492, 0.08716819434183029]
+net_mean_monthly_return_10bps = 0.010579523670652161
+net_return_hac_p_value = 0.01257750605634287
+net_return_hac_95pct = [0.0022704171443840276, 0.018888630196920296]
+cross_sectional_permutation_p_value = 0.0005998800239952009
+permutation_observations = 81
+temporal_placebo_status = "not_estimable"
+temporal_placebo_reason = "No three symbols remain present with positive confidence across every active month."
+
+[conditional_block_bootstrap]
+replications = 10000
+block_months = 6
+annualized_return_95pct = [0.02710308072486055, 0.2241637032325106]
+sharpe_95pct = [0.16486008040105554, 1.5561258583959137]
+maximum_drawdown_95pct = [-0.3920666832484757, -0.09604023345402879]
+interpretation = "Conditional on the observed 96-return path and selected model; training and selection are not repeated."
+
+[diagnostic_multiple_testing]
+assumed_trials = 11
+deflated_sharpe_probability = 0.781959701504535
+probability_with_50_assumed_trials = 0.5496297675559556
+interpretation = "Artificial sensitivity under assumed independent trial counts, not an objective probability of validity."
+
+[implementation]
+sharpe_5bps = 0.8533367194385413
+sharpe_10bps = 0.8154861339293106
+sharpe_25bps = 0.7009916960164444
+sharpe_with_500bps_annual_borrow_penalty = 0.6548995613599864
+sharpe_quarterly_rebalance = 0.44558189344032617
+monthly_expected_shortfall_5pct = -0.09125282890689265
+target_beta_exposure_range = [-0.6882821, 0.2944732]
+maximum_absolute_target_sector_exposure = 0.50
+maximum_target_name_weight = 0.50
+
+[conclusion]
+decision = "exploratory_conditional_signal_without_incremental_economic_superiority"
+reason = "Cross-sectional and return diagnostics are positive, but the temporal placebo is unavailable, the full strategy does not outperform the global control, and membership, concentration, factor attribution and capacity remain unresolved."
+
+[artifacts]
+summary_sha256 = "d5eecc4a2e0c4ccd67ae2ab2a527fb75420adf71d6aecab0921b784e2fbc7625"
+bootstrap_sha256 = "06fc28e1f35153ae4f3678786445fb7efdb1fabf8ee584d6025d6684f54ee1ad"
+sensitivity_sha256 = "35b371456c8b14aae06ced2ec232cd2552f29453feab6c933a71349f7356d7ec"
+exposures_sha256 = "41f788299a188ae44e6c9eed8d471c0a4974406f7aef94d9a35aea519c696b1a"

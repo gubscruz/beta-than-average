@@ -16,14 +16,15 @@
 \usepackage{enumitem}
 \usepackage{xcolor}
 \usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
 \usepackage{microtype}
 \usepackage[hidelinks]{hyperref}
 
 \renewcommand{\familydefault}{\sfdefault}
 \setlength{\parindent}{0pt}
 \setlength{\parskip}{0pt}
-\setlist[itemize]{leftmargin=1.15em,itemsep=0.25em,topsep=0.25em}
-\renewcommand{\arraystretch}{1.18}
+\setlist[itemize]{leftmargin=1.1em,itemsep=0.22em,topsep=0.18em}
+\renewcommand{\arraystretch}{1.16}
 
 \definecolor{Canvas}{HTML}{F5F7FA}
 \definecolor{Ink}{HTML}{16233F}
@@ -37,14 +38,15 @@
 \definecolor{SoftTeal}{HTML}{E8F5F3}
 \definecolor{SoftOrange}{HTML}{FFF1E4}
 \definecolor{SoftRed}{HTML}{FBECEF}
+\definecolor{SoftGray}{HTML}{EDF0F4}
 
 \pagecolor{Canvas}
 \color{Ink}
 \hypersetup{
-  pdftitle={Mosaico: um ranking simples para o Ibovespa},
+  pdftitle={Mosaico de Predizibilidade Condicional},
   pdfauthor={},
   pdfsubject={Relatório final anônimo},
-  pdfkeywords={Ibovespa, ranking, Ridge, momentum, backtest}
+  pdfkeywords={Ibovespa, Ridge, predizibilidade condicional, long-short}
 }
 
 \newcommand{\eyebrow}[1]{%
@@ -76,14 +78,14 @@
   \end{tikzpicture}%
 }
 
-\newcommand{\card}[3]{%
+\newcommand{\signalcard}[3]{%
   \begingroup
-  \setlength{\fboxsep}{0.14in}%
+  \setlength{\fboxsep}{0.11in}%
   \colorbox{#1}{%
-    \parbox[c][0.77in][c]{\dimexpr\linewidth-0.28in\relax}{%
-      {\fontsize{12}{14}\selectfont\bfseries #2}\par
-      \vspace{0.03in}
-      {\fontsize{10.5}{13}\selectfont\color{Muted}#3}%
+    \parbox[c][0.62in][c]{\dimexpr\linewidth-0.22in\relax}{%
+      {\fontsize{10.5}{12}\selectfont\bfseries #2}\par
+      \vspace{0.025in}
+      {\fontsize{9.3}{11}\selectfont\color{Muted}#3}%
     }%
   }%
   \endgroup
@@ -91,25 +93,12 @@
 
 \newcommand{\metric}[3]{%
   \begingroup
-  \setlength{\fboxsep}{0.09in}%
+  \setlength{\fboxsep}{0.085in}%
   \colorbox{#1}{%
-    \parbox[c][0.49in][c]{\dimexpr\linewidth-0.18in\relax}{%
+    \parbox[c][0.47in][c]{\dimexpr\linewidth-0.17in\relax}{%
       {\fontsize{8.8}{10}\selectfont\color{Muted}#2}\par
       \vspace{0.01in}
       {\fontsize{18}{20}\selectfont\bfseries\color{Ink}#3}%
-    }%
-  }%
-  \endgroup
-}
-
-\newcommand{\compactcard}[3]{%
-  \begingroup
-  \setlength{\fboxsep}{0.09in}%
-  \colorbox{#1}{%
-    \parbox[c][0.58in][c]{\dimexpr\linewidth-0.18in\relax}{%
-      {\fontsize{10.5}{12}\selectfont\bfseries #2}\par
-      \vspace{0.02in}
-      {\fontsize{9.5}{11.5}\selectfont\color{Muted}#3}%
     }%
   }%
   \endgroup
@@ -120,230 +109,288 @@
 \pagestyle{empty}
 
 % -----------------------------------------------------------------------------
-% Página 1 — identidade e ideia
+% Página 1 — tese e identidade
 % -----------------------------------------------------------------------------
 \noindent\begin{minipage}[t][\dimexpr\textheight-10pt\relax][t]{\linewidth}
-\eyebrow{Desafio Quant AI \sepmark relatório final}\par
-\vspace{0.16in}
-{\fontsize{31}{35}\selectfont\bfseries Um ranking simples para o Ibovespa}\par
-\vspace{0.08in}
-{\fontsize{16}{20}\selectfont\color{Muted}
-Quatro sinais de preço e volume formam uma única decisão mensal.}\par
+\eyebrow{Mosaico de Predizibilidade Condicional}\par
+\vspace{0.14in}
+{\fontsize{30}{34}\selectfont\bfseries Prever melhor começa por saber onde prever}\par
+\vspace{0.07in}
+{\fontsize{15.5}{19}\selectfont\color{Muted}
+O mercado não é igualmente previsível em todas as regiões.}\par
 
-\vspace{0.22in}
-\includegraphics[width=\linewidth]{assets/mosaico-identidade.png}
+\vspace{0.18in}
+\includegraphics[width=\linewidth,height=2.82in,keepaspectratio]{assets/mosaico-identidade.png}
 
-\vspace{0.24in}
-\begin{minipage}[t]{0.47\linewidth}
-  {\fontsize{10}{12}\selectfont\bfseries\color{Blue}\MakeUppercase{A pergunta}}\par
-  \vspace{0.07in}
-  {\fontsize{19}{23}\selectfont\bfseries
-  Esses sinais ajudam a ordenar o retorno do mês seguinte?}\par
+\vspace{0.18in}
+\begin{minipage}[t]{0.48\linewidth}
+  {\fontsize{10}{12}\selectfont\bfseries\color{Blue}\MakeUppercase{A hipótese}}\par
+  \vspace{0.06in}
+  Diferenças de liquidez, atenção e velocidade de incorporação da informação podem tornar alguns grupos de ações mais previsíveis que outros.
 \end{minipage}
 \hfill
-\begin{minipage}[t]{0.48\linewidth}
-  {\fontsize{10}{12}\selectfont\bfseries\color{Teal}\MakeUppercase{Por que ``Mosaico''?}}\par
-  \vspace{0.07in}
-  Liquidez, volatilidade, momentum e momentum residual são peças diferentes. O Ridge combina as quatro em um score, sem transformar simplicidade em fragilidade desnecessária.
+\begin{minipage}[t]{0.47\linewidth}
+  {\fontsize{10}{12}\selectfont\bfseries\color{Teal}\MakeUppercase{As duas perguntas}}\par
+  \vspace{0.06in}
+  \textbf{1. Onde vale a pena prever?}\par
+  \textbf{2. Nesses grupos, quais ações parecem melhores ou piores?}
 \end{minipage}
 
-\slidefooter{Ilustração conceitual \sepmark a identidade representa a montagem do ranking, não um resultado observado.}{1}
+\slidefooter{Ilustração conceitual \sepmark as peças representam regiões do mercado formando uma decisão.}{1}
 \end{minipage}
 \clearpage
 
 % -----------------------------------------------------------------------------
-% Página 2 — dados, sinais e decisão
+% Página 2 — arquitetura completa e escopo implementado
 % -----------------------------------------------------------------------------
 \noindent\begin{minipage}[t][\dimexpr\textheight-10pt\relax][t]{\linewidth}
-\slidetitle{Da informação à posição}{Como o Mosaico toma uma decisão}
+\slidetitle{Arquitetura da estratégia}{Quatro decisões, cada uma com uma função clara}
 
-\begin{minipage}[t]{0.52\linewidth}
-  {\fontsize{12}{14}\selectfont\bfseries\color{Ink}Quatro sinais observáveis}\par
-  \vspace{0.10in}
+\begin{tikzpicture}[
+  node distance=0.27in,
+  stage/.style={rounded corners=5pt,minimum height=1.42in,text width=2.52in,align=left,inner sep=0.14in},
+  arrow/.style={-{Latex[length=2.5mm]},line width=1.2pt,color=Muted}
+]
+  \node[stage,fill=SoftBlue] (regions) {
+    {\fontsize{9}{10}\selectfont\bfseries\color{Blue}1 \sepmark ONDE PREVER?}\par
+    \vspace{0.05in}{\fontsize{14}{16}\selectfont\bfseries Árvore rasa}\par
+    \vspace{0.04in}{\fontsize{10}{12}\selectfont\color{Muted}Separa regiões interpretáveis do mercado.}
+  };
+  \node[stage,fill=SoftTeal,right=of regions] (ranking) {
+    {\fontsize{9}{10}\selectfont\bfseries\color{Teal}2 \sepmark QUEM COMPRAR?}\par
+    \vspace{0.05in}{\fontsize{14}{16}\selectfont\bfseries Ridge}\par
+    \vspace{0.04in}{\fontsize{10}{12}\selectfont\color{Muted}Modelo linear regularizado que ordena ações.}
+  };
+  \node[stage,fill=SoftOrange,right=of ranking] (trust) {
+    {\fontsize{9}{10}\selectfont\bfseries\color{Orange}3 \sepmark QUANTO CONFIAR?}\par
+    \vspace{0.05in}{\fontsize{14}{16}\selectfont\bfseries IC e ICIR}\par
+    \vspace{0.04in}{\fontsize{10}{12}\selectfont\color{Muted}Mede acerto e estabilidade; reduz confiança excessiva.}
+  };
+  \node[stage,fill=SoftRed,right=of trust] (portfolio) {
+    {\fontsize{9}{10}\selectfont\bfseries\color{Red}4 \sepmark COMO ALOCAR?}\par
+    \vspace{0.05in}{\fontsize{14}{16}\selectfont\bfseries Risco e custos}\par
+    \vspace{0.04in}{\fontsize{10}{12}\selectfont\color{Muted}Transforma sinal e confiança em uma carteira long-short.}
+  };
+  \draw[arrow] (regions) -- (ranking);
+  \draw[arrow] (ranking) -- (trust);
+  \draw[arrow] (trust) -- (portfolio);
+\end{tikzpicture}
 
-  \begin{minipage}[t]{0.485\linewidth}
-    \card{SoftBlue}{Liquidez}{Quanto o papel negociou nas últimas 20 sessões.}
-    \vspace{0.10in}
-    \card{SoftOrange}{Momentum}{Retorno passado, ignorando o mês mais recente.}
-  \end{minipage}
-  \hfill
-  \begin{minipage}[t]{0.485\linewidth}
-    \card{SoftTeal}{Volatilidade}{Quanto o retorno oscilou nas últimas 63 sessões.}
-    \vspace{0.10in}
-    \card{SoftRed}{Momentum residual}{Movimento próprio, descontada a parcela ligada ao Ibovespa.}
-  \end{minipage}
-
-  \vspace{0.18in}
-  {\fontsize{11.5}{14}\selectfont
-  Um modelo Ridge combina os sinais e ordena os papéis. A carteira compra o decil com maior score e vende o menor, com pesos iguais em cada lado.}
+\vspace{0.25in}
+\begin{minipage}[t]{0.485\linewidth}
+  \begingroup
+  \setlength{\fboxsep}{0.16in}
+  \colorbox{SoftTeal}{\parbox[c][1.42in][c]{\dimexpr\linewidth-0.32in\relax}{%
+    {\fontsize{10}{12}\selectfont\bfseries\color{Teal}\MakeUppercase{Implementado na rodada B3}}\par
+    \vspace{0.07in}
+    {\fontsize{13}{16}\selectfont\bfseries Ridge global + pesos iguais}\par
+    \vspace{0.06in}
+    {\fontsize{10.5}{13}\selectfont Quatro sinais geram o ranking. A carteira compra o decil superior e vende o inferior.}%
+  }}
+  \endgroup
 \end{minipage}
 \hfill
-\begin{minipage}[t]{0.44\linewidth}
-  {\fontsize{12}{14}\selectfont\bfseries\color{Ink}Um teste que respeita o tempo}\par
-  \vspace{0.10in}
-
-  \begin{tabularx}{\linewidth}{@{}>{\bfseries\color{Blue}}p{0.92in}X@{}}
-    Observar & Fechamento do último pregão do mês. \\
-    \addlinespace[0.09in]
-    Treinar & 60 meses de treino e 24 de validação. \\
-    \addlinespace[0.09in]
-    Separar & Um mês de embargo antes do teste. \\
-    \addlinespace[0.09in]
-    Executar & Abertura do pregão seguinte. \\
-    \addlinespace[0.09in]
-    Avaliar & Oito janelas e 96 meses fora da amostra. \\
-  \end{tabularx}
-
-  \vspace{0.17in}
+\begin{minipage}[t]{0.485\linewidth}
   \begingroup
-  \setlength{\fboxsep}{0.15in}
-  \colorbox{SoftOrange}{\parbox{\dimexpr\linewidth-0.30in\relax}{%
-    {\fontsize{10}{12}\selectfont\bfseries Limite que muda a leitura}\par
-    \vspace{0.04in}
-    {\fontsize{10.5}{13}\selectfont A B3 forneceu os 78 constituintes atuais. Aplicá-los ao passado cria viés de sobrevivência: o teste não representa o Ibovespa histórico.}%
+  \setlength{\fboxsep}{0.16in}
+  \colorbox{SoftGray}{\parbox[c][1.42in][c]{\dimexpr\linewidth-0.32in\relax}{%
+    {\fontsize{10}{12}\selectfont\bfseries\color{Muted}\MakeUppercase{Próximas camadas}}\par
+    \vspace{0.07in}
+    {\fontsize{13}{16}\selectfont\bfseries Regiões + confiança + otimização}\par
+    \vspace{0.06in}
+    {\fontsize{10.5}{13}\selectfont Cada camada só permanece se melhorar a referência sob os mesmos custos.}%
   }}
   \endgroup
 \end{minipage}
 
-\slidefooter{Dados: B3 para universo e setores; yfinance para preços e volume; \texttt{\string^BVSP} para o calendário.}{2}
+\vspace{0.17in}
+{\fontsize{11.3}{14}\selectfont
+\textbf{Por que começar simples?} Um sinal condicional pode existir mesmo com agregado fraco. A referência global permite medir o ganho de cada camada; ela não valida a hipótese completa.}
+
+\slidefooter{Diagrama conceitual \sepmark proposta completa e fronteira do que já foi implementado.}{2}
 \end{minipage}
 \clearpage
 
 % -----------------------------------------------------------------------------
-% Página 3 — resultado principal
+% Página 3 — implementação e backtest
 % -----------------------------------------------------------------------------
 \noindent\begin{minipage}[t][\dimexpr\textheight-10pt\relax][t]{\linewidth}
-\slidetitle{Resultado fora da amostra}{O ranking foi positivo, inclusive após custos uniformes}
+\slidetitle{Primeira etapa experimental}{Existe um ranking global antes de procurar regiões?}
 
-\begin{minipage}[t]{0.68\linewidth}
-  \vspace{0pt}
-  \includegraphics[width=\linewidth,height=3.25in,keepaspectratio]{assets/b3-performance.png}
+\begin{minipage}[t]{0.235\linewidth}
+  \signalcard{SoftBlue}{Liquidez}{Mediana negociada em 20 sessões.}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.235\linewidth}
+  \signalcard{SoftTeal}{Volatilidade}{Dispersão dos retornos em 63 sessões.}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.235\linewidth}
+  \signalcard{SoftOrange}{Momentum}{Retorno entre 252 e 21 sessões atrás.}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.235\linewidth}
+  \signalcard{SoftRed}{Momentum residual}{Momentum descontado da parcela ligada ao Ibovespa.}
+\end{minipage}
+
+\vspace{0.22in}
+\begin{minipage}[t]{0.48\linewidth}
+  {\fontsize{11.5}{14}\selectfont\bfseries Dados e universo}\par
+  \vspace{0.07in}
+  \begin{tabularx}{\linewidth}{@{}>{\bfseries\color{Blue}}p{1.08in}X@{}}
+    Universo & 78 constituintes atuais do Ibovespa. \\
+    \addlinespace[0.07in]
+    Fontes & B3 para composição e setores; yfinance para preços e volume. \\
+    \addlinespace[0.07in]
+    Período & Janeiro de 2010 a julho de 2026. \\
+    \addlinespace[0.07in]
+    Filtros & 252 sessões, preço mínimo de R\$ 2 e R\$ 5 milhões negociados. \\
+  \end{tabularx}
 \end{minipage}
 \hfill
-\begin{minipage}[t]{0.285\linewidth}
-  \vspace{0pt}
-  \metric{SoftBlue}{IC médio de Spearman}{0,056}
+\begin{minipage}[t]{0.48\linewidth}
+  {\fontsize{11.5}{14}\selectfont\bfseries Decisão e execução}\par
   \vspace{0.07in}
-  \metric{SoftTeal}{Retorno médio anualizado}{13,6\%}
-  \vspace{0.07in}
-  \metric{SoftOrange}{Sharpe \sepmark taxa zero}{1,12}
-  \vspace{0.07in}
-  \metric{SoftRed}{Drawdown máximo}{\ensuremath{-}15,1\%}
-  \vspace{0.10in}
-  {\fontsize{9.8}{12}\selectfont\color{Muted}
-  Caso central: 10 bps unilaterais sobre o valor negociado. Turnover unilateral médio: 67,4\% ao mês.}
+  \begin{tabularx}{\linewidth}{@{}>{\bfseries\color{Teal}}p{1.08in}X@{}}
+    Observar & Último fechamento do mês. \\
+    \addlinespace[0.07in]
+    Treinar & Começa com 60 meses e expande a cada rodada. \\
+    \addlinespace[0.05in]
+    Validar & 24 meses; escolhe a penalização do Ridge. \\
+    \addlinespace[0.05in]
+    Separar & Um mês de embargo nas duas fronteiras. \\
+    \addlinespace[0.05in]
+    Testar & 12 meses; negociação na abertura seguinte. \\
+  \end{tabularx}
 \end{minipage}
 
-\vspace{0.11in}
+\vspace{0.20in}
 \begingroup
-\setlength{\fboxsep}{0.13in}
-\colorbox{SoftBlue}{\parbox{\dimexpr\linewidth-0.26in\relax}{%
-  {\fontsize{11.5}{14}\selectfont
-  \textbf{Como ler o IC:} ele mede, a cada mês, se ações com score maior tiveram retorno posterior maior. O intervalo de 95\%, ajustado para dependência temporal, foi de \textbf{0,027 a 0,084}.}%
+\setlength{\fboxsep}{0.16in}
+\colorbox{SoftBlue}{\parbox{\dimexpr\linewidth-0.32in\relax}{%
+  {\fontsize{10.8}{13.5}\selectfont\textbf{Alvo e walk-forward:} retorno do mês seguinte menos a média entre ações. Oito janelas geraram 96 meses fora da amostra; o teste mede desempenho e não escolhe sinais.}%
 }}
 \endgroup
 
-\slidefooter{Evidência empírica \sepmark 96 meses entre março de 2018 e fevereiro de 2026 \sepmark 55 a 77 papéis por mês.}{3}
+\vspace{0.12in}
+\begingroup
+\setlength{\fboxsep}{0.14in}
+\colorbox{SoftOrange}{\parbox{\dimexpr\linewidth-0.28in\relax}{%
+  {\fontsize{10.5}{13}\selectfont\textbf{Limite central:} aplicar constituintes e setores atuais ao passado cria viés de sobrevivência e de classificação. O caso central desconta 10 bps unilaterais sobre o valor negociado.}%
+}}
+\endgroup
+
+\slidefooter{Implementação observada \sepmark o calendário do Ibovespa alinha todas as séries antes das janelas móveis.}{3}
 \end{minipage}
 \clearpage
 
 % -----------------------------------------------------------------------------
-% Página 4 — falsificação, estabilidade e execução
+% Página 4 — resultados e alcance da evidência
 % -----------------------------------------------------------------------------
 \noindent\begin{minipage}[t][\dimexpr\textheight-10pt\relax][t]{\linewidth}
-\slidetitle{O que pode estar por trás do agregado}{Os testes apoiam o sinal, mas não encerram a dúvida}
+\slidetitle{Resultado do modelo de referência}{Promissor para ranking; insuficiente para validar regiões}
 
-\begin{minipage}[t]{0.60\linewidth}
+\begin{minipage}[t]{0.67\linewidth}
   \vspace{0pt}
-  \includegraphics[width=\linewidth,height=2.75in,keepaspectratio]{assets/b3-inference.png}
-
-  \vspace{0.08in}
-  {\fontsize{9.8}{12}\selectfont\color{Muted}
-  A linha tracejada é uma referência descritiva de 5\%. Os diagnósticos usam a mesma amostra e não garantem desempenho futuro.}
+  \includegraphics[width=\linewidth,height=3.35in,keepaspectratio]{assets/b3-performance.png}
 \end{minipage}
 \hfill
-\begin{minipage}[t]{0.365\linewidth}
+\begin{minipage}[t]{0.295\linewidth}
   \vspace{0pt}
-  \compactcard{SoftTeal}{Apoio transversal}{O IC permaneceu positivo com erro-padrão temporal e superou rankings embaralhados dentro de cada mês.}
-  \vspace{0.08in}
-  \compactcard{SoftOrange}{Dúvida temporal}{O placebo que desloca 53 séries completas no tempo produziu p=0,135. É um diagnóstico descritivo, não confirmação.}
-  \vspace{0.08in}
-  \compactcard{SoftRed}{Estabilidade desigual}{O Sharpe foi 0,36 em 2022--2023 e 2,05 em 2024--2025. O bootstrap estimou intervalo de 0,42 a 1,87.}
+  \metric{SoftBlue}{IC médio de Spearman}{0,056}
+  \vspace{0.065in}
+  \metric{SoftTeal}{Retorno médio anualizado}{13,6\%}
+  \vspace{0.065in}
+  \metric{SoftOrange}{Sharpe \sepmark taxa zero}{1,12}
+  \vspace{0.065in}
+  \metric{SoftRed}{Drawdown máximo}{\ensuremath{-}15,1\%}
+  \vspace{0.085in}
+  {\fontsize{9.6}{11.5}\selectfont\color{Muted}
+  IC 95\%: 0,027 a 0,084. Volatilidade: 12,2\%. Turnover unilateral: 67,4\% ao mês.}
+\end{minipage}
+
+\vspace{0.16in}
+\begin{minipage}[t]{0.315\linewidth}
+  {\fontsize{9.5}{11}\selectfont\bfseries\color{Teal}\MakeUppercase{Evidência a favor}}\par
+  \vspace{0.04in}
+  {\fontsize{10.2}{12.5}\selectfont IC positivo com erro-padrão temporal ($p<0{,}001$) e após embaralhar nomes ($p=0{,}0002$).}
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.315\linewidth}
+  {\fontsize{9.5}{11}\selectfont\bfseries\color{Orange}\MakeUppercase{Dúvida temporal}}\par
+  \vspace{0.04in}
+  {\fontsize{10.2}{12.5}\selectfont Placebo temporal descritivo, não formal: $p=0{,}135$. Sharpe de 0,36 em 2022--2023 e 2,05 em 2024--2025.}
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.315\linewidth}
+  {\fontsize{9.5}{11}\selectfont\bfseries\color{Red}\MakeUppercase{Implementação}}\par
+  \vspace{0.04in}
+  {\fontsize{9.7}{11.8}\selectfont Cinco a sete nomes por lado; beta-alvo de $-0{,}76$ a 0,48; setor líquido até 50\%. Sharpe: 1,02 a 25 bps e 0,91 com aluguel de 500 bps/ano. Capacidade não medida.}
 \end{minipage}
 
 \vspace{0.14in}
-\begin{minipage}[t]{0.32\linewidth}
-  {\fontsize{10}{12}\selectfont\bfseries\color{Blue}CUSTO E ALUGUEL}\par
-  {\fontsize{10.5}{13}\selectfont Sharpe de 1,02 com 25 bps e 0,91 com penalidade anual de aluguel de 500 bps.}
-\end{minipage}
-\hfill
-\begin{minipage}[t]{0.32\linewidth}
-  {\fontsize{10}{12}\selectfont\bfseries\color{Teal}CONCENTRAÇÃO}\par
-  {\fontsize{10.5}{13}\selectfont Cinco a sete nomes por lado, com peso-alvo máximo de 10\%.}
-\end{minipage}
-\hfill
-\begin{minipage}[t]{0.32\linewidth}
-  {\fontsize{10}{12}\selectfont\bfseries\color{Red}EXPOSIÇÕES}\par
-  {\fontsize{10.5}{13}\selectfont Beta-alvo entre \ensuremath{-}0,76 e 0,48; exposição setorial líquida de até 50\%.}
-\end{minipage}
+\begingroup
+\setlength{\fboxsep}{0.13in}
+\colorbox{SoftGray}{\parbox{\dimexpr\linewidth-0.26in\relax}{%
+  {\fontsize{10.5}{13}\selectfont\textbf{Leitura correta:} os quatro sinais sustentam o próximo experimento. Ainda não sabemos se árvore, ICIR ou otimização melhoram essa referência.}%
+}}
+\endgroup
 
-\slidefooter{A inferência é condicional ao universo atual, ao período observado e ao protocolo escolhido.}{4}
+\slidefooter{Evidência empírica \sepmark 96 meses e 55 a 77 papéis por mês \sepmark custos uniformes.}{4}
 \end{minipage}
 \clearpage
 
 % -----------------------------------------------------------------------------
-% Página 5 — conclusão, próximos passos e IA
+% Página 5 — decisão, próximos passos e IA
 % -----------------------------------------------------------------------------
 \noindent\begin{minipage}[t][\dimexpr\textheight-10pt\relax][t]{\linewidth}
-\slidetitle{Conclusão e próximos passos}{Um resultado promissor ainda não é uma estratégia pronta}
+\slidetitle{Decisão de pesquisa}{Avançar por etapas, sem confundir promessa com evidência}
 
 \begingroup
-\setlength{\fboxsep}{0.18in}
-\colorbox{SoftTeal}{\parbox{\dimexpr\linewidth-0.36in\relax}{%
-  {\fontsize{18}{22}\selectfont\bfseries Encontramos uma associação transversal exploratória.}\par
-  \vspace{0.05in}
-  {\fontsize{12}{15}\selectfont O ranking justifica continuar a pesquisa, mas não justifica alocar capital real neste estágio.}%
+\setlength{\fboxsep}{0.17in}
+\colorbox{SoftTeal}{\parbox{\dimexpr\linewidth-0.34in\relax}{%
+  {\fontsize{17}{20}\selectfont\bfseries Associação transversal exploratória encontrada.}\par
+  \vspace{0.04in}
+  {\fontsize{11.5}{14}\selectfont O resultado justifica desenvolver a camada condicional; ainda não justifica usar capital real.}%
 }}
 \endgroup
 
-\vspace{0.20in}
-\begin{minipage}[t]{0.48\linewidth}
-  {\fontsize{12}{14}\selectfont\bfseries O que falta antes de investir}\par
-  \vspace{0.09in}
-  \begin{itemize}
-    \item reconstruir composição, setores e deslistagens de forma histórica;
-    \item medir spread, aluguel, impacto e capacidade por ativo;
-    \item controlar exposições a mercado, setor e fatores conhecidos;
-    \item registrar uma janela futura, antes de observar seus resultados.
-  \end{itemize}
+\vspace{0.18in}
+\begin{minipage}[t]{0.47\linewidth}
+  {\fontsize{12}{14}\selectfont\bfseries Próximo ciclo do Mosaico}\par
+  \vspace{0.08in}
+  \begin{tabularx}{\linewidth}{@{}>{\bfseries\color{Blue}}p{0.30in}X@{}}
+    1 & Reconstruir universo, setores e deslistagens por data. \\
+    \addlinespace[0.08in]
+    2 & Testar regiões fixas e depois uma árvore rasa. \\
+    \addlinespace[0.08in]
+    3 & Estimar ICIR com ajuste conservador e apenas dados passados. \\
+    \addlinespace[0.08in]
+    4 & Comparar pesos iguais com risco, custos e capacidade controlados. \\
+    \addlinespace[0.08in]
+    5 & Registrar uma janela futura antes de observar seus resultados. \\
+  \end{tabularx}
 
   \vspace{0.13in}
+  {\fontsize{10.5}{13}\selectfont\color{Muted}
+  Cada camada precisa demonstrar contribuição incremental. Complexidade sem ganho permanece fora da estratégia.}
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.48\linewidth}
+  {\fontsize{12}{14}\selectfont\bfseries Como a IA agregou valor}\par
+  \vspace{0.08in}
+  A IA transformou a tese em protocolo, pipeline, testes e comunicação. Três subagentes com contexto limpo fizeram uma revisão adversarial independente da narrativa de desenvolvimento.
+
+  \vspace{0.10in}
+  Eles encontraram datas de ações fora do calendário do benchmark e um filtro ligado à disponibilidade do retorno futuro. As correções reconstruíram o painel e reduziram o IC de 0,068 para 0,056.
+
+  \vspace{0.11in}
   \begingroup
-  \setlength{\fboxsep}{0.14in}
-  \colorbox{SoftOrange}{\parbox{\dimexpr\linewidth-0.28in\relax}{%
-    {\fontsize{11}{14}\selectfont\bfseries Próxima decisão}\par
-    \vspace{0.03in}
-    {\fontsize{10.8}{13}\selectfont Melhorar os dados e preservar uma amostra futura. Um modelo mais complexo não corrige as lacunas atuais.}%
+  \setlength{\fboxsep}{0.13in}
+  \colorbox{SoftRed}{\parbox{\dimexpr\linewidth-0.26in\relax}{%
+    {\fontsize{10.5}{13}\selectfont\textbf{Limite da IA:} ela acelera implementação e crítica, mas não substitui dados adequados, testes reproduzíveis ou revisão humana.}%
   }}
   \endgroup
 \end{minipage}
-\hfill
-\begin{minipage}[t]{0.47\linewidth}
-  {\fontsize{12}{14}\selectfont\bfseries Como a IA agregou valor}\par
-  \vspace{0.09in}
-  A IA ajudou a estruturar o protocolo, implementar o pipeline, criar testes e revisar a comunicação. Três subagentes com contexto limpo tentaram refutar o resultado por ângulos diferentes.
 
-  \vspace{0.11in}
-  Um revisor encontrou datas de ações que não pertenciam ao calendário do benchmark. A correção alinhou todas as séries antes das janelas móveis, criou 185 meses consecutivos e reduziu o IC de 0,068 para 0,056.
-
-  \vspace{0.11in}
-  {\fontsize{11}{14}\selectfont\bfseries\color{Red}
-  A IA acelerou a crítica; não substituiu validação.}\par
-  \vspace{0.04in}
-  Testes, hashes, revisão humana e limites explícitos continuam necessários.
-\end{minipage}
-
-\slidefooter{Decisão final \sepmark manter o Mosaico como hipótese promissora e ampliar a qualidade da evidência.}{5}
+\slidefooter{Conclusão \sepmark o modelo de referência abre a próxima pergunta; não antecipa sua resposta.}{5}
 \end{minipage}
 
 \end{document}

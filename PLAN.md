@@ -60,11 +60,11 @@ O roteiro vive em `docs/Relatório Final.md`, e a versão diagramada em `docs/la
 
 | Página | Mensagem principal |
 |---|---|
-| 1 | O que o Mosaico tenta prever e por quê |
-| 2 | Como dados, sinais e walk-forward evitam vazamento |
-| 3 | O que o backtest encontrou |
-| 4 | Por que o resultado ainda não é confirmação |
-| 5 | Conclusão, próximos passos e uso de IA |
+| 1 | Tese de predizibilidade condicional e identidade do Mosaico |
+| 2 | Arquitetura completa e fronteira do que foi implementado |
+| 3 | Dados, sinais, carteira e desenho do backtest |
+| 4 | Resultados, robustez e alcance da evidência |
+| 5 | Decisão, próximas camadas e uso de IA |
 
 Regras de escrita:
 

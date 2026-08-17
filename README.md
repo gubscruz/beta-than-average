@@ -52,6 +52,7 @@ As oito ablações servem apenas para explicar o modelo fixo. Nenhuma melhorou o
 | Arquivo | Conteúdo |
 |---|---|
 | [`PLAN.md`](PLAN.md) | Plano de pesquisa, implementação, relatório e revisão |
+| [`docs/mosaico_predizibilidade_condicional.md`](docs/mosaico_predizibilidade_condicional.md) | Arquitetura conceitual completa do Mosaico |
 | [`docs/Estudo.md`](docs/Estudo.md) | Hipótese e desenho metodológico |
 | [`docs/Relatório Final.md`](docs/Relatório%20Final.md) | Roteiro textual sincronizado com a versão diagramada |
 | [`docs/latex/main.tex`](docs/latex/main.tex) | Versão diagramada em cinco páginas, pronta para gerar o PDF |

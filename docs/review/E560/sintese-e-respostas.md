@@ -17,3 +17,5 @@ Três subagentes somente leitura receberam o mesmo pacote de contexto limpo. Ele
 ## Decisão
 
 Não restam bloqueadores da revisão E560. A rodada sustenta uma associação transversal promissora entre os sinais e o retorno seguinte, mas não confirma uma estratégia investível. A confirmação exige universo histórico sem viés de sobrevivência, dados de execução e aluguel mais realistas, controles fatoriais e uma janela independente.
+
+O relatório redesenhado também passou por uma revisão somente leitura com contexto limpo. Os achados e as correções estão em `parecer-relatorio-v2.md`; o segundo passe foi aprovado sem bloqueadores ou achados maiores.

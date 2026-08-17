@@ -119,7 +119,7 @@ def _identity_figure(path: Path) -> None:
     axis.text(
         4.02,
         1.45,
-        "Ordenar com sinais simples — e reconhecer os limites.",
+        "Encontrar onde prever — e quanto confiar.",
         color=GRAY,
         fontsize=11,
     )
@@ -134,18 +134,23 @@ def _performance_figure(portfolio: pd.DataFrame, path: Path) -> None:
     running_peak = wealth.cummax()
     drawdown = wealth / running_peak - 1.0
     figure, (top, bottom) = plt.subplots(
-        2, 1, figsize=(8, 4.5), sharex=True, gridspec_kw={"height_ratios": [3, 1]}
+        2, 1, figsize=(9, 4), sharex=True, gridspec_kw={"height_ratios": [3, 1]}
     )
     top.plot(data["decision_date"], wealth, color=NAVY, lw=2.2)
     top.axhline(1.0, color=GRAY, lw=0.8, alpha=0.5)
-    top.set_ylabel("Crescimento de 1 unidade")
-    top.set_title("Carteira long-short líquida de 10 bps por ordem")
+    top.set_ylabel("Crescimento de 1 unidade", fontsize=10.5)
+    top.set_title(
+        "Carteira long-short líquida de 10 bps unilaterais sobre o valor negociado",
+        fontsize=13,
+    )
+    top.tick_params(axis="both", labelsize=10)
     top.grid(axis="y", alpha=0.18)
     bottom.fill_between(data["decision_date"], drawdown, 0, color=RED, alpha=0.75)
-    bottom.set_ylabel("Drawdown")
+    bottom.set_ylabel("Drawdown", fontsize=10.5)
+    bottom.tick_params(axis="both", labelsize=10)
     bottom.yaxis.set_major_formatter(mpl.ticker.PercentFormatter(1.0))
     bottom.grid(axis="y", alpha=0.18)
-    _empirical_footer(bottom, "E100 • 60 meses • configs/E100_result_snapshot.toml", y=-0.45)
+    _empirical_footer(bottom, "E100 • 96 meses • configs/E100_result_snapshot.toml", y=-0.45)
     _save_svg(figure, path)
 
 
@@ -208,7 +213,7 @@ def _empirical_footer(axis: plt.Axes, text: str, *, y: float = -0.23) -> None:
         transform=axis.transAxes,
         ha="right",
         color=GRAY,
-        fontsize=7,
+        fontsize=8.5,
         weight="bold",
     )
 

@@ -9,19 +9,19 @@
   "outputs": {
     "identity": {
       "path": "docs/assets/mosaico-identidade.svg",
-      "sha256": "9d4a1c5393b8862eeca4dada1213e302ad60df0944960e4efd2187f4fe6bb0ab"
+      "sha256": "f3b04f4bf79e84bdb973924315e1080d488123b81e040aa68fe9e8d60030e7b5"
     },
     "inference": {
       "path": "docs/assets/b3-inference.svg",
-      "sha256": "b72e0836e38bc6b2ee4b93f059b26034b9aa6744b739a3b781caba16fa93a1d3"
+      "sha256": "c2a4985e44ddb36603a59c718499b0a2c97905b6a344c5a06f7d20b9e81e8667"
     },
     "performance": {
       "path": "docs/assets/b3-performance.svg",
-      "sha256": "146cf505ac7c5f7b43e1472155811d067fa0e4e0bb0594310745c4aef9e30c60"
+      "sha256": "81328be97ff51fdb92f7f47a4e7205d13e8413703d554f170232bf09b6934b02"
     },
     "robustness": {
       "path": "docs/assets/b3-robustness.svg",
-      "sha256": "c54be9139e94bc64b0d3b33711d6f59d1e77a24faaaca032c1cd8521ebc41e25"
+      "sha256": "9e85bff30cb7f89203081136275d1bda277349c1802275a3bf2c15eca5f69d93"
     }
   },
   "sources": {

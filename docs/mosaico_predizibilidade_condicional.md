@@ -101,6 +101,6 @@ O treino é expansivo e o processo avança 12 meses por fold. O teste não escol
 
 ## Resultado resumido
 
-O Ridge por folha, isoladamente, foi materialmente inferior ao Ridge global. A confiança recuperou boa parte da perda, mas a estratégia completa não superou o controle global pareado. A única folha com IC positivo após Holm foi baixa liquidez e alta volatilidade.
+Nas quatro regiões testadas de liquidez e volatilidade, o Ridge por folha, isoladamente, foi materialmente inferior ao Ridge global. A confiança recuperou boa parte da perda, mas a estratégia completa não superou o controle global pareado. A única folha com IC positivo após Holm foi baixa liquidez e alta volatilidade.
 
-Esse resultado sustenta heterogeneidade exploratória, não valor incremental comprovado. O universo retrospectivo, a concentração, a ausência de placebo temporal estimável e a falta de dados de capacidade limitam qualquer uso prático.
+Esse resultado sustenta heterogeneidade exploratória, não valor incremental comprovado. Ele não permite concluir que toda definição possível de região teria o mesmo resultado. Outras partições podem se comportar de forma diferente, mas não foram testadas. O universo retrospectivo, a concentração, a ausência de placebo temporal estimável e a falta de dados de capacidade limitam qualquer uso prático.

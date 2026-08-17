@@ -39,7 +39,9 @@ Newey-West estima médias mensais com dependência serial aproximada. A permuta�
 
 O placebo circular não foi estimável para o modelo condicional: a elegibilidade variável não deixou três símbolos presentes em todos os meses ativos.
 
-O Ridge por folha foi inferior ao controle global. A confiança recuperou parte dessa perda, mas não produziu retorno incremental detectável. Somente a folha de baixa liquidez e alta volatilidade apresentou IC positivo após Holm; isso não demonstra diferença formal contra as demais folhas.
+Nas quatro regiões testadas de liquidez e volatilidade, o Ridge por folha foi inferior ao controle global. A confiança recuperou parte dessa perda, mas não produziu retorno incremental detectável. Somente a folha de baixa liquidez e alta volatilidade apresentou IC positivo após Holm; isso não demonstra diferença formal contra as demais folhas.
+
+O veredito é específico para essa partição. Outras definições de região podem produzir resultados diferentes, mas não foram avaliadas e não fazem parte da evidência do estudo.
 
 ## Limites da evidência
 

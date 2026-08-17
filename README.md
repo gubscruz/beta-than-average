@@ -14,7 +14,7 @@ A rodada da B3 usa 78 constituintes atuais do Ibovespa e 96 meses de teste, entr
 | Ridge por folha | 2,7% | 0,25 | −25,7% |
 | Ridge por folha × confiança | 12,7% | 0,82 | −19,1% |
 
-O Ridge por folha foi inferior ao controle. A confiança recuperou boa parte da perda, mas não superou o global: diferença de −1,6 ponto percentual ao ano, `p=0,750`. O IC condicional foi 0,056 em 81 meses estimáveis. O placebo temporal não pôde ser calculado, e o universo atual cria viés de sobrevivência.
+Nas quatro regiões testadas de liquidez e volatilidade, o Ridge por folha foi inferior ao controle. A confiança recuperou boa parte da perda, mas não superou o global: diferença de −1,6 ponto percentual ao ano, `p=0,750`. O IC condicional foi 0,056 em 81 meses estimáveis. Outras definições de região podem produzir resultados diferentes, mas não foram avaliadas. O placebo temporal não pôde ser calculado, e o universo atual cria viés de sobrevivência.
 
 O resultado tem status **exploratório** e não sustenta uso de capital real.
 

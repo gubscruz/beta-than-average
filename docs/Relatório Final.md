@@ -10,7 +10,7 @@ Nesta execução, as fontes disponíveis permitiram formar regiões reproduzíve
 
 A estratégia transforma essa tese em três decisões: uma árvore separa as ações em quatro regiões; cada região ajusta sua própria regressão Ridge; e o histórico do ranking determina quanto confiar em cada região.
 
-O teste encontrou diferenças de previsibilidade entre regiões, mas a estratégia completa não superou um Ridge global. Esse resultado misto é a conclusão final do estudo.
+O teste encontrou diferenças de previsibilidade entre as quatro regiões criadas com liquidez e volatilidade, mas a estratégia completa não superou um Ridge global. Esse resultado vale para a árvore testada.
 
 ![Identidade conceitual do robô Mosaico](latex/assets/mosaico-robo-quant.png)
 
@@ -58,7 +58,7 @@ Existe sinal condicional exploratório: o IC foi 0,056 em 81 meses estimáveis, 
 
 A segmentação não melhorou o resultado. A confiança ajudou, porém não levou a estratégia a superar o Ridge global. O universo retrospectivo, o placebo temporal não estimável, a concentração e a ausência de medidas de capacidade, impacto, aluguel individual e neutralidade fatorial impedem uma interpretação para capital real.
 
-**Conclusão:** o Mosaico identificou onde o ranking parece mais estável, mas não demonstrou retorno incremental suficiente frente ao controle global.
+**Conclusão:** nas quatro regiões testadas de liquidez e volatilidade, o Mosaico não demonstrou retorno incremental suficiente frente ao controle global. Outras definições de região podem produzir resultados diferentes, mas não foram avaliadas e não são sustentadas por esta evidência.
 
 A IA foi usada em três frentes. Na pesquisa, ajudou a ler papers e documentação, organizar fontes e gerar hipóteses, testes e ideias para a estratégia. Na implementação, criou o framework inicial, configurou o repositório com `uv` e dependências e apoiou arquitetura, design, código, testes e visuais. Na revisão, subagentes com contexto limpo revisaram todo o material e detectaram erros, inconsistências e melhorias.
 

@@ -3,6 +3,7 @@ from pathlib import Path
 import pandas as pd
 
 from beta_than_average.experiments.e500 import (
+    _borrow_adjusted_return,
     _descriptive_circular_shift,
     _eligible_scores,
     _expand_target_weights,
@@ -66,3 +67,16 @@ def test_zero_confidence_month_is_preserved_as_cash() -> None:
 
     assert expanded["weight"].tolist() == [0.0, 0.5]
     assert expanded["side"].tolist() == ["not_selected", "long"]
+
+
+def test_borrow_cost_is_zero_when_the_strategy_is_in_cash() -> None:
+    primary = pd.DataFrame(
+        {"net_return": [0.01, 0.01], "gross_exposure": [0.0, 1.0]}
+    )
+
+    adjusted = _borrow_adjusted_return(
+        primary, return_column="net_return", annual_borrow_bps=120.0
+    )
+
+    assert adjusted.iloc[0] == 0.01
+    assert adjusted.iloc[1] == 0.0095

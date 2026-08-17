@@ -392,14 +392,20 @@ def _strategy_summary(
         )
         ic = strategy_ic.loc[strategy_ic["strategy"].eq(strategy), "ic"].dropna()
         ic_inference = newey_west_mean_test(ic, lags=config.hac_lags, alpha=config.alpha)
+        ic_statistics = ic_summary(ic)
+        return_statistics = performance_summary(
+            monthly[central_return], monthly["turnover"]
+        )
         rows.append(
             {
                 "strategy": strategy,
-                **ic_summary(ic),
+                "ic_months": ic_statistics.pop("months"),
+                **ic_statistics,
                 "ic_hac_p_value": ic_inference["two_sided_p_value"],
                 "ic_ci_low": ic_inference["confidence_interval_low"],
                 "ic_ci_high": ic_inference["confidence_interval_high"],
-                **performance_summary(monthly[central_return], monthly["turnover"]),
+                "return_months": return_statistics.pop("months"),
+                **return_statistics,
                 "net_hac_p_value": inference["two_sided_p_value"],
                 "net_return_ci_low": inference["confidence_interval_low"],
                 "net_return_ci_high": inference["confidence_interval_high"],

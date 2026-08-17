@@ -486,7 +486,11 @@ def _implementation_sensitivity(
             }
         )
     for borrow in config.annual_borrow_bps:
-        borrow_return = primary[config.central_return] - 0.5 * borrow / 10_000.0 / 12.0
+        borrow_return = _borrow_adjusted_return(
+            primary,
+            return_column=config.central_return,
+            annual_borrow_bps=borrow,
+        )
         rows.append(
             {
                 "sensitivity": "annual_short_borrow_bps",
@@ -516,6 +520,13 @@ def _implementation_sensitivity(
             }
         )
     return pd.DataFrame(rows), target_weights
+
+
+def _borrow_adjusted_return(
+    primary: pd.DataFrame, *, return_column: str, annual_borrow_bps: float
+) -> pd.Series:
+    short_notional = primary["gross_exposure"] / 2.0
+    return primary[return_column] - short_notional * annual_borrow_bps / 10_000.0 / 12.0
 
 
 def _expand_target_weights(

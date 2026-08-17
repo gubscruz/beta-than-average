@@ -2,6 +2,12 @@
 
 Este registro descreve como a IA ajudou no projeto e como suas saídas foram verificadas. Ele não contém nomes ou dados de identificação.
 
+## Pesquisa
+
+A IA organizou as diretrizes do desafio, investigou fontes de dados e documentação técnica e comparou alternativas de validação estatística. As decisões que afetavam o teste foram transformadas em configurações versionadas antes da observação dos resultados.
+
+As fontes e os métodos propostos foram conferidos contra documentação primária, artefatos locais e revisão humana. Pesquisa assistida por IA acelerou a busca; não transformou uma fonte secundária ou uma resposta do modelo em evidência empírica.
+
 ## Planejamento e protocolo
 
 A IA transformou a ideia inicial em hipóteses testáveis, contratos versionados e uma sequência de experimentos. A orientação humana exigiu desenvolvimento guiado pelo relatório, rigor estatístico e revisão adversarial.
@@ -40,6 +46,8 @@ A IA reescreveu o relatório após crítica humana sobre complexidade e falta de
 
 A skill orientou a forma, não o conteúdo estatístico. Todos os números vieram dos artefatos versionados da rodada B3.
 
+A identidade visual do Mosaico também foi gerada por IA. O ativo final usa fundo realmente transparente, quatro módulos coloridos e linguagem visual mais institucional; não contém texto nem dados empíricos.
+
 ## Revisão adversarial E560
 
 Três revisores de contexto limpo avaliaram metodologia, estatística e portfólio/narrativa em modo somente leitura. A revisão encontrou datas de ações fora do calendário do benchmark e uso da disponibilidade futura do label no universo de previsão.
@@ -55,3 +63,7 @@ Contexto limpo reduz ancoragem na narrativa de desenvolvimento. Ele não cria in
 Três novos revisores receberam apenas configurações, código, artefatos e afirmações candidatas de E220/E520. Eles confirmaram a separação temporal e reproduziram os hashes. Também rejeitaram qualquer narrativa de ganho incremental.
 
 A revisão encontrou uma contagem de IC sobrescrita pela contagem de retornos e aluguel cobrado nos meses em caixa. O código foi corrigido, a suíte passou com 69 testes e os experimentos foram regenerados. O relatório passou a separar 81 meses estimáveis de IC de 96 retornos, mostrar concentração e declarar que o modelo condicional não superou o global.
+
+## Revisão de clareza E580
+
+Dois subagentes de contexto limpo avaliaram a versão reestruturada para um leitor que nunca viu a estratégia. O primeiro encontrou uma tese ambígua, falta de explicação do nome, excesso de densidade e uma sobreposição no slide 4. Após as correções, o segundo aprovou as cinco páginas sem bloqueantes ou observações materiais.

@@ -1,7 +1,6 @@
 {
   "classification": {
     "comparison": "empirical evidence",
-    "identity": "conceptual illustration",
     "leaves": "empirical evidence",
     "robustness": "empirical evidence"
   },
@@ -9,11 +8,7 @@
   "outputs": {
     "comparison": {
       "path": "docs/assets/b3-conditional-comparison.svg",
-      "sha256": "bfdc2afceda2fa060ecda5bb9a8bbb0e2412382bc27c5a0ed0350b1c86054651"
-    },
-    "identity": {
-      "path": "docs/assets/mosaico-identidade.svg",
-      "sha256": "305889a6f3a634dc93790bc7a06b270fda04f61c70de7cb58353f9b90894769d"
+      "sha256": "da4c217effbc350de45b5eaee563c67e5815c85afd52ddb382deae6a086b0f38"
     },
     "leaves": {
       "path": "docs/assets/b3-leaf-ic.svg",

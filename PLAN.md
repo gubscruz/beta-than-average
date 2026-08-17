@@ -84,7 +84,7 @@ Regras de escrita:
 - explicar termos técnicos na primeira ocorrência;
 - manter no corpo apenas números que mudam a decisão;
 - distinguir evidência, hipótese e limitação, sem apresentar trabalho pendente como parte da estratégia;
-- ficar próximo de 750 palavras;
+- usar 750 palavras como referência de concisão, sem sacrificar definições necessárias ao leitor novo;
 - manter anonimato e reservar espaço para a identidade do robô.
 
 ## Critério de conclusão
@@ -95,4 +95,4 @@ O relatório apresentará o resultado observado, inclusive se a camada condicion
 
 O Ridge por folha teve Sharpe líquido de 0,25, contra 1,14 no Ridge global comparável. O ICIR elevou o Sharpe condicional para 0,82, mas a diferença de retorno contra o global foi −1,6 ponto percentual ao ano (`p=0,750`). O IC condicional foi 0,056 em 81 meses estimáveis. O resultado permanece exploratório.
 
-A versão diagramada foi aprovada em revisão adversarial final com contexto limpo, sem bloqueantes de conteúdo, método, anonimato, paginação ou layout.
+A versão diagramada foi aprovada em revisão adversarial final com contexto limpo, sem bloqueantes de conteúdo, método, anonimato, paginação ou layout. Uma segunda rodada E580, dedicada à clareza para leitores novos, também foi aprovada após correções.

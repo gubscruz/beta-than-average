@@ -103,59 +103,60 @@
 \pagestyle{empty}
 
 % -----------------------------------------------------------------------------
-% Página 1 — identidade, tese e veredito
+% Página 1 — tese e identidade
 % -----------------------------------------------------------------------------
 \noindent\begin{minipage}[t][\dimexpr\textheight-8pt\relax][t]{\linewidth}
 \eyebrow{Mosaico de Predizibilidade Condicional}\par
 \vspace{0.12in}
 
-\begin{minipage}[t]{0.61\linewidth}
+\begin{minipage}[t]{0.64\linewidth}
   \vspace{0pt}
-  {\fontsize{30}{33}\selectfont\bfseries Prever melhor começa por saber onde confiar}\par
+  {\fontsize{28}{31}\selectfont\bfseries Uma mesma regra pode não funcionar igual em todas as ações}\par
   \vspace{0.11in}
-  {\fontsize{14}{17}\selectfont\color{Muted}
-  O mercado não é igualmente previsível em todas as regiões. O Mosaico mede o ranking dentro de cada uma e reduz a exposição às previsões instáveis.}\par
+  {\fontsize{13.2}{16.2}\selectfont\color{Muted}
+  Um Ridge combina quatro sinais para ordenar ações. A tese é que a relação entre esses sinais e o retorno futuro \textbf{muda com a liquidez e a volatilidade}.}\par
 
-  \vspace{0.24in}
+  \vspace{0.18in}
   \begingroup
-  \setlength{\fboxsep}{0.16in}
+  \setlength{\fboxsep}{0.15in}
   \colorbox{PanelTwo}{\parbox{\dimexpr\linewidth-0.32in\relax}{%
-    {\fontsize{9}{10}\selectfont\bfseries\color{Orange}\MakeUppercase{Veredito do teste}}\par
-    \vspace{0.06in}
-    {\fontsize{17}{20}\selectfont\bfseries Há sinal exploratório. A camada condicional não superou o Ridge global.}\par
-    \vspace{0.05in}
-    {\fontsize{9.8}{12}\selectfont\color{Muted}O resultado misto é a conclusão central --- não uma etapa pendente.}%
+    {\fontsize{8.8}{10}\selectfont\bfseries\color{Cyan}\MakeUppercase{Como a tese vira estratégia}}\par
+    \vspace{0.07in}
+    {\fontsize{10.4}{12.8}\selectfont
+      \textbf{1.} A árvore separa as ações por liquidez e volatilidade.\par
+      \vspace{0.045in}\textbf{2.} Cada região recebe seu próprio Ridge.\par
+      \vspace{0.045in}\textbf{3.} O histórico do ranking define a confiança.%
+    }
+    \vspace{0.07in}\par
+    {\fontsize{9.2}{11}\selectfont\color{Muted}O nome \textbf{Mosaico} representa essas quatro regiões como peças de uma única decisão.}
   }}
   \endgroup
 
-  \vspace{0.22in}
-  \begin{minipage}[t]{0.31\linewidth}
-    \kpi{Cyan}{Mercado}{Ibovespa}
-  \end{minipage}\hfill
-  \begin{minipage}[t]{0.31\linewidth}
-    \kpi{Teal}{Teste}{96 meses}
-  \end{minipage}\hfill
-  \begin{minipage}[t]{0.31\linewidth}
-    \kpi{Orange}{Modelo}{Ridge / folha}
-  \end{minipage}
+  \vspace{0.18in}
+  \begingroup
+  \setlength{\fboxsep}{0.14in}
+  \colorbox{Panel}{\parbox{\dimexpr\linewidth-0.28in\relax}{%
+    {\fontsize{8.6}{10}\selectfont\bfseries\color{Orange}\MakeUppercase{Resposta empírica}}\par
+    \vspace{0.045in}
+    {\fontsize{15.2}{18.2}\selectfont\bfseries A previsibilidade variou entre regiões, mas o Mosaico não superou um Ridge global.}\par
+    \vspace{0.04in}
+    {\fontsize{9.2}{11.2}\selectfont\color{Muted}O achado é exploratório; o resultado misto é a conclusão final.}%
+  }}
+  \endgroup
 \end{minipage}
 \hfill
-\begin{minipage}[t]{0.34\linewidth}
+\begin{minipage}[t]{0.31\linewidth}
   \vspace{0pt}
-  \begingroup
-  \setlength{\fboxsep}{0.20in}
-  \colorbox{WhitePanel}{\parbox[c][4.40in][c]{\dimexpr\linewidth-0.40in\relax}{%
-    \centering
-    \includegraphics[width=2.55in,height=3.1in,keepaspectratio]{assets/mosaico-robo.png}\par
-    \vspace{0.09in}
-    {\fontsize{18}{20}\selectfont\bfseries\color{DarkInk}MOSAICO}\par
-    \vspace{0.04in}
-    {\fontsize{9.5}{11}\selectfont\color{DarkInk}Quatro regiões formam uma decisão.}%
-  }}
-  \endgroup
+  \centering
+  \vspace{0.11in}
+  \includegraphics[width=3.05in,height=4.32in,keepaspectratio]{assets/mosaico-robo-quant.png}\par
+  \vspace{0.08in}
+  {\fontsize{17}{19}\selectfont\bfseries MOSAICO}\par
+  \vspace{0.025in}
+  {\fontsize{7.8}{9}\selectfont\color{Muted}\MakeUppercase{Identidade visual conceitual}}
 \end{minipage}
 
-\slidefooter{Ilustração conceitual / identidade obrigatória do robô.}{1}
+\slidefooter{Tese / condições de mercado podem alterar a qualidade de um mesmo ranking.}{1}
 \end{minipage}
 \clearpage
 
@@ -163,63 +164,72 @@
 % Página 2 — funcionamento da estratégia
 % -----------------------------------------------------------------------------
 \noindent\begin{minipage}[t][\dimexpr\textheight-8pt\relax][t]{\linewidth}
-\slidetitle{Como a estratégia decide}{Quatro folhas, quatro Ridges e uma medida de confiança}
+\slidetitle{Como a estratégia decide}{Da árvore à carteira: uma decisão em cinco passos}
 
-\begin{minipage}[t]{0.43\linewidth}
+\begin{minipage}[t]{0.184\linewidth}\vspace{0pt}
+  \smallcard{Cyan}{1 / Universo}{Ações do Ibovespa passam pelos filtros mensais.}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.184\linewidth}\vspace{0pt}
+  \smallcard{Teal}{2 / Árvore}{Cada ação entra em uma de quatro regiões.}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.184\linewidth}\vspace{0pt}
+  \smallcard{Orange}{3 / Modelo}{O Ridge da folha produz um score.}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.184\linewidth}\vspace{0pt}
+  \smallcard{Red}{4 / Confiança}{IC e ICIR medem a estabilidade passada.}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.184\linewidth}\vspace{0pt}
+  \smallcard{Cyan}{5 / Carteira}{Os scores extremos formam a carteira.}
+\end{minipage}
+
+\vspace{0.19in}
+\begin{minipage}[t]{0.48\linewidth}
   \vspace{0pt}
-  {\fontsize{9}{10}\selectfont\bfseries\color{Cyan}\MakeUppercase{Árvore fixa / profundidade 2}}\par
+  {\fontsize{9}{10}\selectfont\bfseries\color{Cyan}\MakeUppercase{A árvore vem antes das folhas}}\par
   \vspace{0.08in}
-  \begin{tikzpicture}[x=1in,y=1in]
-    \node[anchor=west,text=Muted,font=\fontsize{8.5}{10}\selectfont] at (0,2.43)
-      {1. mediana mensal de liquidez};
-    \node[anchor=west,text=Muted,font=\fontsize{8.5}{10}\selectfont] at (0,2.18)
-      {2. mediana de volatilidade dentro de cada ramo};
-    \foreach \x/\y/\liq/\vol/\fillcolor in {
-      0/1.05/BAIXA/BAIXA/PanelTwo,
-      2.28/1.05/ALTA/BAIXA/Panel,
-      0/0/BAIXA/ALTA/Panel,
-      2.28/0/ALTA/ALTA/PanelTwo}
-    {
-      \fill[\fillcolor,rounded corners=4pt] (\x,\y) rectangle +(2.08,0.85);
-      \node[anchor=north west,text=Ink,font=\fontsize{10.5}{12}\selectfont\bfseries]
-        at (\x+0.13,\y+0.70) {Liq. \liq};
-      \node[anchor=south west,text=Muted,font=\fontsize{9}{10}\selectfont]
-        at (\x+0.13,\y+0.14) {Vol. \vol};
-    }
-  \end{tikzpicture}
-
-  \vspace{0.10in}
-  {\fontsize{9.5}{11.5}\selectfont\color{Muted}
-  Cortes contemporâneos, balanceados e congelados antes do teste. Cada folha ajusta um Ridge independente com os mesmos quatro sinais.}
+  \begin{tikzpicture}[x=1in,y=1in,
+    root/.style={rounded corners=3pt,fill=PanelTwo,text width=1.38in,minimum height=0.46in,align=center},
+    branch/.style={rounded corners=3pt,fill=Rule,text width=1.18in,minimum height=0.48in,align=center},
+    leaf/.style={rounded corners=3pt,fill=Panel,text width=1.02in,minimum height=0.55in,align=center,font=\fontsize{8.2}{9.5}\selectfont},
+    edge/.style={-{Latex[length=1.8mm]},color=Muted,line width=0.8pt}
+  ]
+    \node[root] (u) at (2.85,2.02) {\textbf{Ações elegíveis}};
+    \node[branch] (lb) at (1.45,1.25) {Liquidez\\\textbf{baixa}};
+    \node[branch] (la) at (4.25,1.25) {Liquidez\\\textbf{alta}};
+    \node[leaf] (lbl) at (0.65,0.35) {Vol. baixa\\\color{Muted}Folha 1};
+    \node[leaf] (lbh) at (2.15,0.35) {Vol. alta\\\color{Muted}Folha 2};
+    \node[leaf] (lal) at (3.65,0.35) {Vol. baixa\\\color{Muted}Folha 3};
+    \node[leaf] (lah) at (5.15,0.35) {Vol. alta\\\color{Muted}Folha 4};
+    \draw[edge] (u) -- (lb); \draw[edge] (u) -- (la);
+    \draw[edge] (lb) -- (lbl); \draw[edge] (lb) -- (lbh);
+    \draw[edge] (la) -- (lal); \draw[edge] (la) -- (lah);
+  \end{tikzpicture}\par
+  \vspace{0.05in}
+  {\fontsize{8.9}{10.8}\selectfont\color{Muted}Os cortes são medianas mensais. A árvore fixa foi definida antes do teste; momentum não cria folhas.}
 \end{minipage}
 \hfill
-\begin{minipage}[t]{0.53\linewidth}
+\begin{minipage}[t]{0.48\linewidth}
   \vspace{0pt}
-  \smallcard{Cyan}{1 / Score}{O Ridge da própria folha ordena as ações. O score é padronizado dentro da folha e do mês.}
-  \vspace{0.07in}
-  \smallcard{Teal}{2 / IC}{Spearman entre score e retorno posterior. Responde: o ranking funcionou neste mês?}
-  \vspace{0.07in}
-  \smallcard{Orange}{3 / ICIR}{Média do IC dividida por seu desvio-padrão. A média é encolhida para zero antes do cálculo.}
-  \vspace{0.07in}
-  \smallcard{Red}{4 / Carteira}{Confiança zero exclui. Compra o decil superior, vende o inferior e mantém pesos iguais e exposição líquida zero.}
+  {\fontsize{9}{10}\selectfont\bfseries\color{Orange}\MakeUppercase{O que acontece dentro de cada folha}}\par
+  \vspace{0.08in}
+  \begingroup
+  \setlength{\fboxsep}{0.13in}
+  \colorbox{PanelTwo}{\parbox[t][2.34in][t]{\dimexpr\linewidth-0.26in\relax}{%
+    {\fontsize{9.4}{11.4}\selectfont
+    Cada folha ajusta um \textbf{Ridge}, regressão regularizada com os quatro sinais.\par
+    \vspace{0.09in}
+    O \textbf{score} ordena as ações. O \textbf{IC} verifica se a ordem antecipou retornos; o \textbf{ICIR} mede sua estabilidade.\par
+    \vspace{0.09in}
+    O ICIR ajustado vira confiança de zero a um. Zero exclui; não é probabilidade.\par
+    \vspace{0.10in}
+    {\fontsize{14}{17}\selectfont\bfseries
+    $s_{final}=z(s_{Ridge})\times c_{folha}$}%
+    }
+  }}
+  \endgroup
 \end{minipage}
 
-\vspace{0.17in}
-\begingroup
-\setlength{\fboxsep}{0.14in}
-\colorbox{PanelTwo}{\parbox{\dimexpr\linewidth-0.28in\relax}{%
-  \begin{minipage}[c]{0.38\linewidth}
-    {\fontsize{16}{19}\selectfont\bfseries
-    $\alpha_{i,t}=z(Score_{i,t}\mid folha)\times c_{folha,t}$}
-  \end{minipage}\hfill
-  \begin{minipage}[c]{0.57\linewidth}
-    {\fontsize{9.4}{11.5}\selectfont\color{Muted}
-    $c$ é o ICIR anualizado, com shrinkage, piso de dispersão e corte em $[0,1]$. É um multiplicador causal de estabilidade --- \textbf{não uma probabilidade de acerto}.}
-  \end{minipage}%
-}}
-\endgroup
-
-\slidefooter{Arquitetura implementada / nenhum otimizador ou neutralização fatorial.}{2}
+\slidefooter{Carteira comum / decil superior comprado, inferior vendido, pesos iguais e exposição líquida zero.}{2}
 \end{minipage}
 \clearpage
 
@@ -227,47 +237,16 @@
 % Página 3 — dados e protocolo temporal
 % -----------------------------------------------------------------------------
 \noindent\begin{minipage}[t][\dimexpr\textheight-8pt\relax][t]{\linewidth}
-\slidetitle{Dados e backtest}{O teste separa modelo, confiança e avaliação}
+\slidetitle{Dados e backtest}{O que acontece em cada mês --- e o que o teste protege}
 
-\begin{minipage}[t]{0.235\linewidth}\vspace{0pt}
-  \smallcard{Cyan}{Liquidez}{Log da mediana de preço $\times$ volume em 20 sessões.}
-\end{minipage}\hfill
-\begin{minipage}[t]{0.235\linewidth}\vspace{0pt}
-  \smallcard{Teal}{Volatilidade}{Desvio-padrão dos retornos em 63 sessões.}
-\end{minipage}\hfill
-\begin{minipage}[t]{0.235\linewidth}\vspace{0pt}
-  \smallcard{Orange}{Momentum}{Retorno entre 252 e 21 sessões anteriores.}
-\end{minipage}\hfill
-\begin{minipage}[t]{0.235\linewidth}\vspace{0pt}
-  \smallcard{Red}{Momentum residual}{Momentum menos a parcela ligada ao Ibovespa.}
-\end{minipage}
-
-\vspace{0.21in}
-{\fontsize{9}{10}\selectfont\bfseries\color{Cyan}\MakeUppercase{Um fold walk-forward}}\par
-\vspace{0.08in}
-\begin{tikzpicture}[
-  box/.style={rounded corners=3pt,minimum height=0.68in,align=center,inner sep=0.08in},
-  arrow/.style={-{Latex[length=2.2mm]},line width=0.9pt,color=Muted}
-]
-  \node[box,fill=PanelTwo,text width=2.28in] (train) {\textbf{60 meses iniciais}\par\color{Muted}\fontsize{8.5}{10}\selectfont treino expansivo};
-  \node[box,fill=Rule,text width=0.52in,right=0.14in of train] (e1) {\fontsize{8}{9}\selectfont embargo};
-  \node[box,fill=Panel,text width=1.62in,right=0.14in of e1] (select) {\textbf{11 meses}\par\color{Muted}\fontsize{8.5}{10}\selectfont escolher alpha};
-  \node[box,fill=Rule,text width=0.52in,right=0.14in of select] (e2) {\fontsize{8}{9}\selectfont embargo};
-  \node[box,fill=PanelTwo,text width=1.75in,right=0.14in of e2] (cal) {\textbf{12 meses}\par\color{Muted}\fontsize{8.5}{10}\selectfont calibrar IC/ICIR};
-  \node[box,fill=Rule,text width=0.52in,right=0.14in of cal] (e3) {\fontsize{8}{9}\selectfont embargo};
-  \node[box,fill=Panel,text width=1.62in,right=0.14in of e3] (test) {\textbf{12 meses}\par\color{Muted}\fontsize{8.5}{10}\selectfont teste intocado};
-  \foreach \a/\b in {train/e1,e1/select,select/e2,e2/cal,cal/e3,e3/test}{\draw[arrow] (\a) -- (\b);}
-\end{tikzpicture}
-
-\vspace{0.24in}
 \begin{minipage}[t]{0.48\linewidth}
   \vspace{0pt}
   \begingroup
   \setlength{\fboxsep}{0.14in}
-  \colorbox{Panel}{\parbox[t][1.32in][t]{\dimexpr\linewidth-0.28in\relax}{%
-    \vspace{0pt}{\fontsize{9}{10}\selectfont\bfseries\color{Teal}\MakeUppercase{Universo e execução}}\par
-    \vspace{0.06in}
-    {\fontsize{9.3}{11.2}\selectfont 78 constituintes atuais do Ibovespa. B3 para composição e setores; yfinance para preço e volume; \texttt{\string^BVSP} como benchmark. Filtros: 252 sessões, R\$ 2 e R\$ 5 milhões negociados. Execução na abertura seguinte.}%
+  \colorbox{Panel}{\parbox[t][1.02in][t]{\dimexpr\linewidth-0.28in\relax}{%
+    {\fontsize{8.8}{10}\selectfont\bfseries\color{Cyan}\MakeUppercase{Dados que entram}}\par
+    \vspace{0.055in}
+    {\fontsize{9.5}{11.5}\selectfont 78 constituintes atuais. B3: composição e setores; yfinance: preços e volume; Ibovespa: mercado. Filtros: 252 pregões, R\$ 2 e R\$ 5 milhões.}%
   }}
   \endgroup
 \end{minipage}
@@ -276,18 +255,53 @@
   \vspace{0pt}
   \begingroup
   \setlength{\fboxsep}{0.14in}
-  \colorbox{Panel}{\parbox[t][1.32in][t]{\dimexpr\linewidth-0.28in\relax}{%
-    \vspace{0pt}{\fontsize{9}{10}\selectfont\bfseries\color{Orange}\MakeUppercase{Comparação comum}}\par
-    \vspace{0.06in}
-    {\fontsize{9.5}{11.5}\selectfont Oito folds e 96 retornos de teste, de mar/2018 a fev/2026. Global, folha e folha $\times$ confiança usam os mesmos meses, pesos iguais e custos centrais de 10 bps por valor negociado.}%
+  \colorbox{Panel}{\parbox[t][1.02in][t]{\dimexpr\linewidth-0.28in\relax}{%
+    {\fontsize{8.8}{10}\selectfont\bfseries\color{Orange}\MakeUppercase{Quatro sinais observáveis no fechamento}}\par
+    \vspace{0.055in}
+    {\fontsize{9.5}{11.5}\selectfont Liquidez; volatilidade de 63 pregões; momentum de 12 meses, sem o último; e momentum residual ao Ibovespa.}%
   }}
   \endgroup
 \end{minipage}
 
-\vspace{0.12in}
-{\fontsize{9.2}{11}\selectfont\color{Red}\textbf{Teto da evidência:} constituintes e setores atuais aplicados ao passado geram viés de sobrevivência e classificação. Todos os resultados são exploratórios.}
+\vspace{0.18in}
+{\fontsize{9}{10}\selectfont\bfseries\color{Teal}\MakeUppercase{Uma decisão mensal, em ordem causal}}\par
+\vspace{0.07in}
+\begin{tikzpicture}[
+  event/.style={rounded corners=3pt,fill=PanelTwo,text width=2.05in,minimum height=0.72in,align=center,inner sep=0.08in},
+  arrow/.style={-{Latex[length=2mm]},line width=0.9pt,color=Muted}
+]
+  \node[event] (obs) {\textbf{1. Fechamento}\par\color{Muted}\fontsize{8.5}{10}\selectfont calcula sinais e folha};
+  \node[event,right=0.30in of obs] (pred) {\textbf{2. Previsão}\par\color{Muted}\fontsize{8.5}{10}\selectfont Ridge e confiança ordenam};
+  \node[event,right=0.30in of pred] (trade) {\textbf{3. Abertura seguinte}\par\color{Muted}\fontsize{8.5}{10}\selectfont negocia long-short};
+  \node[event,right=0.30in of trade] (label) {\textbf{4. Após o horizonte}\par\color{Muted}\fontsize{8.5}{10}\selectfont retorno vira IC futuro};
+  \foreach \a/\b in {obs/pred,pred/trade,trade/label}{\draw[arrow] (\a) -- (\b);}
+\end{tikzpicture}
 
-\slidefooter{Protocolo temporal / IC de teste entra na confiança apenas depois do fim do retorno.}{3}
+\vspace{0.18in}
+{\fontsize{9}{10}\selectfont\bfseries\color{Cyan}\MakeUppercase{Como um bloco de teste é separado do passado}}\par
+{\fontsize{8.3}{9.5}\selectfont\color{Muted}Entre etapas, um embargo de um mês impede que o mesmo retorno cumpra dois papéis.}\par
+\vspace{0.07in}
+\begin{tikzpicture}[
+  box/.style={rounded corners=3pt,minimum height=0.63in,align=center,inner sep=0.07in},
+  arrow/.style={-{Latex[length=1.8mm]},line width=0.8pt,color=Muted}
+]
+  \node[box,fill=PanelTwo,text width=2.26in] (train) {\textbf{Treino: 60 meses iniciais}\par\color{Muted}\fontsize{8.2}{9.5}\selectfont cresce a cada novo bloco};
+  \node[box,fill=Panel,text width=1.72in,right=0.22in of train] (select) {\textbf{Seleção: 11 meses}\par\color{Muted}\fontsize{8.2}{9.5}\selectfont escolhe a regularização};
+  \node[box,fill=PanelTwo,text width=1.82in,right=0.22in of select] (cal) {\textbf{Calibração: 12 meses}\par\color{Muted}\fontsize{8.2}{9.5}\selectfont estima IC e ICIR};
+  \node[box,fill=Panel,text width=1.76in,right=0.22in of cal] (test) {\textbf{Teste: 12 meses}\par\color{Muted}\fontsize{8.2}{9.5}\selectfont não escolhe o modelo};
+  \foreach \a/\b in {train/select,select/cal,cal/test}{\draw[arrow] (\a) -- node[above,text=Muted,font=\fontsize{7}{8}\selectfont]{1 mês} (\b);}
+\end{tikzpicture}
+
+\vspace{0.18in}
+\begin{minipage}[t]{0.48\linewidth}\vspace{0pt}
+  {\fontsize{9.4}{11.4}\selectfont\textbf{Resultado:} 96 retornos, de mar/2018 a fev/2026. Mesmo calendário, carteira e custo de 10 bps para as três estratégias.}
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.48\linewidth}\vspace{0pt}
+  {\fontsize{9.4}{11.4}\selectfont\color{Red}\textbf{Limite:} constituintes e setores atuais no passado criam viés de sobrevivência e classificação. A evidência é exploratória.}
+\end{minipage}
+
+\slidefooter{Causalidade / nenhuma previsão usa retorno que ainda não havia terminado.}{3}
 \end{minipage}
 \clearpage
 
@@ -295,85 +309,128 @@
 % Página 4 — comparação incremental
 % -----------------------------------------------------------------------------
 \noindent\begin{minipage}[t][\dimexpr\textheight-8pt\relax][t]{\linewidth}
-\slidetitle{Resultado incremental}{A confiança recupera o sinal; a complexidade não supera o controle}
+\slidetitle{Resultado incremental}{Três estratégias isolam o efeito de cada camada}
 
-\includegraphics[width=\linewidth,height=3.58in,keepaspectratio]{assets/b3-conditional-comparison.png}
+\begin{minipage}[t]{0.315\linewidth}\vspace{0pt}
+  \smallcard{Cyan}{1 / Ridge global --- controle}{Um modelo para todas as ações. Retorno 14,3\%; Sharpe 1,14; perda máxima 17,1\%.}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.315\linewidth}\vspace{0pt}
+  \smallcard{Teal}{2 / Ridge por folha}{Quatro modelos, sem confiança. Retorno 2,7\%; Sharpe 0,25; perda máxima 25,7\%.}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.315\linewidth}\vspace{0pt}
+  \smallcard{Orange}{3 / Mosaico completo}{Quatro modelos com confiança. Retorno 12,7\%; Sharpe 0,82; perda máxima 19,1\%.}
+\end{minipage}
 
-\vspace{0.11in}
-\begingroup
-\fontsize{8.9}{10.7}\selectfont
-\setlength{\tabcolsep}{0.12in}
-\begin{tabularx}{\linewidth}{@{}>{\bfseries}X *{6}{>{\RaggedLeft\arraybackslash}p{0.92in}}@{}}
-  \color{Muted}Estratégia & \color{Muted}IC* & \color{Muted}Retorno a.a. & \color{Muted}Vol. a.a. & \color{Muted}Sharpe & \color{Muted}MDD & \color{Muted}Negociado/mês \\
-  \midrule
-  Ridge global & 0,058 & 14,3\% & 12,5\% & \color{Cyan}\textbf{1,14} & $-17,1\%$ & 64,5\% \\
-  Ridge por folha & 0,035 & 2,7\% & 11,1\% & 0,25 & $-25,7\%$ & 99,2\% \\
-  Folha $\times$ confiança & 0,056 & 12,7\% & 15,6\% & \color{Orange}\textbf{0,82} & $-19,1\%$ & 101,7\% \\
-\end{tabularx}
-\endgroup
+\vspace{0.10in}
+{\fontsize{8.5}{10}\selectfont\color{Muted}As três versões usam o mesmo universo, os mesmos 96 meses, a mesma carteira long-short e o mesmo custo. Assim, a diferença vem do modelo.}\par
 
-\vspace{0.14in}
+\vspace{0.08in}
+\begin{minipage}[t]{0.61\linewidth}\vspace{0pt}
+  \includegraphics[width=\linewidth,height=2.48in,keepaspectratio]{assets/b3-conditional-comparison.png}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.35\linewidth}\vspace{0pt}
+  \begingroup\setlength{\fboxsep}{0.14in}
+  \colorbox{PanelTwo}{\parbox[t][2.18in][t]{\dimexpr\linewidth-0.28in\relax}{%
+    {\fontsize{8.8}{10}\selectfont\bfseries\color{Orange}\MakeUppercase{Como ler o resultado}}\par
+    \vspace{0.08in}
+    {\fontsize{10}{12}\selectfont
+    \textbf{Global:} estabelece o resultado sem segmentação.\par
+    \vspace{0.09in}\textbf{Folhas:} mede o efeito isolado da árvore.\par
+    \vspace{0.09in}\textbf{Mosaico:} acrescenta a confiança ao modelo por folha.\par
+    \vspace{0.11in}\color{Muted}Mais complexidade não significou mais retorno.}%
+  }}\endgroup
+\end{minipage}
+
+\vspace{0.16in}
 \begin{minipage}[t]{0.48\linewidth}\vspace{0pt}
-  {\fontsize{9.2}{11.2}\selectfont
-  \textbf{Folhas isoladas pioraram:} $-11,5$ p.p. ao ano contra o global, $p_{Holm}<0{,}001$.}
+  {\fontsize{9.5}{11.5}\selectfont
+  \textbf{A árvore, sozinha, piorou:} $-11,5$ p.p. ao ano contra o controle, mesmo após corrigir múltiplas comparações.}
 \end{minipage}
 \hfill
 \begin{minipage}[t]{0.48\linewidth}\vspace{0pt}
-  {\fontsize{9.2}{11.2}\selectfont
-  \textbf{ICIR recuperou, mas não agregou:} $-1,6$ p.p. ao ano contra o global, $p=0{,}750$. Ausência de diferença não prova equivalência.}
+  {\fontsize{9.5}{11.5}\selectfont
+  \textbf{A confiança recuperou parte da perda, mas não venceu:} $-1,6$ p.p. ao ano; o teste não detectou vantagem ($p=0{,}750$).}
 \end{minipage}
 
-\slidefooter{Evidência empírica / 96 retornos; IC condicional em 81 meses estimáveis / Sharpe com taxa zero.}{4}
+\slidefooter{Evidência empírica / 96 retornos / retorno médio anualizado / Sharpe com taxa zero.}{4}
 \end{minipage}
 \clearpage
 
 % -----------------------------------------------------------------------------
-% Página 5 — evidência regional, robustez, limites e IA
+% Página 5 — veredito, limites e IA
 % -----------------------------------------------------------------------------
 \noindent\begin{minipage}[t][\dimexpr\textheight-8pt\relax][t]{\linewidth}
-\slidetitle{Veredito final}{Evidência exploratória, sem superioridade condicional}
+\slidetitle{Veredito final}{A tese encontrou heterogeneidade; a estratégia não venceu o controle}
 
-\begin{minipage}[t]{0.56\linewidth}
+\begin{minipage}[t]{0.315\linewidth}\vspace{0pt}
+  \begingroup\setlength{\fboxsep}{0.13in}
+  \colorbox{Panel}{\parbox[t][0.92in][t]{\dimexpr\linewidth-0.26in\relax}{%
+    {\fontsize{8.5}{10}\selectfont\bfseries\color{Teal}\MakeUppercase{1 / Existe sinal? --- Sim, exploratório}}\par
+    \vspace{0.055in}{\fontsize{9.4}{11.3}\selectfont IC 0,056; intervalo de 95\% ajustado à dependência temporal: 0,025 a 0,087.}%
+  }}\endgroup
+\end{minipage}\hfill
+\begin{minipage}[t]{0.315\linewidth}\vspace{0pt}
+  \begingroup\setlength{\fboxsep}{0.13in}
+  \colorbox{Panel}{\parbox[t][0.92in][t]{\dimexpr\linewidth-0.26in\relax}{%
+    {\fontsize{8.5}{10}\selectfont\bfseries\color{Red}\MakeUppercase{2 / A árvore melhora? --- Não}}\par
+    \vspace{0.055in}{\fontsize{9.4}{11.3}\selectfont Quatro modelos sem confiança perderam 11,5 p.p. ao ano para um modelo global.}%
+  }}\endgroup
+\end{minipage}\hfill
+\begin{minipage}[t]{0.315\linewidth}\vspace{0pt}
+  \begingroup\setlength{\fboxsep}{0.13in}
+  \colorbox{Panel}{\parbox[t][0.92in][t]{\dimexpr\linewidth-0.26in\relax}{%
+    {\fontsize{8.5}{10}\selectfont\bfseries\color{Orange}\MakeUppercase{3 / O Mosaico vence? --- Não}}\par
+    \vspace{0.055in}{\fontsize{9.4}{11.3}\selectfont A confiança recuperou desempenho, mas ficou 1,6 p.p. abaixo; nenhuma vantagem foi detectada.}%
+  }}\endgroup
+\end{minipage}
+
+\vspace{0.15in}
+\begin{minipage}[t]{0.48\linewidth}
   \vspace{0pt}
-  \includegraphics[width=\linewidth,height=2.72in,keepaspectratio]{assets/b3-leaf-ic.png}\par
-  \vspace{0.07in}
-  {\fontsize{9.2}{11.2}\selectfont\color{Muted}
-  O alpha condicional teve IC 0,056 em \textbf{81 meses estimáveis}; HAC 95\%: 0,025 a 0,087. HAC(4) comprime lacunas entre meses estimáveis. A folha destacada foi a única positiva após Holm; isso não prova ganho de monetização.}
+  \begingroup\setlength{\fboxsep}{0.14in}
+  \colorbox{PanelTwo}{\parbox[t][1.30in][t]{\dimexpr\linewidth-0.28in\relax}{%
+    {\fontsize{8.8}{10}\selectfont\bfseries\color{Teal}\MakeUppercase{O que a evidência sustenta}}\par
+    \vspace{0.06in}
+    {\fontsize{9.3}{11.2}\selectfont
+    Só baixa liquidez e alta volatilidade teve IC positivo após corrigir múltiplas comparações. Sharpe: 0,70 a 25 bps; 0,66 com aluguel uniforme separado.\par
+    \vspace{0.05in}\color{Muted}Há heterogeneidade, não superioridade econômica.}%
+  }}\endgroup
 \end{minipage}
 \hfill
-\begin{minipage}[t]{0.40\linewidth}
+\begin{minipage}[t]{0.48\linewidth}
   \vspace{0pt}
-  \smallcard{Teal}{Custos}{Sharpe 0,70 a 25 bps. Com aluguel uniforme de 500 bps/ano, aplicado separadamente: 0,66.}
-  \vspace{0.07in}
-  \smallcard{Orange}{Incerteza}{Bootstrap condicionado à trajetória: Sharpe 0,16 a 1,56; não repete seleção. DSR é sensibilidade a 11/50 tentativas assumidas, não probabilidade objetiva.}
-  \vspace{0.07in}
-  \smallcard{Red}{Falsificação}{Permutação transversal: $p=0{,}0006$. Placebo temporal não estimável; não houve falsificação temporal bem-sucedida.}
+  \begingroup\setlength{\fboxsep}{0.14in}
+  \colorbox{PanelTwo}{\parbox[t][1.30in][t]{\dimexpr\linewidth-0.28in\relax}{%
+    {\fontsize{8.8}{10}\selectfont\bfseries\color{Red}\MakeUppercase{Por que não é evidência para capital real}}\par
+    \vspace{0.06in}
+    {\fontsize{9.3}{11.2}\selectfont
+    Universo retrospectivo; placebo temporal não estimável; quatro meses em caixa; peso de até 50\%. Capacidade, impacto, aluguel individual e fatores não foram medidos.}%
+  }}\endgroup
 \end{minipage}
 
-\vspace{0.16in}
+\vspace{0.15in}
 \begingroup
 \setlength{\fboxsep}{0.13in}
-\colorbox{PanelTwo}{\parbox{\dimexpr\linewidth-0.26in\relax}{%
-  \begin{minipage}[t]{0.57\linewidth}\vspace{0pt}
-    {\fontsize{8.7}{10}\selectfont\bfseries\color{Red}\MakeUppercase{Risco e limites práticos}}\par
-    \vspace{0.04in}
-    {\fontsize{8.9}{10.8}\selectfont\color{Muted}
-    Quatro meses em caixa; um nome por lado em onze meses; peso máximo de 50\%; beta de $-0{,}69$ a 0,29; setor líquido até 50\%. Capacidade, impacto, aluguel por ativo, fatores e composição histórica não foram medidos.}
+\colorbox{Panel}{\parbox{\dimexpr\linewidth-0.26in\relax}{%
+  {\fontsize{8.7}{10}\selectfont\bfseries\color{Cyan}\MakeUppercase{Uso objetivo de IA}}\par
+  \vspace{0.055in}
+  \begin{minipage}[t]{0.31\linewidth}\vspace{0pt}
+    {\fontsize{8.8}{10.5}\selectfont\textbf{Pesquisa:} organizou diretrizes, fontes e métodos.}
   \end{minipage}\hfill
-  \begin{minipage}[t]{0.39\linewidth}\vspace{0pt}
-    {\fontsize{8.7}{10}\selectfont\bfseries\color{Cyan}\MakeUppercase{IA como implementação e crítica}}\par
-    \vspace{0.04in}
-    {\fontsize{8.9}{10.8}\selectfont\color{Muted}
-    A IA criou protocolo, código, testes e visuais. Revisores com contexto limpo encontraram erros de calendário, filtro futuro e amostras inconsistentes. Ela acelerou a revisão; não substituiu dados ou julgamento.}
-  \end{minipage}%
+  \begin{minipage}[t]{0.31\linewidth}\vspace{0pt}
+    {\fontsize{8.8}{10.5}\selectfont\textbf{Implementação:} produziu protocolo, código e testes.}
+  \end{minipage}\hfill
+  \begin{minipage}[t]{0.31\linewidth}\vspace{0pt}
+    {\fontsize{8.8}{10.5}\selectfont\textbf{Revisão:} subagentes limpos detectaram erros de calendário, filtro futuro, amostras e aluguel.}
+  \end{minipage}
 }}
 \endgroup
 
 \vspace{0.12in}
-{\fontsize{10.2}{12.2}\selectfont\bfseries
-Conclusão: o Mosaico encontrou um ranking condicional exploratório, mas não demonstrou valor incremental nem robustez suficiente para capital real.}
+{\fontsize{10.4}{12.4}\selectfont\bfseries
+Conclusão: o Mosaico identificou onde o ranking parece mais estável, mas não demonstrou retorno incremental frente ao Ridge global.}
 
-\slidefooter{Conclusão / sem etapas futuras apresentadas como parte do resultado final.}{5}
+\slidefooter{A IA acelerou pesquisa, execução e crítica; não substituiu dados nem julgamento estatístico.}{5}
 \end{minipage}
 
 \end{document}

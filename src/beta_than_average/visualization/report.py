@@ -10,19 +10,13 @@ import matplotlib as mpl
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
-from matplotlib.patches import Circle, FancyBboxPatch, Rectangle
 
 from beta_than_average.data.snapshots import sha256_file
 
-NAVY = "#14213D"
 BLUE = "#2878B5"
-TEAL = "#2A9D8F"
 GOLD = "#F4A261"
-RED = "#D1495B"
 GRAY = "#667085"
-LIGHT = "#F5F7FA"
 DARK = "#07111F"
-PANEL = "#0E1B2B"
 CYAN = "#32D5F2"
 
 
@@ -50,7 +44,6 @@ def generate_report_figures(output_dir: Path, *, overwrite: bool = False) -> dic
     if missing:
         raise FileNotFoundError(f"Missing report figure sources: {', '.join(map(str, missing))}.")
     outputs = {
-        "identity": output_dir / "mosaico-identidade.svg",
         "comparison": output_dir / "b3-conditional-comparison.svg",
         "leaves": output_dir / "b3-leaf-ic.svg",
         "robustness": output_dir / "b3-conditional-robustness.svg",
@@ -74,14 +67,12 @@ def generate_report_figures(output_dir: Path, *, overwrite: bool = False) -> dic
     leaves = pd.read_csv(sources["e220_leaves"])
     sensitivity = pd.read_csv(sources["e520_sensitivity"])
     summary = json.loads(sources["e520_summary"].read_text(encoding="utf-8"))
-    _identity_figure(outputs["identity"])
     _conditional_comparison_figure(portfolio, strategies, outputs["comparison"])
     _leaf_ic_figure(leaves, outputs["leaves"])
     _conditional_robustness_figure(sensitivity, summary, outputs["robustness"])
     manifest: dict[str, Any] = {
         "market": "B3",
         "classification": {
-            "identity": "conceptual illustration",
             "comparison": "empirical evidence",
             "leaves": "empirical evidence",
             "robustness": "empirical evidence",
@@ -102,53 +93,13 @@ def generate_report_figures(output_dir: Path, *, overwrite: bool = False) -> dic
     return {**manifest, "manifest": str(manifest_path)}
 
 
-def _identity_figure(path: Path) -> None:
-    figure, axis = plt.subplots(figsize=(8, 2.4))
-    figure.patch.set_facecolor(LIGHT)
-    axis.set_xlim(0, 12)
-    axis.set_ylim(0, 3.6)
-    axis.axis("off")
-    axis.plot([1.55, 1.55], [3.05, 3.35], color=NAVY, lw=2)
-    axis.add_patch(Circle((1.55, 3.42), 0.09, color=RED))
-    axis.add_patch(
-        FancyBboxPatch(
-            (0.45, 1.85), 2.2, 1.15, boxstyle="round,pad=0.08", fc=NAVY, ec="none"
-        )
-    )
-    axis.add_patch(Circle((1.1, 2.43), 0.13, color="white"))
-    axis.add_patch(Circle((2.0, 2.43), 0.13, color="white"))
-    axis.plot([1.15, 1.95], [2.12, 2.12], color=TEAL, lw=2.2)
-    axis.add_patch(
-        FancyBboxPatch(
-            (0.65, 0.25), 1.8, 1.42, boxstyle="round,pad=0.06", fc="white", ec=NAVY, lw=2
-        )
-    )
-    colors = [BLUE, TEAL, GOLD, RED]
-    for index, color in enumerate(colors):
-        x = 0.88 + (index % 2) * 0.78
-        y = 1.0 - (index // 2) * 0.62
-        axis.add_patch(Rectangle((x, y), 0.58, 0.45, color=color))
-    axis.plot([0.65, 0.25], [1.25, 0.75], color=NAVY, lw=2)
-    axis.plot([2.45, 2.85], [1.25, 0.75], color=NAVY, lw=2)
-    axis.text(4.0, 2.25, "MOSAICO", color=NAVY, fontsize=24, weight="bold", va="center")
-    axis.text(
-        4.02,
-        1.45,
-        "Encontrar onde prever — e quanto confiar.",
-        color=GRAY,
-        fontsize=11,
-    )
-    axis.text(11.7, 0.2, "ILUSTRAÇÃO CONCEITUAL", ha="right", color=GRAY, fontsize=7, weight="bold")
-    _save_svg(figure, path)
-
-
 def _conditional_comparison_figure(
     portfolio: pd.DataFrame, strategies: pd.DataFrame, path: Path
 ) -> None:
     labels = {
         "nested_global": "Ridge global",
         "leaf_ridge": "Ridge por folha",
-        "leaf_ridge_confidence": "Folha × confiança",
+        "leaf_ridge_confidence": "Mosaico completo",
     }
     colors = {
         "nested_global": CYAN,
@@ -180,7 +131,7 @@ def _conditional_comparison_figure(
     )
     bars.axhline(0.0, color="white", alpha=0.4, lw=0.8)
     bars.set_title("Sharpe líquido", loc="left", color="white")
-    bars.set_xticks(positions, ["Global", "Folha", "Folha\n× ICIR"])
+    bars.set_xticks(positions, ["Global", "Folhas", "Mosaico"])
     bars.set_ylim(0, 1.32)
     bars.grid(axis="y", alpha=0.12, color="white")
     for position, value in enumerate(ordered["sharpe_zero_rate"]):
